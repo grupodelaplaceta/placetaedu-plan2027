@@ -34,5 +34,10 @@ Ningún control del navegador evita el fraude por sí solo. Las protecciones que
 | Pendiente | Identidad reforzada (reautenticar con PlacetaID), límites por IP y dispositivo (TECH-015) |
 Límite conocido: no se puede impedir que alguien use un segundo dispositivo. Para exámenes de alto valor, combinar con supervisión del centro.
 
-## Cisco
-La alta en Cisco depende del tipo de curso. El estado se guarda en `cisco_enrollments` y cada cambio genera una notificación. El proceso real de alta con Cisco Networking Academy está por definir (TECH-016).
+## Cisco: alta manual por el equipo
+La alta en Cisco Networking Academy **la tramita a mano el equipo de PlacetaEDU** (rol `admin`); no hay integración automática con Cisco.
+1. Al matricularse en un curso Cisco, un disparador crea la solicitud (`cisco_enrollments`, estado `pending`) y avisa a la persona.
+2. El equipo ve la cola en la vista «Equipo PlacetaEDU» (`cisco_queue`: nombre, correo, DIP, curso y fecha) y da de alta a la persona en Cisco.
+3. Lo registra con `staff_cisco_update`: **alta hecha** (obliga a indicar usuario y clase de Cisco) o **error** (obliga a indicar el motivo). Cada cambio genera la notificación correspondiente.
+4. Solo `admin` puede escribir; la persona solo ve su propio estado. El correo se guarda en `profiles.email` porque el equipo lo necesita para el alta.
+Pendientes: plazo objetivo y plantillas de mensajes de error (TECH-016); MFA obligatorio para el rol `admin`.

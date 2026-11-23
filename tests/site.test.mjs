@@ -209,3 +209,23 @@ test('vercel.json: build, salida y cabeceras coherentes con _headers', () => {
 test('robots.txt cierra el sitio a buscadores hasta publicar', () => {
   assert.match(readFileSync(join(ROOT, 'src/robots.txt'), 'utf8'), /Disallow: \/\s*$/m);
 });
+
+test('alta Cisco manual: cola y registro solo para el equipo, con notificacion', () => {
+  const sql = readFileSync(join(ROOT, 'supabase/migrations/0002_campus.sql'), 'utf8');
+  assert.match(sql, /create function public\.staff_cisco_update/);
+  assert.match(sql, /if not public\.has_role\('admin'\) then raise exception 'Solo el equipo/);
+  assert.match(sql, /insert into public\.notifications/);
+  assert.match(sql, /create view public\.cisco_queue with \(security_invoker = true\)/);
+  assert.match(sql, /create trigger enrollment_cisco/);
+  assert.ok(!/grant[^;]*\binsert\b[^;]*cisco_enrollments/i.test(sql));
+  const down = readFileSync(join(ROOT, 'supabase/migrations/0002_campus.down.sql'), 'utf8');
+  assert.match(down, /drop function if exists public\.staff_cisco_update/);
+});
+
+test('el campus muestra la gestion manual de Cisco y la ayuda la explica', () => {
+  const h = html('demo/campus.html');
+  assert.match(h, /Gestión de altas en Cisco/);
+  assert.match(h, /data-role="adm"/);
+  assert.match(html('ayuda/cisco-networking-academy.html'), /de forma manual/);
+  assert.match(html('legal/privacidad.html'), /de forma manual/);
+});

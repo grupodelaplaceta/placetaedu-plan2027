@@ -12,7 +12,7 @@
   </aside>
   <div class="pm">
     <p class="aviso">Demostración con datos ficticios. El acceso real con Google o PlacetaID llegará con el campus autenticado.</p>
-    <div class="switch" role="group" aria-label="Rol activo"><button type="button" aria-pressed="true" data-role="est">Estudiante</button><button type="button" aria-pressed="false" data-role="ins">Instructor</button></div>
+    <div class="switch" role="group" aria-label="Rol activo"><button type="button" aria-pressed="true" data-role="est">Estudiante</button><button type="button" aria-pressed="false" data-role="ins">Instructor</button><button type="button" aria-pressed="false" data-role="adm">Equipo PlacetaEDU</button></div>
 
     <section class="pm" id="r-est" aria-labelledby="h-est">
       <h1 id="h-est">Hola, Marta</h1>
@@ -51,11 +51,11 @@
         <div class="cal-bloque">{{calendar}}</div></div>
 
       <div class="panel" id="notificaciones"><div class="row"><h2>Notificaciones</h2><button type="button" class="btn sm" id="leer-todas">Marcar todas como leídas</button></div>
-        <p class="mut">PlacetaEDU te avisa del estado de tu alta en Cisco, de tu matrícula y de los plazos.</p>
+        <p class="mut">PlacetaEDU te avisa del estado de tu alta en Cisco (la tramita nuestro equipo), de tu matrícula y de los plazos.</p>
         <ul class="notifs" id="lista-notif">
-          <li class="notif nueva error"><span class="mini-cover">{{cover:python-esencial}}</span><span class="chip error">Cisco · Error</span><div><b>No hemos podido completar tu alta en «Python esencial»</b><p class="mut">El correo marta.puig@ejemplo.org ya está asociado a otra cuenta en Cisco Networking Academy. Escribe a tu instructor o a soporte indicando este aviso y lo resolvemos. Fecha: 21 nov 2026.</p></div></li>
-          <li class="notif nueva pend"><span class="mini-cover">{{cover:ciberseguridad-esencial}}</span><span class="chip pend">Cisco · Pendiente</span><div><b>Tu alta en «Ciberseguridad esencial» sigue pendiente</b><p class="mut">Solicitada el 20 nov 2026. Cisco aún no la ha confirmado. Te avisaremos aquí en cuanto cambie.</p></div></li>
-          <li class="notif nueva ok"><span class="mini-cover">{{cover:fundamentos-de-redes}}</span><span class="chip ok">Cisco · Alta confirmada</span><div><b>Ya estás dada de alta en «Fundamentos de redes»</b>
+          <li class="notif nueva error"><span class="mini-cover">{{cover:python-esencial}}</span><span class="chip error">Cisco · Error</span><div><b>Tu alta en «Python esencial» necesita una corrección</b><p class="mut">El equipo de PlacetaEDU no ha podido darte de alta: el correo marta.puig@ejemplo.org ya está asociado a otra cuenta en Cisco Networking Academy. Respóndenos con otro correo y la repetimos. Fecha: 21 nov 2026.</p></div></li>
+          <li class="notif nueva pend"><span class="mini-cover">{{cover:ciberseguridad-esencial}}</span><span class="chip pend">Cisco · Pendiente</span><div><b>Tu alta en «Ciberseguridad esencial» sigue pendiente</b><p class="mut">Solicitada el 20 nov 2026. El equipo de PlacetaEDU la tramita a mano en Cisco Networking Academy y te avisará aquí cuando esté hecha.</p></div></li>
+          <li class="notif nueva ok"><span class="mini-cover">{{cover:fundamentos-de-redes}}</span><span class="chip ok">Cisco · Alta confirmada</span><div><b>Ya estás dada de alta en «Fundamentos de redes»</b><p class="mut">El equipo de PlacetaEDU ha completado tu alta en Cisco Networking Academy.</p>
             <dl class="datos"><dt>Usuario</dt><dd>marta.puig@ejemplo.org</dd><dt>Clase</dt><dd>Fundamentos de redes · IES Can Rull</dd><dt>Alta</dt><dd>18 nov 2026</dd><dt>Estado</dt><dd>Activa</dd></dl></div></li>
           <li class="notif info"><span class="mini-cover">{{cover:introduccion-a-la-programacion}}</span><span class="chip info">Matrícula</span><div><b>Tu centro ha abonado tu matrícula</b><p class="mut">IES Can Rull ha pagado tu matrícula simbólica por convenio. No tienes que pagar nada.</p></div></li>
           <li class="notif ok"><span class="mini-cover">{{cover:seguridad-digital-basica}}</span><span class="chip ok">Certificado</span><div><b>Tu certificado de «Seguridad digital básica» ya está disponible</b><p class="mut">Descárgalo en PDF desde la sección de certificados.</p></div></li>
@@ -75,6 +75,17 @@
         <tr><td><span class="fila-c"><span class="mini-cover">{{cover:seguridad-digital-basica}}</span>Seguridad digital básica</span></td><td>22 nov 2026</td><td>PEDU-2026-0A7F3C</td><td><span class="estado ok">Emitido</span></td><td><a class="btn sm" href="{{root}}ejemplo/certificado-ejemplo.pdf">Descargar PDF</a></td></tr>
         <tr><td><span class="fila-c"><span class="mini-cover">{{cover:fundamentos-de-redes}}</span>Fundamentos de redes</span></td><td>—</td><td>—</td><td><span class="estado">Pendiente de aprobar</span></td><td></td></tr></table>
         <p class="mut">El PDF de ejemplo es una muestra con datos ficticios.</p></div>
+    </section>
+
+    <section class="pm" id="r-adm" aria-labelledby="h-adm" hidden>
+      <h2 id="h-adm" class="titulo2">Gestión de altas en Cisco</h2>
+      <div class="stats"><div class="stat s3"><b>3</b><span>Pendientes de tramitar</span></div><div class="stat s2"><b>1</b><span>Con error por corregir</span></div><div class="stat s1"><b>14</b><span>Altas este mes</span></div></div>
+      <div class="panel" id="cola-cisco"><p class="mut">Cola de solicitudes de matrícula en cursos Cisco. Da de alta a la persona en Cisco Networking Academy y regístralo aquí: se le avisará en Notificaciones. Solo el rol de equipo puede hacerlo.</p>
+        <table class="t"><tr><th>Estudiante</th><th>Correo</th><th>Curso</th><th>Solicitada</th><th>Estado</th><th><span class="vh">Acciones</span></th></tr>
+        <tr><td>Marta Puig</td><td>marta.puig@ejemplo.org</td><td><span class="fila-c"><span class="mini-cover">{{cover:python-esencial}}</span>Python esencial</span></td><td>21 nov</td><td><span class="estado mal">Error</span></td><td><a class="btn sm" href="#cola-cisco" data-toast="Reintento registrado: se avisa a la persona">Reintentar</a></td></tr>
+        <tr><td>Joan Ferrer</td><td>joan.ferrer@ejemplo.org</td><td><span class="fila-c"><span class="mini-cover">{{cover:ciberseguridad-esencial}}</span>Ciberseguridad esencial</span></td><td>20 nov</td><td><span class="estado">Pendiente</span></td><td><a class="btn main sm" href="#cola-cisco" data-toast="Alta registrada: se envía la notificación con usuario y clase">Dar de alta</a> <a class="btn sm" href="#cola-cisco" data-toast="Error registrado: indica el motivo para avisar a la persona">Marcar error</a></td></tr>
+        <tr><td>Aina Roca</td><td>aina.roca@ejemplo.org</td><td><span class="fila-c"><span class="mini-cover">{{cover:fundamentos-de-redes}}</span>Fundamentos de redes</span></td><td>19 nov</td><td><span class="estado">Pendiente</span></td><td><a class="btn main sm" href="#cola-cisco" data-toast="Alta registrada: se envía la notificación con usuario y clase">Dar de alta</a> <a class="btn sm" href="#cola-cisco" data-toast="Error registrado: indica el motivo para avisar a la persona">Marcar error</a></td></tr>
+        <tr><td>Pau Vidal</td><td>pau.vidal@ejemplo.org</td><td><span class="fila-c"><span class="mini-cover">{{cover:fundamentos-de-redes}}</span>Fundamentos de redes</span></td><td>18 nov</td><td><span class="estado ok">Alta hecha</span></td><td></td></tr></table></div>
     </section>
 
     <section class="pm" id="r-ins" aria-labelledby="h-ins" hidden>

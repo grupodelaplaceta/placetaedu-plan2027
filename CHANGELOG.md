@@ -3,6 +3,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 ### Cambiado
+- Alta en Cisco manual por el equipo de PlacetaEDU: cola de solicitudes, registro de alta o error con aviso a la persona (`staff_cisco_update`, `cisco_queue`), vista «Equipo PlacetaEDU» en la demostración y textos de ayuda y legales actualizados.
 - Configuración de despliegue en Vercel (`vercel.json`), Node 22.x, `robots.txt` cerrado hasta publicar y guía en `docs/DEPLOYMENT.md`.
 - Interfaz en superficies de color sólido y sin bordes (el certificado conserva su marco).
 - Las miniaturas de curso salen de una única fuente (`coverHtml`) y son idénticas en catálogo, campus, notificaciones, certificados y curso; prueba automática que lo comprueba.

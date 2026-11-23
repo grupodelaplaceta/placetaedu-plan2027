@@ -294,3 +294,4 @@ legend{float:none;padding:0;margin-bottom:6px}
 .visor .fb{margin-top:10px}
 @media (max-width:760px){.cont{grid-template-columns:1fr}.cont .cover{border:0}}
 .side .mut{color:#b9bdff}
+.estado{white-space:nowrap}

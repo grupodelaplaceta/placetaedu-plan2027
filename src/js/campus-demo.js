@@ -12,7 +12,7 @@
     var b = e.target.closest('[data-toast]'); if (b) toast(b.getAttribute('data-toast'));
     var r = e.target.closest('[data-role]'); if (r) {
       $$('[data-role]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === r)); });
-      var est = $('#r-est'), ins = $('#r-ins'); if (est) est.hidden = r.getAttribute('data-role') !== 'est'; if (ins) ins.hidden = r.getAttribute('data-role') !== 'ins';
+      ['est', 'ins', 'adm'].forEach(function (k) { var s = $('#r-' + k); if (s) s.hidden = k !== r.getAttribute('data-role'); });
     }
   });
 

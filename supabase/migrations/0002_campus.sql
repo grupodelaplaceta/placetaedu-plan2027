@@ -2,6 +2,16 @@
 -- ESTADO: propuesta sin ejecutar en PostgreSQL (No verificado). Reversion: 0002_campus.down.sql.
 -- Principio del examen: el navegador nunca recibe las respuestas correctas ni decide el tiempo ni la nota.
 
+alter table public.profiles add column email text;                  -- el equipo lo necesita para el alta manual en Cisco
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  insert into public.profiles (id, display_name, email)
+  values (new.id, left(coalesce(new.raw_user_meta_data ->> 'full_name', split_part(new.email, '@', 1), 'Estudiante'), 120), new.email);
+  insert into public.user_roles (user_id, role) values (new.id, 'student');
+  return new;
+end $$;
+
 alter table public.courses
   add column passing_grade numeric(5,2) not null default 50 check (passing_grade between 0 and 100),
   add column progress_mode text not null default 'percent' check (progress_mode in ('percent', 'units'));
@@ -223,18 +233,65 @@ language sql stable security definer set search_path = '' as $$
     from items;
 $$;
 
+-- Alta en Cisco: la tramita A MANO el equipo de PlacetaEDU (rol admin). No hay integracion automatica.
+create function public.on_enrollment_cisco() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare t text;
+begin
+  select title into t from public.courses where id = new.course_id and modality = 'cisco';
+  if t is not null then
+    insert into public.cisco_enrollments (enrollment_id, status, requested_at) values (new.id, 'pending', now()) on conflict do nothing;
+    insert into public.notifications (user_id, kind, title, body)
+    values (new.user_id, 'cisco_pending', 'Hemos recibido tu solicitud de alta en Cisco',
+            'El equipo de PlacetaEDU tramitará tu alta en «' || t || '» y te avisaremos aquí cuando esté hecha.');
+  end if;
+  return new;
+end $$;
+create trigger enrollment_cisco after insert on public.enrollments
+  for each row execute function public.on_enrollment_cisco();
+
+create function public.staff_cisco_update(eid uuid, nuevo public.cisco_status, usuario text, clase text, mensaje text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare e public.enrollments; t text;
+begin
+  if not public.has_role('admin') then raise exception 'Solo el equipo de PlacetaEDU' using errcode = '42501'; end if;
+  select * into e from public.enrollments where id = eid;
+  select title into t from public.courses where id = e.course_id;
+  if not found or t is null then raise exception 'Matricula no valida' using errcode = 'P0002'; end if;
+  if nuevo = 'active' and (usuario is null or clase is null) then raise exception 'Faltan usuario y clase de Cisco' using errcode = 'P0001'; end if;
+  if nuevo = 'error' and (mensaje is null or char_length(mensaje) = 0) then raise exception 'Indica el motivo del error' using errcode = 'P0001'; end if;
+  update public.cisco_enrollments set status = nuevo, cisco_username = usuario, class_ref = clase,
+         error_message = case when nuevo = 'error' then mensaje end, updated_at = now() where enrollment_id = eid;
+  insert into public.notifications (user_id, kind, title, body, data)
+  select e.user_id,
+         case nuevo when 'active' then 'cisco_enrolled' when 'error' then 'cisco_error' else 'cisco_pending' end::public.notification_kind,
+         case nuevo when 'active' then 'Ya estás dado de alta en «' || t || '»'
+                    when 'error' then 'Tu alta en «' || t || '» necesita una corrección' else 'Tu alta en «' || t || '» sigue en trámite' end,
+         case nuevo when 'active' then 'El equipo de PlacetaEDU ha completado tu alta en Cisco Networking Academy.'
+                    when 'error' then left(mensaje, 900) else 'Seguimos tramitándola.' end,
+         jsonb_build_object('usuario', usuario, 'clase', clase);
+end $$;
+
+create view public.cisco_queue with (security_invoker = true) as
+  select c.enrollment_id, c.status, c.requested_at, c.updated_at, c.error_message,
+         p.display_name as student, p.email, p.dip, co.title as course_title, e.group_id
+    from public.cisco_enrollments c
+    join public.enrollments e on e.id = c.enrollment_id
+    join public.profiles p on p.id = e.user_id
+    join public.courses co on co.id = e.course_id;
+
 -- Permisos y RLS
 revoke all on public.modules, public.notifications, public.cisco_enrollments, public.exams, public.exam_questions,
-  public.exam_answer_keys, public.exam_attempts, public.exam_answers, public.exam_events, public.course_progress, public.my_calendar
+  public.exam_answer_keys, public.exam_attempts, public.exam_answers, public.exam_events, public.course_progress, public.my_calendar, public.cisco_queue
   from anon, authenticated;
-revoke all on function public.exam_unlocked(uuid), public.start_exam_attempt(uuid), public.exam_question(uuid, int),
+revoke all on function public.on_enrollment_cisco(), public.staff_cisco_update(uuid, public.cisco_status, text, text, text), public.exam_unlocked(uuid), public.start_exam_attempt(uuid), public.exam_question(uuid, int),
   public.exam_answer(uuid, uuid, text), public.exam_log_event(uuid, text), public.exam_finish(uuid), public.course_grade(uuid)
   from public, anon, authenticated;
-grant execute on function public.exam_unlocked(uuid), public.start_exam_attempt(uuid), public.exam_question(uuid, int),
+grant execute on function public.staff_cisco_update(uuid, public.cisco_status, text, text, text), public.exam_unlocked(uuid), public.start_exam_attempt(uuid), public.exam_question(uuid, int),
   public.exam_answer(uuid, uuid, text), public.exam_log_event(uuid, text), public.exam_finish(uuid), public.course_grade(uuid)
   to authenticated;
 grant select on public.modules, public.exams, public.cisco_enrollments, public.exam_attempts, public.exam_answers,
-  public.exam_events, public.course_progress, public.my_calendar, public.notifications to authenticated;
+  public.exam_events, public.course_progress, public.my_calendar, public.notifications, public.cisco_queue to authenticated;
 grant update (read_at) on public.notifications to authenticated;
 grant update (review) on public.exam_attempts to authenticated;
 -- exam_questions y exam_answer_keys: sin ningun permiso para clientes (solo funciones y service_role)
@@ -253,7 +310,7 @@ create policy modules_select on public.modules for select to authenticated using
 create policy notifications_select_own on public.notifications for select to authenticated using (user_id = auth.uid());
 create policy notifications_update_own on public.notifications for update to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
 create policy cisco_select_own on public.cisco_enrollments for select to authenticated
-  using (exists (select 1 from public.enrollments e where e.id = enrollment_id and (e.user_id = auth.uid() or public.is_course_owner(e.course_id))));
+  using (public.has_role('admin') or exists (select 1 from public.enrollments e where e.id = enrollment_id and (e.user_id = auth.uid() or public.is_course_owner(e.course_id))));
 create policy exams_select on public.exams for select to authenticated using (public.is_course_owner(course_id) or public.is_enrolled(course_id));
 create policy attempts_select on public.exam_attempts for select to authenticated
   using (user_id = auth.uid() or exists (select 1 from public.exams x where x.id = exam_id and public.is_course_owner(x.course_id)));
@@ -266,3 +323,6 @@ create policy events_select on public.exam_events for select to authenticated
   using (exists (select 1 from public.exam_attempts t join public.exams x on x.id = t.exam_id
                   where t.id = attempt_id and (t.user_id = auth.uid() or public.is_course_owner(x.course_id))));
 -- Sin politicas para exam_questions ni exam_answer_keys; sin insert en notifications, cisco_enrollments, intentos, respuestas ni eventos desde clientes.
+-- El equipo (admin) ve la cola de altas Cisco con los datos minimos de cada estudiante.
+create policy profiles_select_admin on public.profiles for select to authenticated using (public.has_role('admin'));
+create policy enrollments_select_admin on public.enrollments for select to authenticated using (public.has_role('admin'));
