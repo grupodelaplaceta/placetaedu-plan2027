@@ -41,7 +41,7 @@
     var a = el('a', 'btn sm', 'Entrar'); a.href = 'curso.html'; body.appendChild(a); card.appendChild(body);
     var mas = $('.mas-card'); mas.parentNode.insertBefore(card, mas); mas.removeAttribute('open'); card.scrollIntoView({ inline: 'center', block: 'nearest' });
     msg.textContent = ''; $('#cod').value = '';
-    notificar('info', 'Matrícula', 'Te han dado de alta en «' + c.titulo + '»', c.centro + ' ha abonado tu matrícula por convenio. No tienes que pagar nada.');
+    notificar('info', 'Convenio', 'Te han dado de alta en «' + c.titulo + '»', c.centro + ' te ha inscrito por convenio. No tienes que pagar nada.');
     toast('Te has unido a «' + c.titulo + '»');
   });
 

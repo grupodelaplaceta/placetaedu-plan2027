@@ -37,8 +37,8 @@ test('los enlaces internos apuntan a archivos que existen', () => {
   }
 });
 
-test('cada curso tiene portada plana con la roseta original y sale en el catalogo', () => {
-  const courses = JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8'));
+test('cada curso publico tiene portada plana con la roseta original y sale en el catalogo', () => {
+  const courses = JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8')).filter((c) => c.audience === 'public');
   const cat = html('cursos.html');
   for (const c of courses) {
     assert.ok(cat.includes(`id="${c.slug}"`), c.slug);
@@ -62,7 +62,7 @@ test('los textos legales citan la normativa clave', () => {
   assert.match(html('legal/privacidad.html'), /LOPDGDD/);
   assert.match(html('legal/privacidad.html'), /aepd\.es/);
   assert.match(html('legal/cookies.html'), /22\.2/);
-  assert.match(html('legal/condiciones.html'), /14 días/);
+  assert.match(html('legal/condiciones.html'), /donativas/);
   assert.match(html('legal/accesibilidad.html'), /WCAG 2\.2/);
 });
 
@@ -112,15 +112,19 @@ test('centro de ayuda multipagina con navegacion y respuestas enlazables', () =>
   const ayuda = pages.filter((f) => f.startsWith('ayuda/'));
   assert.ok(ayuda.length >= 8);
   for (const f of ayuda) assert.match(html(f), /class="ayuda-nav"/, f);
-  assert.match(html('ayuda/matricula-y-precios.html'), /1 € a 5 € por estudiante/);
   assert.match(html('ayuda/matricula-y-precios.html'), /id="codigo"/);
   assert.match(html('index.html'), /ayuda\/index\.html/);
 });
 
-test('precios: convenio de 1 a 5 euros por estudiante y Cisco segun tipo de curso', () => {
-  assert.match(html('cursos.html'), /de 1 € a 5 € por estudiante/);
+test('la aportacion de las entidades no es publica: ni importes ni rango en las paginas del sitio', () => {
+  for (const f of pages.filter((x) => !x.startsWith('demo/admin'))) {
+    const h = html(f);
+    assert.ok(!/1 € a 5 €|1 € y 5 €|entre 1 y 5|matrícula simbólica/i.test(h), `${f} muestra la cuota`);
+  }
+  assert.match(html('cursos.html'), /Se acuerda con tu centro/);
   assert.match(html('cursos.html'), /depende del tipo de curso/);
-  assert.match(html('legal/condiciones.html'), /entre 1 € y 5 €/);
+  assert.match(html('legal/condiciones.html'), /donativas/);
+  assert.match(html('legal/condiciones.html'), /fines asociativos/);
 });
 
 test('el logo de Cisco se muestra con su archivo original y alt', () => {
@@ -141,9 +145,12 @@ test('portada: muestra de certificado y PDF de ejemplo valido', () => {
   offs.forEach((o, i) => assert.equal(s.slice(o, o + String(i + 1).length + 6), `${i + 1} 0 obj`));
 });
 
-test('migracion: matricula simbolica por grupo entre 100 y 500 centimos', () => {
+test('migracion: aportacion donativa por grupo (interna) y no por estudiante', () => {
   const sql = readFileSync(join(ROOT, 'supabase/migrations/0001_init.sql'), 'utf8');
-  assert.match(sql, /enrollment_fee_cents int not null default 0 check \(enrollment_fee_cents = 0 or enrollment_fee_cents between 100 and 500\)/);
+  assert.match(sql, /donation_cents_per_student int not null default 0 check \(donation_cents_per_student = 0 or donation_cents_per_student between 100 and 500\)/);
+  assert.match(sql, /create table public\.donations/);
+  assert.ok(!/create table public\.payments/.test(sql));
+  assert.ok(!/pending_payment' else/.test(sql));
 });
 
 test('examenes: las respuestas correctas no son accesibles desde el cliente', () => {
@@ -182,6 +189,8 @@ test('las miniaturas generadas son identicas en catalogo, campus, notificaciones
   }
   assert.ok(curso.includes(cover('fundamentos-de-redes')));
   assert.ok(!/cover chico/.test(campus));
+  const detalle = html('cursos/fundamentos-de-redes.html');
+  assert.ok(detalle.includes(cover('fundamentos-de-redes')), 'el detalle del curso usa otra miniatura');
 });
 
 test('interfaz de superficies solidas: sin bordes en tarjetas, paneles, campos ni botones', () => {
@@ -201,6 +210,7 @@ test('vercel.json: build, salida y cabeceras coherentes con _headers', () => {
     assert.ok(fichero.includes(`${k}: ${hv[k]}`), `${k} difiere entre vercel.json y _headers`);
   }
   assert.ok(!/unsafe-(inline|eval)/.test(hv['Content-Security-Policy']));
+  assert.match(hv['Content-Security-Policy'], /connect-src 'self' https:\/\/\*\.supabase\.co/);
   const csp = v.headers.find((h) => h.headers.some((x) => x.key === 'Content-Security-Policy'));
   assert.ok(csp.source.includes('ejemplo'), 'el PDF de ejemplo debe quedar fuera de la CSP de paginas');
   assert.equal(JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).engines.node, '22.x');
@@ -228,4 +238,76 @@ test('el campus muestra la gestion manual de Cisco y la ayuda la explica', () =>
   assert.match(h, /data-role="adm"/);
   assert.match(html('ayuda/cisco-networking-academy.html'), /de forma manual/);
   assert.match(html('legal/privacidad.html'), /de forma manual/);
+});
+
+test('cada curso publico tiene pagina de detalle con temario, evaluacion y modalidad', () => {
+  const courses = JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8')).filter((c) => c.audience === 'public');
+  assert.ok(courses.length >= 8);
+  for (const c of courses) {
+    const f = `cursos/${c.slug}.html`;
+    assert.ok(pages.includes(f), f);
+    const h = html(f);
+    for (const s of ['Sobre este curso', 'Lo que aprenderás', 'id="temario"', 'Evaluación y certificado', 'Cómo apuntarte', c.title]) assert.ok(h.includes(s), `${f}: ${s}`);
+    assert.ok(html('cursos.html').includes(`cursos/${c.slug}.html`), 'el catalogo enlaza al detalle');
+  }
+});
+
+test('los cursos exclusivos de Placeta Joven no salen en el sitio publico', () => {
+  const ex = JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8')).filter((c) => c.audience === 'placeta_joven');
+  assert.ok(ex.length >= 3);
+  for (const c of ex) {
+    assert.ok(!pages.includes(`cursos/${c.slug}.html`), 'no debe haber detalle publico');
+    for (const f of ['index.html', 'cursos.html']) assert.ok(!html(f).includes(c.slug), `${f} muestra ${c.slug}`);
+    assert.ok(existsSync(join(DIST, 'covers', c.slug + '.svg')), 'la API necesita su portada');
+  }
+});
+
+test('portadas SVG autonomas con la roseta original incrustada', () => {
+  const s = readFileSync(join(DIST, 'covers/fundamentos-de-redes.svg'), 'utf8');
+  assert.match(s, /<image [^>]*href="data:image\/png;base64,/);
+  assert.ok(!/gradient/.test(s));
+});
+
+test('un certificado PDF descargable por cada certificado de la demostracion', () => {
+  const certs = JSON.parse(readFileSync(join(ROOT, 'src/data/certificados.json'), 'utf8'));
+  for (const k of certs) {
+    const f = join(DIST, 'ejemplo', `certificado-${k.codigo}.pdf`);
+    assert.ok(existsSync(f), k.codigo);
+    assert.ok(readFileSync(f).toString('latin1').startsWith('%PDF-1.4'));
+  }
+  assert.match(html('demo/campus.html'), /certificado-PEDU-2026-0A7F3C\.pdf" download/);
+});
+
+test('panel de administracion: secciones, confirmacion y auditoria', () => {
+  const h = html('demo/admin.html');
+  for (const s of ['id="a-resumen"', 'id="a-usuarios"', 'id="a-cursos"', 'id="a-grupos"', 'id="a-matriculas"', 'id="a-cisco"', 'id="a-examenes"', 'id="a-certificados"', 'id="a-avisos"', 'id="a-auditoria"', 'id="a-ajustes"', '<dialog id="dlg"', 'MFA', 'Aportaciones de las entidades']) assert.ok(h.includes(s), s);
+  const j = readFileSync(join(ROOT, 'src/js/admin-demo.js'), 'utf8');
+  assert.ok(!/innerHTML|eval\(/.test(j));
+  assert.match(j, /auditar\(/);
+});
+
+test('migraciones de administracion: MFA, auditoria inmutable y funciones admin_* auditadas', () => {
+  const sql = readFileSync(join(ROOT, 'supabase/migrations/0003_admin.sql'), 'utf8');
+  assert.match(sql, /aal2/);
+  assert.match(sql, /create trigger audit_no_change before update or delete on public\.audit_log/);
+  assert.match(sql, /before truncate on public\.audit_log/);
+  const fns = sql.split(/\bcreate function\b/).slice(1).filter((x) => /^ public\.admin_/.test(x));
+  assert.ok(fns.length >= 10, 'faltan funciones admin_*');
+  for (const f of fns) { const cuerpo = f.split('$$')[1] || ''; assert.match(cuerpo, /require_admin\(\)/, f.slice(0, 40)); assert.match(cuerpo, /write_audit\(/, f.slice(0, 40)); }
+  assert.ok(!/grant[^;]*\b(insert|update|delete)\b[^;]*audit_log/i.test(sql));
+});
+
+test('API publica: funcion de catalogo sin datos personales, para anon', () => {
+  const sql = readFileSync(join(ROOT, 'supabase/migrations/0004_api.sql'), 'utf8');
+  assert.match(sql, /grant execute on function public\.pathways_public\(public\.course_audience\) to anon/);
+  assert.ok(!/profiles|email|user_id/.test(sql.replace(/--.*$/gm, '')), 'la API no debe tocar datos personales');
+});
+
+test('semilla de Supabase: todos los cursos y escape de comillas', async () => {
+  const { seedSql } = await import('../scripts/gen-seed.mjs');
+  const courses = JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8'));
+  const sql = seedSql([{ ...courses[0], title: "Curso d'prueba" }]);
+  assert.ok(sql.includes("'Curso d''prueba'"));
+  const real = readFileSync(join(ROOT, 'supabase/seed.sql'), 'utf8');
+  for (const c of courses) assert.ok(real.includes(`'${c.slug}'`), c.slug);
 });

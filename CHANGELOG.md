@@ -3,6 +3,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 ### Cambiado
+- Las aportaciones de las entidades dejan de mostrarse en el sitio: son donativas, a criterio de la entidad, para fines asociativos y no las paga el estudiante. Se gestionan solo en administración.
 - Alta en Cisco manual por el equipo de PlacetaEDU: cola de solicitudes, registro de alta o error con aviso a la persona (`staff_cisco_update`, `cisco_queue`), vista «Equipo PlacetaEDU» en la demostración y textos de ayuda y legales actualizados.
 - Configuración de despliegue en Vercel (`vercel.json`), Node 22.x, `robots.txt` cerrado hasta publicar y guía en `docs/DEPLOYMENT.md`.
 - Interfaz en superficies de color sólido y sin bordes (el certificado conserva su marco).
@@ -12,12 +13,17 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 - El sitio y el campus se muestran siempre en modo claro, con independencia del tema del dispositivo.
 
 ### Añadido
+- Páginas de detalle de cada curso (temario, objetivos, evaluación, cómo apuntarse) y portadas SVG autónomas.
+- API pública `/pathways` para Placeta Joven (cursos exclusivos), con CORS por lista, clave opcional, ETag y datos de Supabase o incluidos.
+- Panel de administración de demostración y migración `0003_admin.sql` (MFA, auditoría inmutable, funciones `admin_*`).
+- Cliente de Supabase sin dependencias con PKCE (`src/js/supabase-lite.js`), acceso con Google o PlacetaID, `supabase/seed.sql` y `config.toml`.
+- Certificados PDF con tipografías de marca incrustables, textos que se ajustan al espacio y un PDF de muestra por certificado.
 - Campus virtual de demostración: carrusel de cursos, calendario, notificaciones, calificaciones y entorno de curso con pantalla de carga, todos los tipos de contenido y examen final protegido.
 - Migración `0002_campus.sql` (módulos, notificaciones, alta Cisco, exámenes con claves en servidor, notas ponderadas) y `docs/CAMPUS.md`.
 - Diseño en colores planos (sin degradados ni sombras, con regla de lint), portadas con la roseta original del logo y logo de Cisco Networking Academy.
 - Certificado de muestra en portada y generador de certificados PDF (`scripts/pdf.mjs`) con PDF de ejemplo.
 - Centro de ayuda multipágina (8 páginas) y campus virtual de demostración con vistas de estudiante e instructor.
-- Matrícula simbólica de 1 € a 5 € por estudiante fijada por convenio (por grupo en la base de datos); matrícula Cisco según tipo de curso.
+- Aportación de las entidades por convenio: donativa, interna y no pública; matrícula Cisco según tipo de curso.
 - Responsable técnico y de seguridad, nivel DEVAI 2 (ADR 0002) y fuentes públicas del Grupo (`docs/LEGAL-SOURCES.md`).
 - Campo `profiles.dip` para la identidad de PlacetaID.
 - Sitio público: inicio comercial, catálogo con portadas, acceso provisional y páginas legales (aviso legal, privacidad, cookies, condiciones, accesibilidad).

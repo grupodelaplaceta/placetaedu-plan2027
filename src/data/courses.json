@@ -1,82 +1,728 @@
 [
-  {
-    "slug": "fundamentos-de-redes",
-    "title": "Fundamentos de redes",
-    "summary": "Entiende cómo se conectan los dispositivos e internet y monta tu primera red en un laboratorio práctico.",
-    "modality": "cisco",
-    "hours": 40,
-    "featured": true,
-    "glyph": "network",
-    "tone": "c"
-  },
-  {
-    "slug": "ciberseguridad-esencial",
-    "title": "Ciberseguridad esencial",
-    "summary": "Protege cuentas, dispositivos y datos. Aprende a detectar amenazas habituales y a responder con criterio.",
-    "modality": "cisco",
-    "hours": 30,
-    "featured": true,
-    "glyph": "shield",
-    "tone": "c"
-  },
-  {
-    "slug": "python-esencial",
-    "title": "Python esencial",
-    "summary": "Aprende a programar desde cero con Python: variables, decisiones, bucles y funciones con ejercicios guiados.",
-    "modality": "cisco",
-    "hours": 35,
-    "featured": false,
-    "glyph": "code",
-    "tone": "c"
-  },
-  {
-    "slug": "primeros-pasos-con-ia",
-    "title": "Primeros pasos con IA",
-    "summary": "Qué es la inteligencia artificial, cómo usarla en tu día a día y cómo comprobar lo que te responde.",
-    "modality": "open",
-    "hours": 8,
-    "featured": true,
-    "glyph": "spark",
-    "tone": "a"
-  },
-  {
-    "slug": "ofimatica-para-el-dia-a-dia",
-    "title": "Ofimática para el día a día",
-    "summary": "Documentos, hojas de cálculo y presentaciones para estudiar, trabajar y gestionar tus trámites.",
-    "modality": "open",
-    "hours": 12,
-    "featured": false,
-    "glyph": "doc",
-    "tone": "b"
-  },
-  {
-    "slug": "seguridad-digital-basica",
-    "title": "Seguridad digital básica",
-    "summary": "Contraseñas, privacidad y estafas en línea: hábitos sencillos que te protegen desde hoy.",
-    "modality": "open",
-    "hours": 6,
-    "featured": false,
-    "glyph": "lock",
-    "tone": "d"
-  },
-  {
-    "slug": "introduccion-a-la-programacion",
-    "title": "Introducción a la programación",
-    "summary": "Lógica, variables y bucles con ejercicios guiados. Un curso para tu grupo con acompañamiento del instructor.",
-    "modality": "convenio",
-    "hours": 30,
-    "featured": false,
-    "glyph": "code",
-    "tone": "b"
-  },
-  {
-    "slug": "competencia-digital-para-el-empleo",
-    "title": "Competencia digital para el empleo",
-    "summary": "Herramientas, comunicación y búsqueda de oportunidades en entornos digitales reales.",
-    "modality": "convenio",
-    "hours": 20,
-    "featured": false,
-    "glyph": "person",
-    "tone": "a"
-  }
+ {
+  "slug": "fundamentos-de-redes",
+  "title": "Fundamentos de redes",
+  "modality": "cisco",
+  "hours": 40,
+  "featured": true,
+  "glyph": "network",
+  "tone": "c",
+  "audience": "public",
+  "level": "Introductorio",
+  "min": 60,
+  "progress": "units",
+  "exam": true,
+  "summary": "Entiende cómo se conectan los dispositivos e internet y monta tu primera red en un laboratorio práctico.",
+  "description": "Un recorrido por los conceptos esenciales de las redes de ordenadores: cómo viaja la información, cómo se direccionan los equipos y qué servicios hacen posible internet. Incluye laboratorios con Packet Tracer y se prepara con Cisco Networking Academy.",
+  "objectives": [
+   "Explicar cómo se comunican los dispositivos en una red",
+   "Configurar direcciones IP y comprobar la conectividad",
+   "Montar y probar una red local sencilla"
+  ],
+  "requirements": "Manejo básico de ordenador. No hace falta experiencia previa en redes.",
+  "modules": [
+   {
+    "title": "Introducción a las redes",
+    "units": [
+     {
+      "title": "Qué es una red",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Cómo viaja un mensaje",
+      "kind": "Vídeo"
+     },
+     {
+      "title": "Topologías de red",
+      "kind": "Imágenes"
+     },
+     {
+      "title": "Conceptos básicos",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Direccionamiento",
+    "units": [
+     {
+      "title": "Direcciones IP",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Tu primera red en Packet Tracer",
+      "kind": "Laboratorio"
+     },
+     {
+      "title": "Direccionamiento",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Servicios de red",
+    "units": [
+     {
+      "title": "DNS y DHCP",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Cómo funciona DNS",
+      "kind": "Vídeo"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "ciberseguridad-esencial",
+  "title": "Ciberseguridad esencial",
+  "modality": "cisco",
+  "hours": 30,
+  "featured": true,
+  "glyph": "shield",
+  "tone": "c",
+  "audience": "public",
+  "level": "Introductorio",
+  "min": 60,
+  "progress": "units",
+  "exam": true,
+  "summary": "Protege cuentas, dispositivos y datos. Aprende a detectar amenazas habituales y a responder con criterio.",
+  "description": "Una introducción práctica a la seguridad informática: tipos de amenazas, buenas prácticas de protección de cuentas y dispositivos y primeros pasos para responder a un incidente. Se prepara con Cisco Networking Academy.",
+  "objectives": [
+   "Reconocer las amenazas y ataques más comunes",
+   "Proteger cuentas, contraseñas y dispositivos",
+   "Aplicar medidas básicas ante un incidente"
+  ],
+  "requirements": "Uso habitual de internet y de correo electrónico.",
+  "modules": [
+   {
+    "title": "Amenazas y riesgos",
+    "units": [
+     {
+      "title": "El panorama de la ciberseguridad",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Tipos de ataques",
+      "kind": "Vídeo"
+     },
+     {
+      "title": "Ingeniería social",
+      "kind": "Imágenes"
+     },
+     {
+      "title": "Identifica la amenaza",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Protección",
+    "units": [
+     {
+      "title": "Contraseñas y doble factor",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Seguridad del dispositivo",
+      "kind": "Laboratorio"
+     },
+     {
+      "title": "Protección de datos",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Respuesta",
+    "units": [
+     {
+      "title": "Qué hacer ante un incidente",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Simulacro de incidente",
+      "kind": "Laboratorio"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "python-esencial",
+  "title": "Python esencial",
+  "modality": "cisco",
+  "hours": 35,
+  "featured": false,
+  "glyph": "code",
+  "tone": "c",
+  "audience": "public",
+  "level": "Introductorio",
+  "min": 60,
+  "progress": "units",
+  "exam": true,
+  "summary": "Aprende a programar desde cero con Python: variables, decisiones, bucles y funciones con ejercicios guiados.",
+  "description": "Un primer curso de programación con Python pensado para empezar desde cero. Cada unidad combina explicación y práctica con ejercicios guiados. Se prepara con Cisco Networking Academy.",
+  "objectives": [
+   "Escribir programas sencillos en Python",
+   "Usar decisiones, bucles y funciones",
+   "Depurar errores habituales"
+  ],
+  "requirements": "Ninguno. Se recomienda un ordenador con acceso a internet.",
+  "modules": [
+   {
+    "title": "Primeros pasos",
+    "units": [
+     {
+      "title": "Qué es programar",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Tu primer programa",
+      "kind": "Laboratorio"
+     },
+     {
+      "title": "Variables y tipos",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Control del flujo",
+    "units": [
+     {
+      "title": "Decisiones",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Bucles",
+      "kind": "Vídeo"
+     },
+     {
+      "title": "Ejercicios de bucles",
+      "kind": "Laboratorio"
+     }
+    ]
+   },
+   {
+    "title": "Funciones",
+    "units": [
+     {
+      "title": "Definir funciones",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Mini proyecto",
+      "kind": "Laboratorio"
+     },
+     {
+      "title": "Repaso",
+      "kind": "Cuestionario"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "primeros-pasos-con-ia",
+  "title": "Primeros pasos con IA",
+  "modality": "open",
+  "hours": 8,
+  "featured": true,
+  "glyph": "spark",
+  "tone": "a",
+  "audience": "public",
+  "level": "Introductorio",
+  "min": 50,
+  "progress": "percent",
+  "exam": false,
+  "summary": "Qué es la inteligencia artificial, cómo usarla en tu día a día y cómo comprobar lo que te responde.",
+  "description": "Un curso breve y gratuito para entender qué hace y qué no hace la inteligencia artificial, usarla con criterio en estudios y trabajo y contrastar sus respuestas.",
+  "objectives": [
+   "Entender qué es y cómo funciona la IA generativa",
+   "Formular peticiones claras y útiles",
+   "Verificar la información y proteger tus datos"
+  ],
+  "requirements": "Ninguno.",
+  "modules": [
+   {
+    "title": "Qué es la IA",
+    "units": [
+     {
+      "title": "Conceptos básicos",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Ejemplos del día a día",
+      "kind": "Vídeo"
+     }
+    ]
+   },
+   {
+    "title": "Usarla bien",
+    "units": [
+     {
+      "title": "Cómo pedir las cosas",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Practica con ejemplos",
+      "kind": "Laboratorio"
+     },
+     {
+      "title": "Usar la IA con criterio",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Riesgos",
+    "units": [
+     {
+      "title": "Errores, sesgos y privacidad",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Comprueba lo aprendido",
+      "kind": "Cuestionario"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "ofimatica-para-el-dia-a-dia",
+  "title": "Ofimática para el día a día",
+  "modality": "open",
+  "hours": 12,
+  "featured": false,
+  "glyph": "doc",
+  "tone": "b",
+  "audience": "public",
+  "level": "Introductorio",
+  "min": 50,
+  "progress": "percent",
+  "exam": false,
+  "summary": "Documentos, hojas de cálculo y presentaciones para estudiar, trabajar y gestionar tus trámites.",
+  "description": "Aprende a crear y dar formato a documentos, organizar datos en hojas de cálculo y preparar presentaciones claras. Curso gratuito y abierto.",
+  "objectives": [
+   "Crear documentos bien estructurados",
+   "Organizar y calcular datos en una hoja de cálculo",
+   "Preparar una presentación clara"
+  ],
+  "requirements": "Ninguno.",
+  "modules": [
+   {
+    "title": "Documentos",
+    "units": [
+     {
+      "title": "Estructura y formato",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Prácticas con textos",
+      "kind": "Laboratorio"
+     }
+    ]
+   },
+   {
+    "title": "Hojas de cálculo",
+    "units": [
+     {
+      "title": "Celdas y fórmulas",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Tu primera hoja",
+      "kind": "Laboratorio"
+     },
+     {
+      "title": "Repaso",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Presentaciones",
+    "units": [
+     {
+      "title": "Diseño de diapositivas",
+      "kind": "Imágenes"
+     },
+     {
+      "title": "Presenta con claridad",
+      "kind": "Vídeo"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "seguridad-digital-basica",
+  "title": "Seguridad digital básica",
+  "modality": "open",
+  "hours": 6,
+  "featured": false,
+  "glyph": "lock",
+  "tone": "d",
+  "audience": "public",
+  "level": "Introductorio",
+  "min": 50,
+  "progress": "percent",
+  "exam": false,
+  "summary": "Contraseñas, privacidad y estafas en línea: hábitos sencillos que te protegen desde hoy.",
+  "description": "Un curso corto y gratuito con hábitos sencillos para proteger tus cuentas, tu privacidad y tu dinero frente a las estafas más frecuentes en internet.",
+  "objectives": [
+   "Crear y gestionar contraseñas seguras",
+   "Detectar mensajes y webs fraudulentas",
+   "Configurar la privacidad de tus cuentas"
+  ],
+  "requirements": "Ninguno.",
+  "modules": [
+   {
+    "title": "Cuentas seguras",
+    "units": [
+     {
+      "title": "Contraseñas y gestores",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Doble verificación",
+      "kind": "Vídeo"
+     }
+    ]
+   },
+   {
+    "title": "Estafas en línea",
+    "units": [
+     {
+      "title": "Phishing y fraudes",
+      "kind": "Imágenes"
+     },
+     {
+      "title": "Detecta el fraude",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Privacidad",
+    "units": [
+     {
+      "title": "Ajustes de privacidad",
+      "kind": "Laboratorio"
+     },
+     {
+      "title": "Repaso final",
+      "kind": "Cuestionario"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "introduccion-a-la-programacion",
+  "title": "Introducción a la programación",
+  "modality": "convenio",
+  "hours": 30,
+  "featured": false,
+  "glyph": "code",
+  "tone": "b",
+  "audience": "public",
+  "level": "Introductorio",
+  "min": 50,
+  "progress": "units",
+  "exam": true,
+  "summary": "Lógica, variables y bucles con ejercicios guiados. Un curso para tu grupo con acompañamiento del instructor.",
+  "description": "Un curso para grupos de centros con convenio: pensamiento lógico, variables, condiciones y bucles con ejercicios guiados y acompañamiento de un instructor.",
+  "objectives": [
+   "Pensar un problema paso a paso",
+   "Usar variables, condiciones y bucles",
+   "Resolver ejercicios de forma autónoma"
+  ],
+  "requirements": "Pertenecer a un grupo de un centro con convenio y tener su código de inscripción.",
+  "modules": [
+   {
+    "title": "Lógica",
+    "units": [
+     {
+      "title": "Pensamiento computacional",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Algoritmos con lápiz y papel",
+      "kind": "Imágenes"
+     },
+     {
+      "title": "Repaso",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Primeros programas",
+    "units": [
+     {
+      "title": "Variables",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Condiciones",
+      "kind": "Vídeo"
+     },
+     {
+      "title": "Ejercicio de bucles",
+      "kind": "Laboratorio"
+     }
+    ]
+   },
+   {
+    "title": "Proyecto",
+    "units": [
+     {
+      "title": "Mini proyecto",
+      "kind": "Laboratorio"
+     },
+     {
+      "title": "Presentación del proyecto",
+      "kind": "Teoría"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "competencia-digital-para-el-empleo",
+  "title": "Competencia digital para el empleo",
+  "modality": "convenio",
+  "hours": 20,
+  "featured": false,
+  "glyph": "person",
+  "tone": "a",
+  "audience": "public",
+  "level": "Introductorio",
+  "min": 50,
+  "progress": "units",
+  "exam": true,
+  "summary": "Herramientas, comunicación y búsqueda de oportunidades en entornos digitales reales.",
+  "description": "Un curso para grupos de centros con convenio que trabaja las competencias digitales útiles en el empleo: herramientas colaborativas, comunicación profesional y búsqueda de oportunidades.",
+  "objectives": [
+   "Usar herramientas digitales de trabajo colaborativo",
+   "Comunicarte con claridad en entornos profesionales",
+   "Buscar y gestionar oportunidades en línea"
+  ],
+  "requirements": "Pertenecer a un grupo de un centro con convenio y tener su código de inscripción.",
+  "modules": [
+   {
+    "title": "Trabajo digital",
+    "units": [
+     {
+      "title": "Herramientas colaborativas",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Organiza tu trabajo",
+      "kind": "Laboratorio"
+     }
+    ]
+   },
+   {
+    "title": "Comunicación",
+    "units": [
+     {
+      "title": "Correo y mensajería profesional",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Videollamadas eficaces",
+      "kind": "Vídeo"
+     },
+     {
+      "title": "Repaso",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Oportunidades",
+    "units": [
+     {
+      "title": "Perfil profesional en línea",
+      "kind": "Imágenes"
+     },
+     {
+      "title": "Búsqueda de empleo",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Tu plan de acción",
+      "kind": "Laboratorio"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "primer-empleo-digital",
+  "title": "Primer empleo digital",
+  "modality": "open",
+  "hours": 10,
+  "featured": false,
+  "glyph": "person",
+  "tone": "a",
+  "audience": "placeta_joven",
+  "level": "Introductorio",
+  "min": 50,
+  "progress": "percent",
+  "exam": false,
+  "summary": "Prepara tu primera búsqueda de empleo: currículum, entrevista y presencia profesional en línea.",
+  "description": "Curso exclusivo para la comunidad de Placeta Joven. Te ayuda a preparar tu currículum, afrontar una entrevista y cuidar tu presencia profesional en internet.",
+  "objectives": [
+   "Redactar un currículum claro",
+   "Preparar una entrevista de trabajo",
+   "Cuidar tu imagen profesional en línea"
+  ],
+  "requirements": "Ser miembro de Placeta Joven.",
+  "modules": [
+   {
+    "title": "Tu candidatura",
+    "units": [
+     {
+      "title": "El currículum",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Tu carta de presentación",
+      "kind": "Laboratorio"
+     }
+    ]
+   },
+   {
+    "title": "La entrevista",
+    "units": [
+     {
+      "title": "Cómo prepararla",
+      "kind": "Vídeo"
+     },
+     {
+      "title": "Simulacro",
+      "kind": "Laboratorio"
+     },
+     {
+      "title": "Repaso",
+      "kind": "Cuestionario"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "marca-personal-online",
+  "title": "Marca personal en línea",
+  "modality": "open",
+  "hours": 8,
+  "featured": false,
+  "glyph": "spark",
+  "tone": "b",
+  "audience": "placeta_joven",
+  "level": "Introductorio",
+  "min": 50,
+  "progress": "percent",
+  "exam": false,
+  "summary": "Construye una presencia digital coherente y segura para estudiar, trabajar y emprender.",
+  "description": "Curso exclusivo para la comunidad de Placeta Joven sobre cómo construir una presencia digital coherente, segura y alineada con tus objetivos.",
+  "objectives": [
+   "Definir qué quieres comunicar",
+   "Crear perfiles coherentes",
+   "Gestionar tu privacidad y reputación"
+  ],
+  "requirements": "Ser miembro de Placeta Joven.",
+  "modules": [
+   {
+    "title": "Qué quieres comunicar",
+    "units": [
+     {
+      "title": "Define tu mensaje",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Tu propuesta",
+      "kind": "Laboratorio"
+     }
+    ]
+   },
+   {
+    "title": "Presencia y seguridad",
+    "units": [
+     {
+      "title": "Perfiles y portfolio",
+      "kind": "Imágenes"
+     },
+     {
+      "title": "Privacidad y reputación",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Repaso",
+      "kind": "Cuestionario"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "emprendimiento-digital",
+  "title": "Emprendimiento digital",
+  "modality": "open",
+  "hours": 12,
+  "featured": false,
+  "glyph": "doc",
+  "tone": "d",
+  "audience": "placeta_joven",
+  "level": "Introductorio",
+  "min": 50,
+  "progress": "percent",
+  "exam": false,
+  "summary": "De la idea al plan: valida una propuesta, organiza tus recursos y da tus primeros pasos.",
+  "description": "Curso exclusivo para la comunidad de Placeta Joven para convertir una idea en un plan sencillo: propuesta de valor, recursos y primeros pasos.",
+  "objectives": [
+   "Formular y validar una idea",
+   "Organizar recursos y tareas",
+   "Elaborar un plan de primeros pasos"
+  ],
+  "requirements": "Ser miembro de Placeta Joven.",
+  "modules": [
+   {
+    "title": "La idea",
+    "units": [
+     {
+      "title": "Propuesta de valor",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Valida tu idea",
+      "kind": "Laboratorio"
+     }
+    ]
+   },
+   {
+    "title": "El plan",
+    "units": [
+     {
+      "title": "Recursos y tareas",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Plan de primeros pasos",
+      "kind": "Laboratorio"
+     },
+     {
+      "title": "Repaso",
+      "kind": "Cuestionario"
+     }
+    ]
+   }
+  ]
+ }
 ]

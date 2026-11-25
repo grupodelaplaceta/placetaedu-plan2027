@@ -6,7 +6,7 @@ Campus online del Departamento de Educación de Grupo de La Placeta: formación 
 
 ## Finalidad y funcionalidades
 - Registro con Google o PlacetaID. Roles: estudiante e instructor (un instructor también puede cursar).
-- Cursos abiertos gratuitos, cursos por convenio con un centro (código de inscripción y matrícula simbólica) y cursos con matrícula Cisco Networking Academy.
+- Cursos abiertos gratuitos, cursos por convenio con un centro (código de inscripción) y cursos con matrícula Cisco Networking Academy.
 - Actividades de teoría, vídeo, imágenes, cuestionarios y laboratorios. Certificados oficiales en PDF.
 - Textos legales para España y la UE (`src/legal/`) y centro de ayuda multipágina (`src/ayuda/`).
 - Certificados PDF: `scripts/pdf.mjs` genera el PDF y `npm run build` crea una muestra en `dist/ejemplo/`.
@@ -34,6 +34,12 @@ Para verlo en local: sirve `dist/` con cualquier servidor estático.
 | `npm run build` | Genera `dist/` (páginas, portadas SVG, cabeceras) |
 | `npm test` | Pruebas (`node:test`): estructura, accesibilidad básica, legal, CSP, RLS |
 | `npm run check` | Los tres anteriores |
+
+## API para Placeta Joven
+`GET /pathways` devuelve los cursos exclusivos de Placeta Joven (JSON, solo lectura, sin datos personales). Detalle en `docs/API.md`.
+
+## Panel de administración
+Gestión de usuarios, cursos, convenios, matrículas, altas Cisco, exámenes, certificados, avisos, auditoría y ajustes, con MFA y registro inmutable. Detalle en `docs/ADMIN.md`.
 
 ## Despliegue
 Vercel (`vercel.json`): preview desde `devai`, producción desde `main`. Pasos y condiciones en `docs/DEPLOYMENT.md`.

@@ -57,7 +57,7 @@
           <li class="notif nueva pend"><span class="mini-cover">{{cover:ciberseguridad-esencial}}</span><span class="chip pend">Cisco · Pendiente</span><div><b>Tu alta en «Ciberseguridad esencial» sigue pendiente</b><p class="mut">Solicitada el 20 nov 2026. El equipo de PlacetaEDU la tramita a mano en Cisco Networking Academy y te avisará aquí cuando esté hecha.</p></div></li>
           <li class="notif nueva ok"><span class="mini-cover">{{cover:fundamentos-de-redes}}</span><span class="chip ok">Cisco · Alta confirmada</span><div><b>Ya estás dada de alta en «Fundamentos de redes»</b><p class="mut">El equipo de PlacetaEDU ha completado tu alta en Cisco Networking Academy.</p>
             <dl class="datos"><dt>Usuario</dt><dd>marta.puig@ejemplo.org</dd><dt>Clase</dt><dd>Fundamentos de redes · IES Can Rull</dd><dt>Alta</dt><dd>18 nov 2026</dd><dt>Estado</dt><dd>Activa</dd></dl></div></li>
-          <li class="notif info"><span class="mini-cover">{{cover:introduccion-a-la-programacion}}</span><span class="chip info">Matrícula</span><div><b>Tu centro ha abonado tu matrícula</b><p class="mut">IES Can Rull ha pagado tu matrícula simbólica por convenio. No tienes que pagar nada.</p></div></li>
+          <li class="notif info"><span class="mini-cover">{{cover:introduccion-a-la-programacion}}</span><span class="chip info">Matrícula</span><div><b>Tu centro te ha dado de alta</b><p class="mut">IES Can Rull te ha inscrito en el curso por convenio. No tienes que pagar nada.</p></div></li>
           <li class="notif ok"><span class="mini-cover">{{cover:seguridad-digital-basica}}</span><span class="chip ok">Certificado</span><div><b>Tu certificado de «Seguridad digital básica» ya está disponible</b><p class="mut">Descárgalo en PDF desde la sección de certificados.</p></div></li>
         </ul></div>
 
@@ -72,14 +72,15 @@
 
       <div class="panel" id="mis-certificados"><h2>Mis certificados</h2>
         <table class="t"><tr><th>Curso</th><th>Fecha</th><th>Código</th><th>Estado</th><th><span class="vh">Descarga</span></th></tr>
-        <tr><td><span class="fila-c"><span class="mini-cover">{{cover:seguridad-digital-basica}}</span>Seguridad digital básica</span></td><td>22 nov 2026</td><td>PEDU-2026-0A7F3C</td><td><span class="estado ok">Emitido</span></td><td><a class="btn sm" href="{{root}}ejemplo/certificado-ejemplo.pdf">Descargar PDF</a></td></tr>
+        <tr><td><span class="fila-c"><span class="mini-cover">{{cover:seguridad-digital-basica}}</span>Seguridad digital básica</span></td><td>22 nov 2026</td><td>PEDU-2026-0A7F3C</td><td><span class="estado ok">Emitido</span></td><td><a class="btn sm" href="{{root}}ejemplo/certificado-PEDU-2026-0A7F3C.pdf" download data-pdf="PEDU-2026-0A7F3C">Descargar PDF</a></td></tr>
         <tr><td><span class="fila-c"><span class="mini-cover">{{cover:fundamentos-de-redes}}</span>Fundamentos de redes</span></td><td>—</td><td>—</td><td><span class="estado">Pendiente de aprobar</span></td><td></td></tr></table>
-        <p class="mut">El PDF de ejemplo es una muestra con datos ficticios.</p></div>
+        <p class="mut">Los PDF de esta demostración son muestras con datos ficticios.</p></div>
     </section>
 
     <section class="pm" id="r-adm" aria-labelledby="h-adm" hidden>
       <h2 id="h-adm" class="titulo2">Gestión de altas en Cisco</h2>
       <div class="stats"><div class="stat s3"><b>3</b><span>Pendientes de tramitar</span></div><div class="stat s2"><b>1</b><span>Con error por corregir</span></div><div class="stat s1"><b>14</b><span>Altas este mes</span></div></div>
+      <p><a class="btn main sm" href="{{root}}demo/admin.html">Abrir el panel de administración completo</a></p>
       <div class="panel" id="cola-cisco"><p class="mut">Cola de solicitudes de matrícula en cursos Cisco. Da de alta a la persona en Cisco Networking Academy y regístralo aquí: se le avisará en Notificaciones. Solo el rol de equipo puede hacerlo.</p>
         <table class="t"><tr><th>Estudiante</th><th>Correo</th><th>Curso</th><th>Solicitada</th><th>Estado</th><th><span class="vh">Acciones</span></th></tr>
         <tr><td>Marta Puig</td><td>marta.puig@ejemplo.org</td><td><span class="fila-c"><span class="mini-cover">{{cover:python-esencial}}</span>Python esencial</span></td><td>21 nov</td><td><span class="estado mal">Error</span></td><td><a class="btn sm" href="#cola-cisco" data-toast="Reintento registrado: se avisa a la persona">Reintentar</a></td></tr>
@@ -90,10 +91,10 @@
 
     <section class="pm" id="r-ins" aria-labelledby="h-ins" hidden>
       <h2 id="h-ins" class="titulo2">Mis grupos</h2>
-      <div class="panel" id="grupos"><p class="mut">Comparte el código para que tu alumnado se una al curso. La matrícula simbólica la fija el convenio (de 1 € a 5 € por estudiante).</p>
-        <table class="t"><tr><th>Centro</th><th>Curso</th><th>Estudiantes</th><th>Matrícula</th><th>Código</th></tr>
-        <tr><td>IES Can Rull</td><td>Introducción a la programación</td><td>24</td><td>2 € por estudiante</td><td><b>IES-4K7Q2</b></td></tr>
-        <tr><td>CFGM Sistemas</td><td>Fundamentos de redes</td><td>18</td><td>Según tipo de curso</td><td><b>CFG-9M3XA</b></td></tr></table>
+      <div class="panel" id="grupos"><p class="mut">Comparte el código para que tu alumnado se una al curso.</p>
+        <table class="t"><tr><th>Centro</th><th>Curso</th><th>Estudiantes</th><th>Código</th></tr>
+        <tr><td>IES Can Rull</td><td>Introducción a la programación</td><td>24</td><td><b>IES-4K7Q2</b></td></tr>
+        <tr><td>CFGM Sistemas</td><td>Fundamentos de redes</td><td>18</td><td><b>CFG-9M3XA</b></td></tr></table>
         <p class="row"><a class="btn main sm" href="#grupos" data-toast="Código de grupo generado">Generar código</a><a class="btn sm" href="#grupos" data-toast="Curso creado como borrador">Crear curso</a></p></div>
       <div class="panel"><h2>Resultados del grupo</h2><p class="mut">Aprobados según la nota mínima de cada curso.</p>
         <table class="t"><tr><th>Grupo</th><th>Nota mínima</th><th>Media del grupo</th><th>Aprobados</th><th>Incidencias de examen</th></tr>

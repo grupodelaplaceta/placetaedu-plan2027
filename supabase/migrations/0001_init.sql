@@ -5,6 +5,7 @@ create extension if not exists pgcrypto with schema extensions;
 
 create type public.app_role as enum ('student', 'instructor', 'admin');
 create type public.course_modality as enum ('open', 'convenio', 'cisco');
+create type public.course_audience as enum ('public', 'placeta_joven');
 create type public.publish_status as enum ('draft', 'published', 'archived');
 create type public.activity_kind as enum ('theory', 'video', 'image', 'lab', 'quiz');
 create type public.enrollment_status as enum ('pending_payment', 'active', 'completed', 'cancelled');
@@ -15,6 +16,7 @@ create table public.profiles (
   dip text unique,                          -- identificador PlacetaID (plid26); se rellena al integrar el acceso
   display_name text not null check (char_length(display_name) between 1 and 120),
   avatar_url text,
+  programs text[] not null default '{}',     -- programas del Grupo a los que pertenece (p. ej. placeta_joven), segun PlacetaID
   created_at timestamptz not null default now()
 );
 create table public.user_roles (
@@ -31,7 +33,13 @@ create table public.courses (
   modality public.course_modality not null,
   status public.publish_status not null default 'draft',
   hours int check (hours > 0),
-  owner_id uuid not null references auth.users (id),
+  owner_id uuid references auth.users (id),   -- nulo: curso de la plataforma
+  description text not null default '',
+  objectives jsonb not null default '[]'::jsonb,
+  syllabus jsonb not null default '[]'::jsonb,   -- [{title, units:[{title, kind}]}]
+  tone text check (tone in ('a', 'b', 'c', 'd')),
+  glyph text,
+  audience public.course_audience not null default 'public',
   cisco_course_ref text,
   cisco_matricula text,                     -- la matricula Cisco depende del tipo de curso (descripcion por definir)
   created_at timestamptz not null default now()
@@ -52,8 +60,9 @@ create table public.groups (
   center_name text not null check (char_length(center_name) between 2 and 160),
   code_hash text not null unique,           -- sha256 del codigo; el codigo en claro no se guarda
   max_seats int check (max_seats > 0),
-  -- Matricula simbolica fijada en el convenio: 0 (sin matricula) o de 1 EUR (100) a 5 EUR (500) por estudiante
-  enrollment_fee_cents int not null default 0 check (enrollment_fee_cents = 0 or enrollment_fee_cents between 100 and 500),
+  -- Aportacion donativa de la entidad, a su criterio y acordada con PlacetaEDU (fines asociativos). NO la paga el estudiante
+  -- y NO es publica. Valor interno: 0 o entre 100 y 500 centimos por estudiante.
+  donation_cents_per_student int not null default 0 check (donation_cents_per_student = 0 or donation_cents_per_student between 100 and 500),
   currency char(3) not null default 'EUR',
   expires_at timestamptz,
   created_at timestamptz not null default now()
@@ -74,16 +83,17 @@ create table public.activity_progress (
   score numeric(5,2) check (score between 0 and 100),
   primary key (user_id, activity_id)
 );
-create table public.payments (
+create table public.donations (                       -- aportaciones donativas de las entidades (no de estudiantes)
   id uuid primary key default gen_random_uuid(),
-  enrollment_id uuid not null references public.enrollments (id) on delete restrict,
+  group_id uuid not null references public.groups (id) on delete restrict,
   amount_cents int not null check (amount_cents >= 0),
   currency char(3) not null default 'EUR',
   status public.payment_status not null default 'pending',
-  provider text not null,
-  provider_ref text not null,
+  provider text not null default 'transferencia',
+  provider_ref text,
+  note text check (char_length(note) <= 300),
   created_at timestamptz not null default now(),
-  unique (provider, provider_ref)           -- idempotencia de webhooks
+  unique (provider, provider_ref)
 );
 create table public.certificates (
   id uuid primary key default gen_random_uuid(),
@@ -132,8 +142,9 @@ declare eid uuid;
 begin
   if auth.uid() is null then raise exception 'No autenticado' using errcode = '28000'; end if;
   insert into public.enrollments (course_id, user_id, status)
-  select id, auth.uid(), 'active' from public.courses
-   where id = cid and modality = 'open' and status = 'published'
+  select c.id, auth.uid(), 'active' from public.courses c
+   where c.id = cid and c.modality = 'open' and c.status = 'published'
+     and (c.audience = 'public' or c.audience::text = any ((select p.programs from public.profiles p where p.id = auth.uid())))
   on conflict (course_id, user_id) do nothing
   returning id into eid;
   return eid;
@@ -156,7 +167,7 @@ begin
     if seats >= g.max_seats then raise exception 'Grupo completo' using errcode = 'P0001'; end if;
   end if;
   insert into public.enrollments (course_id, group_id, user_id, status)
-  values (c.id, g.id, auth.uid(), case when g.enrollment_fee_cents > 0 then 'pending_payment' else 'active' end)
+  values (c.id, g.id, auth.uid(), 'active')
   on conflict (course_id, user_id) do nothing
   returning id into eid;
   return eid;
@@ -178,7 +189,7 @@ grant execute on function public.enroll_open_course(uuid), public.redeem_enrollm
 grant execute on function public.verify_certificate(text) to anon, authenticated;
 grant execute on function public.has_role(public.app_role), public.is_course_owner(uuid), public.is_enrolled(uuid) to authenticated;
 grant select on public.profiles, public.user_roles, public.courses, public.activities, public.groups,
-  public.enrollments, public.activity_progress, public.payments, public.certificates to authenticated;
+  public.enrollments, public.activity_progress, public.certificates to authenticated;
 grant update (display_name, avatar_url) on public.profiles to authenticated;
 grant insert, update on public.courses, public.activities, public.groups to authenticated;
 grant insert, update on public.activity_progress to authenticated;
@@ -190,7 +201,7 @@ alter table public.activities enable row level security;
 alter table public.groups enable row level security;
 alter table public.enrollments enable row level security;
 alter table public.activity_progress enable row level security;
-alter table public.payments enable row level security;
+alter table public.donations enable row level security;
 alter table public.certificates enable row level security;
 
 create policy profiles_select_own on public.profiles for select to authenticated using (id = auth.uid());
@@ -198,7 +209,7 @@ create policy profiles_update_own on public.profiles for update to authenticated
 create policy roles_select_own on public.user_roles for select to authenticated using (user_id = auth.uid());
 
 create policy courses_select on public.courses for select to authenticated
-  using (status = 'published' or owner_id = auth.uid() or public.has_role('admin'));
+  using ((status = 'published' and (audience = 'public' or audience::text = any ((select p.programs from public.profiles p where p.id = auth.uid())))) or owner_id = auth.uid() or public.has_role('admin'));
 create policy courses_insert_instructor on public.courses for insert to authenticated
   with check (owner_id = auth.uid() and public.has_role('instructor'));
 create policy courses_update_owner on public.courses for update to authenticated
@@ -227,8 +238,6 @@ create policy progress_insert_own on public.activity_progress for insert to auth
 create policy progress_update_own on public.activity_progress for update to authenticated
   using (user_id = auth.uid()) with check (user_id = auth.uid());
 
-create policy payments_select_own on public.payments for select to authenticated
-  using (exists (select 1 from public.enrollments e where e.id = enrollment_id and e.user_id = auth.uid()));
 create policy certificates_select_own on public.certificates for select to authenticated using (user_id = auth.uid());
--- Sin politicas de insert/update/delete en enrollments, payments, certificates ni user_roles:
+-- Sin politicas de insert/update/delete en enrollments, donations, certificates ni user_roles:
 -- solo escribe el servidor (service_role) o las funciones SECURITY DEFINER anteriores.

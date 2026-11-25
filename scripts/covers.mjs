@@ -8,4 +8,6 @@ const G = {
   code: '<path d="m34 30-22 20 22 20M66 30l22 20-22 20M56 22 44 78"/>',
   person: '<circle cx="50" cy="32" r="16"/><path d="M18 88c2-22 15-30 32-30s30 8 32 30"/>'
 };
-export const glyph = (name) => `<svg class="glyph" viewBox="0 0 100 100" width="96" height="96" aria-hidden="true" focusable="false">${G[name]}</svg>`;
+export const glyphInner = (name) => { if (!G[name]) throw new Error('Icono desconocido: ' + name); return G[name]; };
+export const glyph = (name) => { if (!G[name]) throw new Error('Icono desconocido: ' + name); return glyphSvg(name); };
+const glyphSvg = (name) => `<svg class="glyph" viewBox="0 0 100 100" width="96" height="96" aria-hidden="true" focusable="false">${G[name]}</svg>`;

@@ -1,0 +1,29 @@
+# Configuracion local de Supabase CLI (propuesta, No verificado). Los secretos se leen del entorno: nunca se versionan.
+project_id = "placeta-edu"
+
+[api]
+enabled = true
+schemas = ["public"]
+extra_search_path = ["extensions"]
+max_rows = 1000
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/acceder.html"]
+enable_signup = true
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+
+[auth.external.google]
+enabled = true
+client_id = "env(GOOGLE_CLIENT_ID)"
+secret = "env(GOOGLE_CLIENT_SECRET)"
+
+# MFA (TOTP) obligatorio para administracion: las funciones admin_* exigen aal2.
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]

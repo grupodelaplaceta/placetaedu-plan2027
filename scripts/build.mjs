@@ -2,33 +2,71 @@
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, cpSync, rmSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { glyph } from './covers.mjs';
+import { glyph, glyphInner } from './covers.mjs';
 import { certificadoPdf } from './pdf.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'src'), DIST = join(ROOT, 'dist');
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const MOD = {
-  open: { tag: 'Gratis', cls: '', precio: 'Gratis · empieza cuando quieras' },
-  convenio: { tag: 'Con tu centro', cls: 'conv', precio: 'Matrícula simbólica de 1 € a 5 € por estudiante, según convenio' },
-  cisco: { tag: 'Cisco NetAcademy', cls: 'cisco', precio: 'Matrícula Cisco: depende del tipo de curso' }
+export const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+export const MOD = {
+  open: { tag: 'Gratis', cls: '', precio: 'Gratis · empieza cuando quieras', nombre: 'Curso abierto' },
+  convenio: { tag: 'Con tu centro', cls: 'conv', precio: 'Se acuerda con tu centro', nombre: 'Curso por convenio' },
+  cisco: { tag: 'Cisco NetAcademy', cls: 'cisco', precio: 'Matrícula Cisco: depende del tipo de curso', nombre: 'Curso Cisco Networking Academy' }
 };
+const TONOS = { a: '#6c75ff', b: '#b9bdff', c: '#00a6d6', d: '#e4e5ff' };
+const KIND = { 'Teoría': 'teoria', 'Vídeo': 'video', 'Imágenes': 'imagenes', 'Cuestionario': 'cuestionario', 'Laboratorio': 'laboratorio' };
 
 export const coverHtml = (c) => `<div class="cover k-${c.tone}" aria-hidden="true">${glyph(c.glyph)}<span class="rosette"></span></div>`;
 
+// Portada autonoma en SVG (para otras webs, p. ej. Placeta Joven): misma composicion, roseta original incrustada sin modificar.
+export function coverSvg(c, rosetaB64) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="${esc(c.title)}">` +
+    `<rect width="480" height="300" fill="${TONOS[c.tone]}"/>` +
+    `<g transform="translate(38 68) scale(1.63)" fill="none" stroke="#1b0a5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${glyphInner(c.glyph)}</g>` +
+    `<image x="229" y="39" width="222" height="222" href="data:image/png;base64,${rosetaB64}"/></svg>`;
+}
+
 export function card(c, root, withId, decor = false) {
   const m = MOD[c.modality];
-  return `<article class="course"${withId ? ` id="${esc(c.slug)}"` : ''}>` +
-    coverHtml(c) +
+  return `<article class="course"${withId ? ` id="${esc(c.slug)}"` : ''}>` + coverHtml(c) +
     `<div class="body"><span class="tag ${m.cls}">${m.tag}</span><h3>${esc(c.title)}</h3><p>${esc(c.summary)}</p>` +
     `<ul class="meta"><li>${c.hours} h orientativas</li><li>Certificado en PDF</li></ul>` +
-    `<p class="precio">${m.precio}</p>${decor ? '' : `<a class="btn sm" href="${root}acceder.html">Empezar</a>`}</div></article>`;
+    `<p class="precio">${m.precio}</p>${decor ? '' : `<a class="btn sm" href="${root}cursos/${esc(c.slug)}.html">Ver detalle</a>`}</div></article>`;
+}
+
+const unidades = (c) => c.modules.reduce((n, m) => n + m.units.length, 0);
+const COMO = {
+  open: 'Curso abierto y gratuito. Accede con Google o PlacetaID, apúntate y empieza cuando quieras.',
+  convenio: 'Curso para grupos de centros con convenio. Necesitas el código de inscripción que te da tu centro o tu instructor. No se te cobra nada en la plataforma: la participación de la entidad se acuerda con PlacetaEDU.',
+  cisco: 'Curso preparado con Cisco Networking Academy. Tras tu matrícula, el equipo de PlacetaEDU tramita tu alta en Cisco a mano y verás el estado en tus notificaciones. La matrícula Cisco depende del tipo de curso.'
+};
+export function detalle(c, root, otros) {
+  const m = MOD[c.modality], n = unidades(c);
+  const temario = c.modules.map((mod, i) => `<details class="modulo-d"${i === 0 ? ' open' : ''}><summary><span>Módulo ${i + 1} · ${esc(mod.title)}</span><span class="cuenta">${mod.units.length} unidades</span></summary><ol>${mod.units.map((u) => `<li><span class="k k-${KIND[u.kind]}">${u.kind}</span>${esc(u.title)}</li>`).join('')}</ol></details>`).join('');
+  const kinds = [...new Set(c.modules.flatMap((x) => x.units.map((u) => u.kind)))].join(', ').toLowerCase();
+  const prog = c.progress === 'units' ? 'en unidades' : 'en porcentaje';
+  return `<!--title: ${esc(c.title)} · Curso · PlacetaEDU | desc: ${esc(c.summary)} -->
+<section class="detalle"><div class="wrap">
+  <p class="migas"><a href="${root}cursos.html">Cursos</a> › ${esc(c.title)}</p>
+  <div class="d-cab"><div class="d-cover">${coverHtml(c)}</div>
+    <div class="d-info"><span class="tag ${m.cls}">${m.tag}</span><h1>${esc(c.title)}</h1><p class="lead">${esc(c.summary)}</p>
+      <ul class="datos-c"><li><b>${c.hours} h</b><span>Duración orientativa</span></li><li><b>${n}</b><span>Unidades</span></li><li><b>${esc(c.level)}</b><span>Nivel</span></li><li><b>${c.min} / 100</b><span>Nota mínima</span></li></ul>
+      <p class="d-cta"><a class="btn main" href="${root}acceder.html">Empezar el curso</a><a class="btn" href="#temario">Ver el temario</a></p></div></div>
+  <div class="d-cuerpo"><article>
+    <h2>Sobre este curso</h2><p>${esc(c.description)}</p>
+    <h2>Lo que aprenderás</h2><ul class="lista-ok">${c.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>
+    <h2 id="temario">Temario</h2><p class="mut">${n} unidades con ${kinds}${c.exam ? ' y un examen final' : ''}.</p>${temario}${c.exam ? '<p class="examen-d"><b>Examen final</b> con medidas contra el fraude y revisión de incidencias.</p>' : ''}
+    <h2>Evaluación y certificado</h2><p>Para aprobar necesitas una nota media de al menos <b>${c.min} sobre 100</b>. Tu progreso se muestra ${prog}. Al aprobar, descargas tu certificado en PDF con un código de verificación${c.modality === 'cisco' ? '. El certificado de Cisco lo expide Cisco bajo sus condiciones' : ''}.</p>
+    <h2>Requisitos</h2><p>${esc(c.requirements)}</p></article>
+  <aside class="d-lateral"><div class="panel"><h2>Cómo apuntarte</h2><p>${COMO[c.modality]}</p><p><a class="btn main" href="${root}acceder.html">Acceder</a></p><p class="mut">¿Dudas? Mira el <a href="${root}ayuda/index.html">centro de ayuda</a>.</p></div></aside></div>
+  <h2 class="otros-t">Otros cursos</h2><div class="grid">${otros.map((o) => card(o, root, false)).join('')}</div>
+</div></section>`;
 }
 
 const TIPO = { entrega: 'Entrega', cierre: 'Cierra', examen: 'Examen' };
 export function calendario(cal) {
   const [y, m] = cal.mes.split('-').map(Number);
-  const dias = new Date(y, m, 0).getDate(), ini = (new Date(y, m - 1, 1).getDay() + 6) % 7; // lunes = 0
+  const dias = new Date(y, m, 0).getDate(), ini = (new Date(y, m - 1, 1).getDay() + 6) % 7;
   const ev = (f) => cal.eventos.filter((e) => e.fecha === f);
   let celdas = '<td class="vacio"></td>'.repeat(ini), n = ini;
   for (let d = 1; d <= dias; d++) {
@@ -42,10 +80,10 @@ export function calendario(cal) {
   const dif = (f) => Math.round((new Date(f) - new Date(cal.hoy)) / 864e5);
   const lista = [...cal.eventos].sort((a, b) => a.fecha.localeCompare(b.fecha)).map((e) => {
     const d = dif(e.fecha), cuando = d === 0 ? 'hoy' : d === 1 ? 'mañana' : `en ${d} días`;
-    const [yy, mm, dd] = e.fecha.split('-').map(Number);
+    const [, mm, dd] = e.fecha.split('-').map(Number);
     return `<li class="pl ${e.tipo}${d <= 7 ? ' urge' : ''}"><span class="fe"><b>${dd}</b>${['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'][mm - 1]}</span><span><b>${esc(e.titulo)}</b><br><span class="mut">${esc(e.curso)} · ${TIPO[e.tipo]} · ${cuando}</span></span></li>`;
   }).join('');
-  return `<table class="cal"><caption>${mes[0].toUpperCase() + mes.slice(1)} de ${y}</caption><thead><tr>${['L','M','X','J','V','S','D'].map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody><tr>${celdas}</tr></tbody></table><ul class="plazos">${lista}</ul>`;
+  return `<div class="tabla-wrap"><table class="cal"><caption>${mes[0].toUpperCase() + mes.slice(1)} de ${y}</caption><thead><tr>${['L','M','X','J','V','S','D'].map((x) => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody><tr>${celdas}</tr></tbody></table></div><ul class="plazos">${lista}</ul>`;
 }
 
 function parse(raw) {
@@ -56,33 +94,50 @@ function parse(raw) {
 
 export function build() {
   const courses = JSON.parse(readFileSync(join(SRC, 'data/courses.json'), 'utf8'));
+  const pub = courses.filter((c) => c.audience === 'public');
+  const certs = JSON.parse(readFileSync(join(SRC, 'data/certificados.json'), 'utf8'));
   rmSync(DIST, { recursive: true, force: true });
-  mkdirSync(join(DIST, 'ejemplo'), { recursive: true });
+  for (const d of ['ejemplo', 'covers', 'legal', 'ayuda', 'demo', 'cursos', 'js']) mkdirSync(join(DIST, d), { recursive: true });
   for (const f of ['css', 'img', 'fonts', 'js']) if (existsSync(join(SRC, f))) cpSync(join(SRC, f), join(DIST, f), { recursive: true });
-  writeFileSync(join(DIST, 'ejemplo/certificado-ejemplo.pdf'), certificadoPdf({ nombre: 'Marta Puig Serra', curso: 'Fundamentos de redes', horas: 40, fecha: '2026-11-22', codigo: 'PEDU-2026-0A7F3C', cisco: true, muestra: true }));
   for (const f of ['_headers', 'robots.txt']) if (existsSync(join(SRC, f))) cpSync(join(SRC, f), join(DIST, f));
+
+  // Portadas autonomas (todas, incluidas las exclusivas, que consume la API)
+  const roseta = readFileSync(join(SRC, 'img/rosette-edu.png')).toString('base64');
+  for (const c of courses) writeFileSync(join(DIST, 'covers', c.slug + '.svg'), coverSvg(c, roseta));
+
+  // Certificados PDF de ejemplo (descargables), uno por certificado de la demostracion
+  for (const k of certs) {
+    const c = courses.find((x) => x.slug === k.curso);
+    const pdf = certificadoPdf({ nombre: k.nombre, curso: c.title, horas: c.hours, fecha: k.fecha, codigo: k.codigo, nota: k.nota, minimo: c.min, modalidad: MOD[c.modality].nombre, cisco: c.modality === 'cisco', muestra: true });
+    writeFileSync(join(DIST, 'ejemplo', `certificado-${k.codigo}.pdf`), pdf);
+    if (k.curso === 'fundamentos-de-redes') writeFileSync(join(DIST, 'ejemplo/certificado-ejemplo.pdf'), pdf);
+  }
+
+  // Configuracion publica del cliente (solo valores publicos; nunca claves de servicio)
+  writeFileSync(join(DIST, 'js/config.js'), `export default ${JSON.stringify({ supabaseUrl: process.env.PUBLIC_SUPABASE_URL || '', anonKey: process.env.PUBLIC_SUPABASE_ANON_KEY || '', placetaIdProvider: process.env.PUBLIC_PLACETAID_PROVIDER || '' })};\n`);
 
   const layout = readFileSync(join(SRC, 'partials/layout.html'), 'utf8');
   const header = readFileSync(join(SRC, 'partials/header.html'), 'utf8');
   const footer = readFileSync(join(SRC, 'partials/footer.html'), 'utf8');
-  const pages = [
-    ...readdirSync(SRC).filter((f) => f.endsWith('.html')).map((f) => [f, '']),
-    ...['legal', 'ayuda', 'demo'].flatMap((d) => readdirSync(join(SRC, d)).filter((f) => f.endsWith('.html')).map((f) => [d + '/' + f, '../']))
-  ];
-  for (const d of ['legal', 'ayuda', 'demo']) mkdirSync(join(DIST, d), { recursive: true });
   const cert = readFileSync(join(SRC, 'partials/cert.html'), 'utf8');
-  for (const [file, root] of pages) {
-    const p = parse(readFileSync(join(SRC, file), 'utf8'));
-    const heroCards = courses.filter((c) => c.featured).slice(0, 3).map((c) => card(c, root, false, true)).join('');
+  const calendar = calendario(JSON.parse(readFileSync(join(SRC, 'data/calendario.json'), 'utf8')));
+  const pages = [
+    ...readdirSync(SRC).filter((f) => f.endsWith('.html')).map((f) => [f, '', readFileSync(join(SRC, f), 'utf8')]),
+    ...['legal', 'ayuda', 'demo'].flatMap((d) => readdirSync(join(SRC, d)).filter((f) => f.endsWith('.html')).map((f) => [d + '/' + f, '../', readFileSync(join(SRC, d, f), 'utf8')])),
+    ...pub.map((c) => [`cursos/${c.slug}.html`, '../', detalle(c, '../', pub.filter((o) => o.slug !== c.slug).slice(0, 3))])
+  ];
+  for (const [file, root, raw] of pages) {
+    const p = parse(raw);
     const vars = {
       content: p.body, header, footer, title: esc(p.title), description: esc(p.description), robots: esc(p.robots),
-      featured: courses.filter((c) => c.featured).map((c) => card(c, root, false)).join(''),
-      hero_cards: heroCards, cert, calendar: calendario(JSON.parse(readFileSync(join(SRC, 'data/calendario.json'), 'utf8'))), catalog: courses.map((c) => card(c, root, true)).join('')
+      featured: pub.filter((c) => c.featured).map((c) => card(c, root, false)).join(''),
+      hero_cards: pub.filter((c) => c.featured).slice(0, 3).map((c) => card(c, root, false, true)).join(''),
+      cert, calendar, catalog: pub.map((c) => card(c, root, true)).join('')
     };
     let html = layout;
-    // Orden: primero los bloques grandes, despues {{root}} en todo el resultado.
     for (const k of ['header', 'footer', 'content']) html = html.replace(`{{${k}}}`, () => vars[k]);
     for (const k of Object.keys(vars)) html = html.split(`{{${k}}}`).join(vars[k]);
+    html = html.replace(/\{\{glyph:([a-z]+)\}\}/g, (_, n) => glyph(n));
     html = html.replace(/\{\{cover:([a-z0-9-]+)\}\}/g, (_, s) => { const c = courses.find((x) => x.slug === s); if (!c) throw new Error('Curso sin miniatura: ' + s); return coverHtml(c); });
     html = html.split('{{root}}').join(root);
     writeFileSync(join(DIST, file), html);

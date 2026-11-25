@@ -30,5 +30,14 @@ Hasta que se cumplan, `src/robots.txt` cierra el sitio a buscadores y no debe as
 4. Aprobación de la persona responsable y de una segunda persona revisora.
 5. Cambiar `src/robots.txt` a `Allow: /`.
 
+## Variables de entorno en Vercel
+`PUBLIC_SITE_URL`, `ALLOWED_ORIGINS` (orígenes de Placeta Joven), `PLACETAJOVEN_API_KEY` (opcional), `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `PUBLIC_PLACETAID_PROVIDER`. Ninguna es secreta salvo `PLACETAJOVEN_API_KEY`. Nunca se configura `service_role` en Vercel para el sitio.
+
+## Supabase
+1. Proyecto en la UE, MFA (TOTP) activado y Google configurado como proveedor.
+2. Aplicar `supabase/migrations/0001` a `0004` en orden (copia previa y aprobación) y `supabase/seed.sql`.
+3. Dar el rol `admin` a la primera persona con el SQL del editor y activar su MFA.
+4. Añadir las URL de redirección (`/acceder.html`) en Auth.
+
 ## Fase 2 (campus con cuentas)
 Supabase se despliega aparte (migraciones con copia previa, plan de reversión y aprobación). Vercel pasará a necesitar variables `PUBLIC_*` y un entorno separado para staging y producción.
