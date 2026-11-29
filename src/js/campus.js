@@ -28,7 +28,7 @@ async function accion(b, fn) {
 }
 
 async function matriculas() {
-  return client.select('enrollments', `user_id=eq.${yo.id}&status=in.(active,completed)&select=id,status,course_id,courses(id,title,summary)&order=created_at.desc`);
+  return client.select('enrollments', `user_id=eq.${yo.id}&status=in.(active,completed)&select=id,status,course_id,courses(id,slug,title,summary,modality)&order=created_at.desc`);
 }
 async function datosCurso(id) {
   const [acts, prog] = await Promise.all([
@@ -39,35 +39,53 @@ async function datosCurso(id) {
 }
 const barra = (g) => el('progress', { class: 'pg ancha', value: g.hechas, max: g.total || 1, 'aria-label': `Progreso: ${g.hechas} de ${g.total} unidades` });
 
+const MODALIDAD = { open: ['Gratis', 'tag'], cisco: ['Cisco NetAcademy', 'tag cisco'], convenio: ['Con tu centro', 'tag conv'] };
+function tarjeta(c, ...cuerpo) {
+  const [texto, cls] = MODALIDAD[c?.modality] || ['Curso', 'tag'];
+  const portada = /^[a-z0-9-]{3,80}$/.test(c?.slug || '') ? el('img', { src: `covers/${c.slug}.svg`, alt: '', class: 'portada', loading: 'lazy' }) : null;
+  portada?.addEventListener('error', () => portada.remove());
+  return el('article', { class: 'tarjeta' }, portada, el('div', { class: 'tb' }, el('span', { class: cls, text: texto }), el('h3', { text: c?.title || 'Curso' }), ...cuerpo));
+}
+const TITULOS = { catalogo: 'Añadir curso', calendario: 'Calendario', avisos: 'Avisos', certificados: 'Certificados', instructor: 'Instructor', curso: 'Curso', examen: 'Examen final' };
+// Titulo de la pagina y opcion activa del menu.
+function situa(v) {
+  $('#c-titulo').textContent = TITULOS[v] || `Hola, ${String(yo.name || '').trim().split(/\s+/)[0] || 'de nuevo'}`;
+  const activa = v === 'curso' || v === 'examen' ? 'inicio' : v;
+  for (const a of document.querySelectorAll('.side nav a')) { if (a.getAttribute('href') === `#${activa}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+}
 const ayudas = () => ({ client, yo, el, p, enlace, boton, accion, aviso, repinta: pinta });
 const VISTAS = {
   examen: (caja, r) => vistaExamen(caja, r.curso, ayudas()),
   instructor: (caja) => vistaInstructor(caja, ayudas()),
   async inicio(caja) {
-    const ms = await matriculas();
-    if (!ms.length) { caja.append(el('h2', { text: 'Mis cursos' }), p('Todavía no estás en ningún curso.'), enlace('Elegir un curso', '#catalogo', 'btn main')); return; }
-    caja.append(el('h2', { text: 'Mis cursos' }));
+    const ms = await matriculas(), carrusel = el('div', { class: 'carrusel', tabindex: '0', role: 'region', 'aria-label': 'Mis cursos' });
+    caja.append(el('h2', { class: 'h2c', text: 'Mis cursos' }));
+    if (!ms.length) caja.append(p('Todavía no estás en ningún curso.'));
     for (const m of ms) {
       const d = await datosCurso(m.course_id), g = progreso(d.acts, d.hechas);
-      caja.append(el('article', { class: 'panel' }, el('h3', { text: m.courses?.title || 'Curso' }), barra(g), p(`${g.hechas} de ${g.total} unidades (${g.pct} %)`, 'mut'), enlace(g.hechas ? 'Continuar' : 'Empezar', `#curso/${m.course_id}`, 'btn main sm')));
+      carrusel.append(tarjeta(m.courses, barra(g), p(`${g.hechas} de ${g.total} unidades (${g.pct} %)`, 'mut'), enlace(g.hechas ? 'Continuar' : 'Empezar', `#curso/${m.course_id}`, 'btn main sm')));
     }
+    carrusel.append(el('a', { class: 'tarjeta mas-card anadir', href: '#catalogo' }, el('span', { class: 'mas', 'aria-hidden': 'true', text: '+' }), el('span', { text: ms.length ? 'Añadir un curso' : 'Elegir un curso' })));
+    caja.append(carrusel);
   },
   async catalogo(caja) {
     const [cursos, ms] = await Promise.all([client.select('courses', 'status=eq.published&select=id,slug,title,summary,modality,hours&order=title'), matriculas()]);
     const mios = new Set(ms.map((m) => m.course_id));
     const cod = el('input', { id: 'codigo', autocomplete: 'off', maxlength: '40' });
-    caja.append(el('h2', { text: 'Unirme con un código' }), el('label', { for: 'codigo', text: 'Código de inscripción de tu centro' }),
+    caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Unirme con un código' }), el('label', { for: 'codigo', text: 'Código de inscripción de tu centro' }),
       el('div', { class: 'code' }, cod, boton('Unirme', async () => {
         const id = await client.rpc('redeem_enrollment_code', { code: cod.value });
         aviso(id ? 'Ya estás en el curso.' : 'Ya estabas inscrito en ese curso.'); location.hash = 'inicio';
-      }, 'btn main sm')), el('h2', { text: 'Cursos abiertos' }));
+      }, 'btn main sm'))), el('h2', { class: 'h2c', text: 'Cursos abiertos' }));
+    const rejilla = el('div', { class: 'rejilla' });
     // El curso de la direccion (?curso=slug) aparece primero.
     const pedido = new URLSearchParams(location.search).get('curso');
     const abiertos = cursos.filter((c) => c.modality === 'open').sort((a, b) => (b.slug === pedido) - (a.slug === pedido));
     for (const c of abiertos) {
-      caja.append(el('article', { class: 'panel' }, el('h3', { text: c.title }), p(c.summary), p(`${c.hours} h orientativas`, 'mut'),
+      rejilla.append(tarjeta(c, p(c.summary), p(`${c.hours} h orientativas`, 'mut'),
         mios.has(c.id) ? enlace('Entrar', `#curso/${c.id}`) : boton('Apuntarme', async () => { await client.rpc('enroll_open_course', { cid: c.id }); location.hash = `curso/${c.id}`; }, 'btn main sm')));
     }
+    caja.append(rejilla);
     if (!abiertos.length) caja.append(p('Ahora mismo no hay cursos abiertos.'));
   },
   async curso(caja, r) {
@@ -105,23 +123,25 @@ const VISTAS = {
     caja.append(el('h2', { text: 'Calendario' }));
     const proximos = es.filter((e) => Date.parse(e.at) >= Date.now());
     if (!proximos.length) caja.append(p('No tienes plazos próximos.'));
-    for (const e of proximos) caja.append(el('article', { class: 'panel' }, el('h3', { text: e.title }),
-      p(`${tipos[e.kind] || 'Plazo'} · ${e.course_title} · ${new Date(e.at).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' })}`, 'mut'),
-      enlace('Ir al curso', `#curso/${e.course_id}`)));
+    if (proximos.length) caja.append(el('ul', { class: 'notifs' }, ...proximos.map((e) => el('li', { class: 'notif info' }, el('span', { class: 'chip info', text: tipos[e.kind] || 'Plazo' }),
+      el('div', {}, el('b', { text: e.title }), p(`${e.course_title} · ${new Date(e.at).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' })}`, 'mut'), enlace('Ir al curso', `#curso/${e.course_id}`))))));
   },
   async avisos(caja) {
     const ns = await client.select('notifications', 'select=id,title,body,read_at,created_at&order=created_at.desc&limit=50');
     caja.append(el('h2', { text: 'Avisos' }));
     if (!ns.length) caja.append(p('No tienes avisos.'));
-    for (const n of ns) caja.append(el('article', { class: 'panel' }, el('h3', { text: n.title }), p(n.body), p(fecha(n.created_at), 'mut'),
-      n.read_at ? null : boton('Marcar como leído', async () => { await client.update('notifications', `id=eq.${n.id}`, { read_at: new Date().toISOString() }); await pinta(); })));
+    if (ns.length) caja.append(el('ul', { class: 'notifs' }, ...ns.map((n) => el('li', { class: n.read_at ? 'notif' : 'notif nueva' }, el('div', {}, el('b', { text: n.title }), p(n.body), p(fecha(n.created_at), 'mut'),
+      n.read_at ? null : boton('Marcar como leído', async () => { await client.update('notifications', `id=eq.${n.id}`, { read_at: new Date().toISOString() }); await pinta(); }))))));
   },
   async certificados(caja) {
     const cs = await client.select('certificates', `user_id=eq.${yo.id}&select=verification_code,issued_at,revoked_at,courses(title)&order=issued_at.desc`);
     caja.append(el('h2', { text: 'Mis certificados' }));
     if (!cs.length) caja.append(p('Todavía no tienes certificados. Aparecerán aquí cuando se emitan.'));
-    for (const c of cs) caja.append(el('article', { class: 'panel' }, el('h3', { text: c.courses?.title || 'Curso' }), p(`${c.revoked_at ? 'Revocado' : 'Emitido el ' + fecha(c.issued_at)} · ${c.verification_code}`, 'mut'),
-      enlace('Verificar', `verificar.html?codigo=${encodeURIComponent(c.verification_code)}`, 'btn sm')));
+    if (cs.length) caja.append(el('div', { class: 'panel' }, el('table', { class: 't' },
+      el('tr', {}, ...['Curso', 'Fecha', 'Código', 'Estado', 'Comprobar'].map((t) => el('th', { scope: 'col', text: t }))),
+      ...cs.map((c) => el('tr', {}, el('td', { text: c.courses?.title || 'Curso' }), el('td', { text: fecha(c.issued_at) }), el('td', { text: c.verification_code }),
+        el('td', {}, el('span', { class: c.revoked_at ? 'estado mal' : 'estado ok', text: c.revoked_at ? 'Revocado' : 'Emitido' })),
+        el('td', {}, enlace('Verificar', `verificar.html?codigo=${encodeURIComponent(c.verification_code)}`, 'btn sm')))))));
   }
 };
 
@@ -154,7 +174,8 @@ async function cuestionario(caja, a, d) {
 
 async function pinta() {
   salirDelExamen();
-  const r = ruta(location.hash), mio = ++turno, caja = el('div');
+  const r = ruta(location.hash), mio = ++turno, caja = el('div', { class: 'pm' });
+  situa(r.vista);
   vista.replaceChildren(p('Cargando…', 'mut'));
   try {
     await VISTAS[r.vista](caja, r);
@@ -197,10 +218,17 @@ async function arranca() {
   let registro;
   try { [registro] = await client.select('registrations', `user_id=eq.${yo.id}&select=user_id`); } catch (e) { aviso(explica(e), true); return; }
   if (!registro) await pideRegistro();
+  // Con sesion: el titulo y los avisos pasan a la columna principal del campus.
+  $('#c-principal').prepend($('#c-titulo'), $('#c-estado'));
+  $('#c-cabecera').hidden = true; document.querySelector('.c-fuera').hidden = true;
+  const nombre = (await client.select('profiles', `id=eq.${yo.id}&select=display_name`).catch(() => []))[0]?.display_name || yo.name || yo.email || '';
+  yo = { ...yo, name: nombre };
+  $('#c-nombre').textContent = nombre; $('#c-inicial').textContent = nombre.split(/\s+/).slice(0, 2).map((x) => x.charAt(0).toUpperCase()).join('');
   $('#c-app').hidden = false;
   window.addEventListener('hashchange', () => { aviso(''); pinta().then(() => $('#c-titulo').focus()); });
   const roles = await client.select('user_roles', `user_id=eq.${yo.id}&select=role`).catch(() => []);
   $('#nav-instructor').hidden = !roles.some((x) => x.role === 'instructor');
+  if (!$('#nav-instructor').hidden) $('#c-rol').textContent = 'Instructor';
   await pinta();
 }
 arranca();

@@ -2,6 +2,7 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+- El campus con cuentas adopta el diseño de la demostración: menú lateral, tarjetas con portada, avisos y tabla de certificados.
 ### Base compartida (propuesta)
 - Instalación en el esquema `placetaedu` con roles limitados, sin `service_role`. Ver `docs/BASE-COMPARTIDA.md`.
 ### Acceso propio (propuesta)

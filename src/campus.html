@@ -1,8 +1,11 @@
 <!--title: Mi campus · PlacetaEDU | desc: Tus cursos, actividades, calificaciones y certificados en PlacetaEDU. | robots: noindex -->
-<section class="doc campus-real">
+<div class="campus-real">
+  <div class="doc" id="c-cabecera">
   <h1 id="c-titulo" tabindex="-1">Mi campus</h1>
   <noscript><p class="aviso">Para usar el campus necesitas activar JavaScript.</p></noscript>
   <p class="res" id="c-estado" role="status"></p>
+  </div>
+  <div class="doc c-fuera">
   <div id="c-acceso" hidden>
     <p>Entra con tu cuenta para ver tus cursos. La sesión dura 7 días; en un equipo compartido, ciérrala al terminar.</p>
     <p class="fila-q"><button type="button" class="btn main" id="login-google">Continuar con Google</button><button type="button" class="btn" id="login-placetaid">Continuar con PlacetaID</button></p>
@@ -12,17 +15,22 @@
     <h2>Completa tu registro</h2>
     <p>Necesitamos estos datos una sola vez. El nombre y los apellidos aparecerán en tus certificados: escríbelos tal como deban figurar.</p>
     <form id="f-registro">
-      <p><label for="r-nombre">Nombre</label><br><input id="r-nombre" name="nombre" autocomplete="given-name" maxlength="60" required></p>
-      <p><label for="r-apellidos">Apellidos</label><br><input id="r-apellidos" name="apellidos" autocomplete="family-name" maxlength="59" required></p>
-      <p><label for="r-nacimiento">Fecha de nacimiento</label><br><input id="r-nacimiento" name="nacimiento" type="date" autocomplete="bday" min="1900-01-01" required></p>
+      <p><label for="r-nombre">Nombre</label><input id="r-nombre" name="nombre" autocomplete="given-name" maxlength="60" required></p>
+      <p><label for="r-apellidos">Apellidos</label><input id="r-apellidos" name="apellidos" autocomplete="family-name" maxlength="59" required></p>
+      <p><label for="r-nacimiento">Fecha de nacimiento</label><input id="r-nacimiento" name="nacimiento" type="date" autocomplete="bday" min="1900-01-01" required></p>
       <p><label><input type="checkbox" name="acepta" required> Acepto las <a href="{{root}}legal/condiciones.html" target="_blank" rel="noopener">condiciones de uso</a> y la <a href="{{root}}legal/privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</label></p>
       <p class="fila-q"><button type="submit" class="btn main">Terminar registro</button><button type="button" class="btn" id="r-salir">Cerrar sesión</button></p>
     </form>
   </div>
   <div id="c-sin-servicio" hidden><p class="aviso">El servicio de cuentas todavía no está configurado. Puedes recorrer el campus de demostración con datos ficticios.</p><p><a class="btn main" href="{{root}}demo/campus.html">Ver la demostración</a></p></div>
-  <div id="c-app" hidden>
-    <nav class="fila-q" aria-label="Campus"><a class="btn sm" href="#inicio">Mis cursos</a><a class="btn sm" href="#catalogo">Añadir curso</a><a class="btn sm" href="#calendario">Calendario</a><a class="btn sm" href="#avisos">Avisos</a><a class="btn sm" href="#certificados">Certificados</a><a class="btn sm" href="#instructor" id="nav-instructor" hidden>Instructor</a><button type="button" class="btn sm" id="cerrar-sesion">Cerrar sesión</button></nav>
-    <div id="c-vista"></div>
+  </div>
+  <div id="c-app" class="camp" hidden>
+    <aside class="side">
+      <div class="yo"><span class="av" id="c-inicial" aria-hidden="true"></span><span><b id="c-nombre"></b><br><span class="mut" id="c-rol">Estudiante</span></span></div>
+      <nav aria-label="Campus"><a href="#inicio">Mis cursos</a><a href="#catalogo">Añadir curso</a><a href="#calendario">Calendario</a><a href="#avisos">Avisos</a><a href="#certificados">Certificados</a><a href="#instructor" id="nav-instructor" hidden>Instructor</a><a href="{{root}}ayuda/index.html">Ayuda</a></nav>
+      <button type="button" class="btn sm" id="cerrar-sesion">Cerrar sesión</button>
+    </aside>
+    <div class="pm" id="c-principal"><div id="c-vista"></div></div>
   </div>
   <script type="module" src="{{root}}js/campus.js"></script>
-</section>
+</div>

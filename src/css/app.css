@@ -365,3 +365,13 @@ tr.nuevo td{background:#fff1c4}code{background:var(--soft);padding:1px 6px;borde
 .campus-real fieldset{border:0;padding:0;margin:18px 0}.campus-real legend{font-weight:700;margin-bottom:4px}.campus-real h4{font:800 1.05rem var(--disp);margin:22px 0 4px}
 .campus-real select,.campus-real input[type=number],.campus-real input#g-centro{display:block;width:100%;max-width:420px;margin:4px 0 12px;padding:11px 14px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font:500 15px var(--sans)}.campus-real label[for]{display:block;font-weight:700}
 .campus-real input#x-min,.campus-real input#x-num,.campus-real input#x-int,.campus-real input#x-peso{max-width:160px}.campus-real textarea{display:block;width:100%;box-sizing:border-box;margin:4px 0 12px;padding:12px 14px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font:500 15px/1.5 var(--sans)}
+/* Campus real: mismo diseno que la demostracion */
+.campus-real .c-fuera{padding-top:0}.campus-real .doc#c-cabecera{padding-bottom:12px}
+.campus-real .side nav{display:grid;gap:4px}.campus-real .side nav a[aria-current]{background:var(--peri);color:#120845}.campus-real .side .btn{margin-top:12px;border:0;background:#fff;color:#120845}
+.campus-real .side .yo b{overflow-wrap:anywhere}.campus-real #c-titulo{margin:0}.campus-real #c-estado:empty{display:none}.campus-real .pm{align-content:start;grid-template-columns:minmax(0,1fr)}.campus-real .panel{margin:0}
+.campus-real .portada{display:block;width:100%;height:auto}.campus-real .rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.campus-real a.anadir{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:220px;text-decoration:none;color:#120845;font-weight:700}.campus-real a.anadir .mas{margin:0;padding:0;display:grid}
+.campus-real #f-registro input:not([type=checkbox]),.campus-real input#codigo{width:100%;max-width:420px;box-sizing:border-box;padding:11px 14px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font:500 15px var(--sans)}
+.campus-real .code{flex-wrap:wrap}.campus-real .code input{flex:1 1 200px}
+.campus-real .tb .tag{justify-self:start}
+@media (max-width:760px){.campus-real .side nav{display:flex;flex-wrap:wrap;gap:4px}.campus-real .side nav a{padding:8px 12px}}
