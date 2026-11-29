@@ -120,3 +120,20 @@ select t_como('00000000-0000-0000-0000-00000000000b');
 update exam_attempts set review = 'invalid' where id = (select id from intento);
 select t_ok((select review = 'invalid' from exam_attempts where id = (select id from intento)), 'el instructor revisa el intento');
 reset role;
+
+-- Editor de examenes
+set role authenticated;
+select t_como('00000000-0000-0000-0000-00000000000a');
+select t_ok(t_falla($q$select save_exam('10000000-0000-0000-0000-000000000001', 10, 1, 1, 50, '[{"prompt":"abc","options":["a","b"],"correct":0}]')$q$), 'una estudiante no crea examenes');
+select t_como('00000000-0000-0000-0000-00000000000b');
+select t_ok(t_falla($q$select save_exam('10000000-0000-0000-0000-000000000002', 10, 1, 1, 50, '[{"prompt":"abc","options":["a","b"],"correct":0}]')$q$), 'no crea examenes en cursos ajenos');
+select t_ok(t_falla($q$select save_exam('10000000-0000-0000-0000-000000000001', 10, 1, 1, 50, '[{"prompt":"abc","options":["a","b"],"correct":0}]')$q$), 'no sustituye un examen con intentos');
+reset role;
+update public.courses set owner_id = '00000000-0000-0000-0000-00000000000b' where id = '10000000-0000-0000-0000-000000000003';
+set role authenticated;
+select t_ok(t_falla($q$select save_exam('10000000-0000-0000-0000-000000000003', 10, 1, 1, 50, '[{"prompt":"abc","options":["a","b"],"correct":2}]')$q$), 'rechaza una respuesta fuera de rango');
+select t_ok(t_falla($q$select save_exam('10000000-0000-0000-0000-000000000003', 10, 2, 1, 50, '[{"prompt":"abc","options":["a","b"],"correct":0}]')$q$), 'rechaza un banco insuficiente');
+select save_exam('10000000-0000-0000-0000-000000000003', 10, 1, 1, 50, '[{"prompt":"abc","options":["no","si"],"correct":1}]');
+select save_exam('10000000-0000-0000-0000-000000000003', 15, 1, 2, 50, '[{"prompt":"abc","options":["no","si"],"correct":1}]');
+reset role;
+select t_ok((select count(*) = 1 and bool_and(k.correct_option_id = 'b' and x.duration_minutes = 15) from exams x join exam_questions q on q.exam_id = x.id join exam_answer_keys k on k.question_id = q.id where x.course_id = '10000000-0000-0000-0000-000000000003'), 'crea y sustituye el examen con su clave');

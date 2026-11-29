@@ -30,3 +30,9 @@ test('campus: reloj e intentos de examen', async () => {
   assert.equal(estadoExamen(x, [{ status: 'in_progress', deadline_at: '2026-11-29T10:05:00Z' }], t).quedan, 1);
   assert.equal(estadoExamen(x, [{ status: 'in_progress', deadline_at: '2026-11-29T09:00:00Z' }], t).abierto, null);
 });
+
+test('editor de examenes: lee el texto y rechaza preguntas mal formadas', async () => {
+  const { leePreguntas } = await import('../src/js/campus-core.js');
+  assert.deepEqual(leePreguntas('¿Uno?\r\n- a\r\n* b\r\n\r\n¿Dos?\n* c\n- d').preguntas, [{ prompt: '¿Uno?', options: ['a', 'b'], correct: 1 }, { prompt: '¿Dos?', options: ['c', 'd'], correct: 0 }]);
+  for (const t of ['', '¿Sola?', '¿X?\n- a\n- b', '¿X?\n* a\n* b', '¿X?\n* a\nb', '- a\n* b']) assert.ok(leePreguntas(t).error, t);
+});

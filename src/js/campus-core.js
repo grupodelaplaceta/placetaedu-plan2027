@@ -26,3 +26,20 @@ export function estadoExamen(examen, intentos, ahora = Date.now()) {
   const abierto = intentos.find((i) => i.status === 'in_progress' && Date.parse(i.deadline_at) > ahora) || null;
   return { abierto, quedan: Math.max(0, examen.max_attempts - intentos.length) };
 }
+
+// Preguntas en texto: bloques separados por una linea en blanco; la primera linea es el enunciado,
+// "-" marca una opcion incorrecta y "*" la correcta.
+export function leePreguntas(texto) {
+  const bloques = String(texto || '').split(/\n\s*\n/).map((b) => b.split('\n').map((l) => l.trim()).filter(Boolean)).filter((b) => b.length);
+  if (!bloques.length) return { error: 'Escribe al menos una pregunta.' };
+  const preguntas = [];
+  for (const [i, [prompt, ...lineas]] of bloques.entries()) {
+    const mal = (m) => ({ error: `Pregunta ${i + 1}: ${m}` });
+    if (/^[-*]/.test(prompt)) return mal('falta el enunciado.');
+    if (lineas.some((l) => !/^[-*]\s*\S/.test(l))) return mal('cada opción empieza por «-» o «*».');
+    if (lineas.length < 2 || lineas.length > 6) return mal('necesita de 2 a 6 opciones.');
+    if (lineas.filter((l) => l[0] === '*').length !== 1) return mal('marca exactamente una correcta con «*».');
+    preguntas.push({ prompt, options: lineas.map((l) => l.slice(1).trim()), correct: lineas.findIndex((l) => l[0] === '*') });
+  }
+  return { preguntas };
+}
