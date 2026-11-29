@@ -1,0 +1,27 @@
+# Instalación en una base de datos compartida
+Estado: **propuesta**, sin aprobar ni ejecutar en un Supabase real.
+
+## Qué hace
+`supabase/compartida/instalar.sql` (generado; `node scripts/gen-compartida.mjs`) instala `0001`–`0011` y las semillas en el esquema `placetaedu`, crea los roles `edu_user` (personas) y `edu_server` (solo sus funciones) y los concede a `authenticator`. No escribe en `public`, `auth` ni `storage`.
+
+## Riesgo asumido
+El servidor necesita la **clave de firma JWT** del proyecto. Quien la obtenga puede firmar un token de **cualquier rol**, incluido `service_role`, y acceder a los datos de todas las aplicaciones (finanzas, PlacetaID, menores). Los roles limitan errores del código, **no** el robo de la clave. Alternativa recomendada y descartada por ahora: conexión PostgreSQL con usuario restringido.
+
+`edu_user` y `edu_server` también pueden ejecutar las funciones de `public` concedidas a `PUBLIC` (como cualquier rol, incluido el anónimo): conviene revisarlas.
+
+## Antes de ejecutar
+1. Copia de seguridad reciente y comprobada.
+2. Revisión de quien administra la base.
+3. Decidir quién puede ver las variables de Vercel.
+
+## Pasos
+1. Ejecutar `instalar.sql` en el SQL Editor. Si falla, no queda nada instalado.
+2. En Supabase, añadir `placetaedu` a los esquemas expuestos de la Data API, **sin quitar** los que ya haya.
+3. Variables: `PUBLIC_SUPABASE_SCHEMA=placetaedu`, `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_JWT_SECRET` (o `SUPABASE_JWT_PRIVATE_JWK`). **No** configurar `SUPABASE_SERVICE_ROLE_KEY`.
+4. Redesplegar y probar el acceso.
+
+## Límites
+Sin logos de centros (usarían `storage`): los certificados salen sin logo. Las migraciones futuras deben aplicarse trasladadas al esquema (el generador solo crea instalaciones nuevas). Desinstalar borra datos: requiere una decisión aparte.
+
+## Pruebas
+`npm run test:db:compartida` en un PostgreSQL desechable con tablas ajenas simuladas. No cubre la API de Supabase ni la admisión de los roles propios por su pasarela.

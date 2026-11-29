@@ -1,6 +1,6 @@
 // Proceso de envio de la cola de correos. Prioridad 1 y 2 primero; los recordatorios (prioridad 3, aplazables) solo usan lo que sobra
 // del tope diario menos una reserva para urgentes. Lo que no cabe se queda en cola para otro dia.
-import { cabecerasSupabase } from '../supabase.mjs';
+import { cabecerasServidor, servidorConfigurado } from '../supabase.mjs';
 import { buildMime, rawGmail } from './mime.mjs';
 import { createGmail, QuotaError, AuthError, SendError } from './gmail.mjs';
 import { render } from './templates.mjs';
@@ -15,12 +15,12 @@ export function config(env) {
   return { limite, reserva: entero(env.EMAIL_RESERVE_URGENT, Math.min(400, limite - 1), 0, limite - 1), lote: entero(env.EMAIL_BATCH, 40, 1, 200), pausa: entero(env.EMAIL_PAUSE_MS, 600, 0, 5000), presupuesto: entero(env.EMAIL_BUDGET_MS, 45000, 1000, 55000), dias: entero(env.REMINDER_DAYS, 10, 1, 90), maximo: entero(env.REMINDER_MAX, 3, 1, 20) };
 }
 function supabase(env, fetchImpl) {
-  const base = String(env.PUBLIC_SUPABASE_URL || '').replace(/\/$/, ''), key = env.SUPABASE_SERVICE_ROLE_KEY;
-  if (!/^https:\/\//.test(base) || !key) throw new AuthError('Falta la configuracion de Supabase en el entorno');
-  const h = cabecerasSupabase(key, { 'Content-Type': 'application/json' });
+  const base = String(env.PUBLIC_SUPABASE_URL || '').replace(/\/$/, '');
+  if (!servidorConfigurado(env)) throw new AuthError('Falta la configuracion de Supabase en el entorno');
+  const h = () => cabecerasServidor(env, { 'Content-Type': 'application/json' });
   return {
-    async rpc(nombre, args = {}) { const r = await fetchImpl(`${base}/rest/v1/rpc/${nombre}`, { method: 'POST', headers: h, body: JSON.stringify(args) }); const t = await r.text(); if (!r.ok) throw new Error(`RPC ${nombre}: ${r.status}`); return t ? JSON.parse(t) : null; },
-    async logo(path) { if (!LOGO.test(path || '')) return null; const r = await fetchImpl(`${base}/storage/v1/object/center-logos/${path}`, { headers: cabecerasSupabase(key) }); if (r.status >= 500 || r.status === 429) throw new SendError('No se pudo leer el logo del centro', { status: r.status, retry: true }); return r.ok ? Buffer.from(await r.arrayBuffer()) : null; }
+    async rpc(nombre, args = {}) { const r = await fetchImpl(`${base}/rest/v1/rpc/${nombre}`, { method: 'POST', headers: h(), body: JSON.stringify(args) }); const t = await r.text(); if (!r.ok) throw new Error(`RPC ${nombre}: ${r.status}`); return t ? JSON.parse(t) : null; },
+    async logo(path) { if (!LOGO.test(path || '')) return null; const r = await fetchImpl(`${base}/storage/v1/object/center-logos/${path}`, { headers: cabecerasServidor(env) }); if (r.status >= 500 || r.status === 429) throw new SendError('No se pudo leer el logo del centro', { status: r.status, retry: true }); return r.ok ? Buffer.from(await r.arrayBuffer()) : null; }
   };
 }
 

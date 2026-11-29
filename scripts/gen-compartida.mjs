@@ -1,0 +1,90 @@
+// Genera la instalacion en un esquema propio ("placetaedu") para una base de datos COMPARTIDA con otras aplicaciones.
+// Parte de las migraciones y las traslada: public -> esquema propio, roles propios y ninguna escritura en public, auth ni storage.
+//   node scripts/gen-compartida.mjs   ->  supabase/compartida/instalar.sql
+import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const lee = (f) => readFileSync(join(ROOT, f), 'utf8');
+function corta(sql, desde, hasta, nuevo = '') {
+  const a = sql.indexOf(desde), b = hasta === null ? sql.length : sql.indexOf(hasta, a);
+  if (a < 0 || b < 0) throw new Error(`No se encuentra el fragmento: ${desde}`);
+  return sql.slice(0, a) + nuevo + sql.slice(hasta === null ? sql.length : b);
+}
+export const traslada = (sql) => sql
+  .replace(/references auth\.users/gi, 'references placetaedu.users')
+  .replace(/\bauth\.(uid|jwt|role)\(/g, 'placetaedu.$1(')
+  .replace(/\bpublic\./g, 'placetaedu.')
+  .replace(/\bschema public\b/g, 'schema placetaedu')
+  .replace(/\bauthenticated\b/g, 'edu_user')
+  .replace(/\bservice_role\b/g, 'edu_server');
+
+const CUENTAS = `create table placetaedu.users (
+  id uuid primary key default gen_random_uuid(),
+  google_sub text unique check (char_length(google_sub) between 1 and 255),
+  email text,
+  name text check (char_length(name) <= 120),
+  created_at timestamptz not null default now(),
+  last_login_at timestamptz
+);`;
+
+function ajusta(nombre, sql) {
+  if (nombre.startsWith('0001')) sql = corta(sql, 'create trigger on_auth_user_created', 'execute function', '') .replace(/^execute function public\.handle_new_user\(\);\n/m, '');
+  if (nombre.startsWith('0005')) sql = corta(sql, '-- Logos de los centros', '-- Permisos y RLS');
+  if (nombre.startsWith('0011')) {   // la tabla de cuentas ya existe y no hay nada que copiar ni repuntar
+    sql = corta(sql, 'create table public.users (', 'create unique index users_email_unico');
+    sql = corta(sql, 'insert into public.users (id, email) select', 'create function public.handle_new_account');
+  }
+  return sql;
+}
+
+export function genera() {
+  const migraciones = readdirSync(join(ROOT, 'supabase/migrations')).filter((f) => f.endsWith('.sql') && !f.endsWith('.down.sql')).sort();
+  const cuerpo = [...migraciones.map((f) => [f, ajusta(f, lee(`supabase/migrations/${f}`))]), ['seed.sql', lee('supabase/seed.sql')], ['seed-contenidos.sql', lee('supabase/seed-contenidos.sql')]]
+    .map(([f, s]) => `\n-- ===== ${f}\n${traslada(s).replace(/^\s*(begin|commit);\s*$/gim, '')}`).join('\n');
+  const salida = `-- GENERADO por scripts/gen-compartida.mjs. No editar a mano.
+-- PlacetaEDU en el esquema "placetaedu" de una base COMPARTIDA. ESTADO: propuesta, pendiente de aprobacion y revision.
+-- Antes: copia de seguridad reciente y revision de quien administra la base. Todo o nada (una sola transaccion).
+begin;
+do $$ begin
+  if exists (select 1 from pg_namespace where nspname = 'placetaedu') then raise exception 'El esquema placetaedu ya existe: no se instala nada'; end if;
+  if exists (select 1 from pg_roles where rolname in ('edu_user', 'edu_server')) then raise exception 'Los roles edu_user o edu_server ya existen: no se instala nada'; end if;
+end $$;
+create role edu_user nologin noinherit;
+create role edu_server nologin noinherit;
+grant edu_user, edu_server to authenticator;            -- la API puede adoptar estos roles segun el token
+create schema placetaedu;
+grant usage on schema placetaedu to edu_user, edu_server, anon;
+grant usage on schema extensions to edu_user, edu_server;
+set local search_path = placetaedu, extensions;
+-- Identidad leida del token, sin depender del esquema auth.
+create function placetaedu.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
+create function placetaedu.uid() returns uuid language sql stable as $$ select nullif(placetaedu.jwt() ->> 'sub', '')::uuid $$;
+create function placetaedu.role() returns text language sql stable as $$ select placetaedu.jwt() ->> 'role' $$;
+grant execute on function placetaedu.jwt(), placetaedu.uid(), placetaedu.role() to edu_user, edu_server, anon;
+-- Equivale a los permisos por defecto que daban las migraciones en "public"; despues cada una los recorta y RLS filtra filas.
+alter default privileges in schema placetaedu grant all on tables to edu_user;
+alter default privileges in schema placetaedu grant execute on functions to edu_user;
+${CUENTAS}
+${cuerpo}
+
+-- ===== cierre de permisos
+revoke execute on all functions in schema placetaedu from public;
+grant execute on function placetaedu.jwt(), placetaedu.uid(), placetaedu.role() to edu_user, edu_server, anon;
+-- El servidor solo ejecuta sus funciones; no lee ni escribe tablas.
+grant execute on function placetaedu.auth_google_login(text, text, text, text, int), placetaedu.auth_session(text), placetaedu.auth_logout(text),
+  placetaedu.enqueue_inactivity_reminders(int, int), placetaedu.claim_email_batch(int, int, int), placetaedu.email_requeue_stuck(),
+  placetaedu.email_mark(uuid, text, text), placetaedu.email_release(uuid, timestamptz), placetaedu.email_set_reminders(uuid, boolean),
+  placetaedu.issue_certificate(uuid) to edu_server;
+revoke execute on function placetaedu.auth_google_login(text, text, text, text, int), placetaedu.auth_session(text), placetaedu.auth_logout(text),
+  placetaedu.enqueue_inactivity_reminders(int, int), placetaedu.claim_email_batch(int, int, int), placetaedu.email_requeue_stuck(),
+  placetaedu.email_mark(uuid, text, text), placetaedu.email_release(uuid, timestamptz), placetaedu.email_set_reminders(uuid, boolean) from edu_user;
+commit;
+`;
+  const resto = salida.replace(/^\s*--.*$/gm, '').replace(/--[^'\n]*$/gm, '');
+  const prohibido = /\bpublic\.|\bauth\.|\bstorage\.|\bauthenticated\b|\bservice_role\b/.exec(resto);
+  if (prohibido) throw new Error(`La instalacion compartida aun menciona "${prohibido[0]}"`);
+  return salida;
+}
+if (import.meta.url === pathToFileURL(process.argv[1] || '').href) writeFileSync(join(ROOT, 'supabase/compartida/instalar.sql'), genera());

@@ -19,6 +19,7 @@
     "build:local": "node --env-file-if-exists=.env.local scripts/build.mjs",
     "serve": "node --env-file-if-exists=.env.local scripts/serve.mjs",
     "test:db": "bash scripts/test-db.sh",
+    "test:db:compartida": "bash scripts/test-db-compartida.sh",
     "gmail:conectar": "node --env-file-if-exists=.env.local scripts/gmail-conectar.mjs",
     "gmail:probar": "node --env-file-if-exists=.env.local scripts/gmail-probar.mjs",
     "check": "npm run lint && npm run build && npm test"

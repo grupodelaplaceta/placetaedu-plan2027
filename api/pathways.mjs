@@ -5,7 +5,7 @@
 // Parametros: audience (placeta_joven|public), modality (open|convenio|cisco), limit (1-100), offset.
 // Fuente: Supabase (RPC pathways_public, solo lectura con clave anon) o, si no esta configurado, src/data/courses.json.
 // Variables: PUBLIC_SUPABASE_URL, PUBLIC_SUPABASE_ANON_KEY, PUBLIC_SITE_URL, ALLOWED_ORIGINS (coma), PLACETAJOVEN_API_KEY (opcional).
-import { cabecerasSupabase } from './_lib/supabase.mjs';
+import { cabecerasPublicas } from './_lib/supabase.mjs';
 import { createHash, timingSafeEqual } from 'node:crypto';
 import fallback from '../src/data/courses.json' with { type: 'json' };
 
@@ -50,7 +50,7 @@ async function cargar(audience, env) {
     try {
       const r = await fetch(`${env.PUBLIC_SUPABASE_URL.replace(/\/$/, '')}/rest/v1/rpc/pathways_public`, {
         method: 'POST', signal: AbortSignal.timeout(5000),
-        headers: cabecerasSupabase(env.PUBLIC_SUPABASE_ANON_KEY, { 'Content-Type': 'application/json' }),
+        headers: cabecerasPublicas(env, { 'Content-Type': 'application/json' }),
         body: JSON.stringify({ aud: audience })
       });
       if (r.ok) return { rows: await r.json(), source: 'supabase' };

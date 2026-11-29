@@ -180,7 +180,7 @@ function pideRegistro() {
 
 async function arranca() {
   if (!config.supabaseUrl || !config.anonKey) { $('#c-sin-servicio').hidden = false; return; }
-  client = createClient({ url: config.supabaseUrl, anonKey: config.anonKey });
+  client = createClient({ url: config.supabaseUrl, anonKey: config.anonKey, schema: config.schema });
   const q = new URLSearchParams(location.search), pedido = q.get('curso'), inicio = location.pathname;
   const curso = pedido && /^[a-z0-9-]{3,80}$/.test(pedido) ? pedido : null;
   $('#login-google').addEventListener('click', () => location.assign(`/api/auth/google${curso ? `?curso=${curso}` : ''}`));

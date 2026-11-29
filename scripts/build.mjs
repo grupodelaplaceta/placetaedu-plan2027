@@ -130,7 +130,7 @@ export function build() {
   for (const [f, [tpl, datos]] of Object.entries(previas)) writeFileSync(join(DIST, 'ejemplo/correos', f + '.html'), render(tpl, datos).html);
 
   // Configuracion publica del cliente (solo valores publicos; nunca claves de servicio)
-  writeFileSync(join(DIST, 'js/config.js'), `export default ${JSON.stringify({ supabaseUrl: process.env.PUBLIC_SUPABASE_URL || '', anonKey: process.env.PUBLIC_SUPABASE_ANON_KEY || '' })};\n`);
+  writeFileSync(join(DIST, 'js/config.js'), `export default ${JSON.stringify({ supabaseUrl: process.env.PUBLIC_SUPABASE_URL || '', anonKey: process.env.PUBLIC_SUPABASE_ANON_KEY || '', schema: process.env.PUBLIC_SUPABASE_SCHEMA || '' })};\n`);
 
   const layout = readFileSync(join(SRC, 'partials/layout.html'), 'utf8');
   const header = readFileSync(join(SRC, 'partials/header.html'), 'utf8');

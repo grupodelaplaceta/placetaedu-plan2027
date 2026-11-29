@@ -2,6 +2,8 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+### Base compartida (propuesta)
+- Instalación en el esquema `placetaedu` con roles limitados, sin `service_role`. Ver `docs/BASE-COMPARTIDA.md`.
 ### Acceso propio (propuesta)
 - Acceso con Google sin Supabase Auth, sesión en cookie y registro con nombre, apellidos y fecha de nacimiento. `0011_acceso_propio.sql` sin aprobar ni aplicar.
 ### Correo (Gmail)

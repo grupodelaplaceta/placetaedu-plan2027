@@ -14,7 +14,7 @@ if (demo) {
     return (await r.json()).filter((c) => c.codigo === codigo).map((c) => ({ valid: true, holder_name: c.nombre, course_title: c.curso, issued_at: c.fecha }));
   };
 } else {
-  const client = createClient({ url: config.supabaseUrl, anonKey: config.anonKey });
+  const client = createClient({ url: config.supabaseUrl, anonKey: config.anonKey, schema: config.schema });
   buscar = (codigo) => client.rpc('verify_certificate', { code: codigo });
 }
 

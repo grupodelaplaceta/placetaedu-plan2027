@@ -5,14 +5,14 @@ export class ApiError extends Error {
   constructor(status, message) { super(message); this.name = 'ApiError'; this.status = status; }
 }
 
-export function createClient({ url, anonKey, fetchImpl } = {}) {
+export function createClient({ url, anonKey, schema, fetchImpl } = {}) {
   if (!/^https:\/\/[a-z0-9.-]+$/i.test(url || '') || !anonKey) throw new Error('Configuracion de Supabase no valida');
   const base = url.replace(/\/$/, ''), f = (...a) => (fetchImpl || globalThis.fetch)(...a);
   let session = null, pendiente = null;
   // Las claves nuevas "sb_publishable_..." no son un token: solo se envian como apikey.
   const cabeceras = (extra = {}) => {
     const bearer = session ? session.access_token : anonKey.startsWith('sb_') ? null : anonKey;
-    return { apikey: anonKey, ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}), 'Content-Type': 'application/json', ...extra };
+    return { apikey: anonKey, ...(bearer ? { Authorization: `Bearer ${bearer}` } : {}), ...(schema ? { 'Accept-Profile': schema, 'Content-Profile': schema } : {}), 'Content-Type': 'application/json', ...extra };
   };
   async function lee(r) {
     const t = await r.text(); let d = null; try { d = t ? JSON.parse(t) : null; } catch { /* cuerpo no JSON */ }

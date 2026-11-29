@@ -31,3 +31,4 @@
 | TECH-031 | Nada emite certificados desde la web (`issue_certificate` sin llamadas): falta el botón de administración o la emisión automática. | Alta | Art. 13 |
 | TECH-032 | Sin Supabase Auth, la administración con MFA queda bloqueada: definir un segundo factor propio. | Alta | Art. 23 |
 | TECH-033 | Registro: revisión legal de la fecha de nacimiento y la edad mínima, consentimiento para menores de 14, registrar la versión de condiciones aceptada y borrado de cuenta. | Alta (bloquea publicar) | Art. 21 |
+| TECH-034 | Base compartida: la clave de firma JWT en el servidor permite suplantar cualquier rol de todas las aplicaciones. Migrar a conexión restringida o a un proyecto propio. | Alta (bloquea publicar) | Art. 21 |
