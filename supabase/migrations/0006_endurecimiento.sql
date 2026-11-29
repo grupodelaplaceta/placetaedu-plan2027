@@ -1,6 +1,6 @@
 -- PlacetaEDU · endurecimiento de permisos y correccion de calificaciones.
--- ESTADO: propuesta. Probada solo en PostgreSQL desechable (scripts/test-db.sh), no en Supabase. Cambia permisos y RLS:
--- requiere revision y aprobacion humana antes de aplicarse (AGENTS.md). Reversion: 0006_endurecimiento.down.sql.
+-- ESTADO: aprobada (docs/decisions/0004), sin aplicar en Supabase; probada solo en PostgreSQL desechable.
+-- Reversion: 0006_endurecimiento.down.sql.
 
 -- 1. Nadie se pone su propia nota: el cliente solo puede marcar una unidad como hecha.
 revoke insert, update on public.activity_progress from authenticated;

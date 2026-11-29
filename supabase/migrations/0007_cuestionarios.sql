@@ -1,5 +1,5 @@
 -- PlacetaEDU · cuestionarios corregidos en el servidor.
--- ESTADO: propuesta probada solo en PostgreSQL desechable. Requiere revision y aprobacion humana. Reversion: 0007_cuestionarios.down.sql.
+-- ESTADO: aprobada (docs/decisions/0004), sin aplicar en Supabase; probada solo en PostgreSQL desechable.
 -- Las respuestas correctas nunca se entregan al navegador.
 create table public.quiz_questions (
   id uuid primary key default gen_random_uuid(),

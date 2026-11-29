@@ -3,13 +3,13 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 ### Campus autenticado
-- Examen final en el campus y panel de instructor (alumnado, notas, revisión de intentos, grupos con código). `0008_instructor.sql` pendiente de aprobación.
+- Examen final en el campus y panel de instructor (alumnado, notas, revisión de intentos, grupos con código). `0008_instructor.sql` aprobada, sin aplicar.
 - `campus.html`: mis cursos, alta en cursos abiertos y por código, unidades, cuestionarios, progreso, nota, avisos y certificados.
-- `0007_cuestionarios.sql` (pendiente de aprobación): corrección en el servidor, 5 intentos al día, claves inaccesibles.
+- `0007_cuestionarios.sql` (aprobada, sin aplicar): corrección en el servidor, 5 intentos al día, claves inaccesibles.
 - Primer curso con contenido (borrador): Seguridad digital básica, en `supabase/contenidos/`.
 - Tipografías Sora y Plus Jakarta Sans (OFL) autoalojadas en la web e incrustadas en los certificados PDF.
 ### Seguridad
-- Propuesta `0006_endurecimiento.sql` (pendiente de aprobación): nadie puede ponerse nota; el instructor no ve ni cambia la aportación interna ni mueve su grupo a otro curso; las cuentas suspendidas no pueden matricularse ni examinarse; aforo sin carreras.
+- Propuesta `0006_endurecimiento.sql` (aprobada, sin aplicar): nadie puede ponerse nota; el instructor no ve ni cambia la aportación interna ni mueve su grupo a otro curso; las cuentas suspendidas no pueden matricularse ni examinarse; aforo sin carreras.
 
 ### Corregido
 - `exam_finish` fallaba siempre por un error de tipos: ningún examen podía entregarse (corregido en `0008`).

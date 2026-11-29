@@ -1,6 +1,6 @@
 -- PlacetaEDU · panel de instructor: alumnado, actividades por calificar, intentos de examen y grupos con codigo.
--- ESTADO: propuesta probada solo en PostgreSQL desechable. Expone nombres del alumnado a su instructor: requiere revision
--- y aprobacion humana. Reversion: 0008_instructor.down.sql.
+-- ESTADO: aprobada (docs/decisions/0004), sin aplicar en Supabase; probada solo en PostgreSQL desechable.
+-- Reversion: 0008_instructor.down.sql.
 
 -- Alumnado de mis grupos y de mis cursos. Solo nombre y avance: ni correo ni DIP.
 create function public.instructor_roster()
