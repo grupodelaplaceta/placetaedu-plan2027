@@ -17,6 +17,10 @@
 | TECH-018 | Límite de peticiones (rate limiting) para `/pathways` y para el canje de códigos en el borde de Vercel. | Alta | Art. 19 |
 | TECH-019 | Roles de equipo con mínimo privilegio y doble aprobación para conceder `admin`. | Media | Art. 55 |
 | TECH-020 | Incrustar las tipografías Sora y Plus Jakarta Sans en los certificados: faltan los archivos TTF estáticos en `assets/fonts/` (ver `assets/fonts/README.md`). | Media | Art. 26 |
+| TECH-021 | Entregabilidad del correo: SPF, DKIM y DMARC del dominio emisor, y alias de envío en Gmail. | Alta | Art. 26 |
+| TECH-022 | Probar el envío con credenciales reales de Gmail (certificado con PDF, alta Cisco, notas, recordatorio) y revisar cómo se ve en Gmail, Outlook y móvil. | Alta | Art. 57 |
+| TECH-023 | Pantalla de consentimiento interna de Google (el token de refresco no debe caducar) y rotación de credenciales. | Media | Art. 21 |
+| TECH-024 | Subida real de logos de centros a Supabase Storage desde el panel (hoy solo en memoria en la demostración) y pruebas de las políticas de `center-logos`. | Media | Art. 22 |
 | TECH-011 | Integrar PlacetaID (plid26, `id.laplaceta.org`): alta como solicitante, `client_id`, `redirect_uri` y uso del DIP como identidad. | Alta | Art. 14 |
 | TECH-012 | Exponer la API que Placeta Joven espera de PlacetaEDU (`GET /pathways`; PlacetaEDU es la fuente de verdad de cursos, actividades, progreso y certificados). | Media | Art. 13 |
 | TECH-013 | Recompensas en Pz y becas sobre la matrícula: dependen de Banco de La Placeta y RSP. Al activarlas, reevaluar a nivel 3 (ADR 0002). | Alta | Art. 6 |

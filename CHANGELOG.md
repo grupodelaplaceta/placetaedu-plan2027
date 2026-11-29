@@ -13,6 +13,8 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 - El sitio y el campus se muestran siempre en modo claro, con independencia del tema del dispositivo.
 
 ### Añadido
+- Base de la API de Gmail: cliente OAuth, constructor MIME, cuatro plantillas de marca (recordatorio, certificado, alta Cisco, notas de módulo), cola con prioridades y tope diario de 2.000, recordatorios cada 10 días de inactividad con baja y migración `0005_email.sql`.
+- Certificados firmados por el presidente de Grupo de La Placeta, con logo y aviso de la entidad en cursos por convenio (subida de logos validada: PNG o JPEG, 1 MB). La referencia a Cisco solo aparece en cursos Cisco.
 - Páginas de detalle de cada curso (temario, objetivos, evaluación, cómo apuntarse) y portadas SVG autónomas.
 - API pública `/pathways` para Placeta Joven (cursos exclusivos), con CORS por lista, clave opcional, ETag y datos de Supabase o incluidos.
 - Panel de administración de demostración y migración `0003_admin.sql` (MFA, auditoría inmutable, funciones `admin_*`).

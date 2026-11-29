@@ -4,6 +4,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { glyph, glyphInner } from './covers.mjs';
 import { certificadoPdf } from './pdf.mjs';
+import { render } from '../api/_lib/email/templates.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'src'), DIST = join(ROOT, 'dist');
@@ -108,10 +109,21 @@ export function build() {
   // Certificados PDF de ejemplo (descargables), uno por certificado de la demostracion
   for (const k of certs) {
     const c = courses.find((x) => x.slug === k.curso);
-    const pdf = certificadoPdf({ nombre: k.nombre, curso: c.title, horas: c.hours, fecha: k.fecha, codigo: k.codigo, nota: k.nota, minimo: c.min, modalidad: MOD[c.modality].nombre, cisco: c.modality === 'cisco', muestra: true });
+    const pdf = certificadoPdf({ nombre: k.nombre, curso: c.title, horas: c.hours, fecha: k.fecha, codigo: k.codigo, nota: k.nota, minimo: c.min, modalidad: MOD[c.modality].nombre, cisco: c.modality === 'cisco', muestra: true, firma: false, entidad: k.entidad ? { nombre: k.entidad.nombre, logo: join(ROOT, k.entidad.logo) } : null });
     writeFileSync(join(DIST, 'ejemplo', `certificado-${k.codigo}.pdf`), pdf);
     if (k.curso === 'fundamentos-de-redes') writeFileSync(join(DIST, 'ejemplo/certificado-ejemplo.pdf'), pdf);
   }
+
+  // Vistas previas de los correos (datos ficticios). Las imagenes se resuelven de forma relativa a ejemplo/correos/
+  mkdirSync(join(DIST, 'ejemplo/correos'), { recursive: true });
+  const base = { site: '../..', nombre: 'Marta Puig Serra' };
+  const previas = {
+    'recordatorio': ['recordatorio', { ...base, curso: 'Fundamentos de redes', dias: 10, hechas: 4, total: 10, siguiente: 'Tu primera red en Packet Tracer', plazo: { titulo: 'Entrega del laboratorio', fecha: '2026-11-24' }, urlBaja: '#baja' }],
+    'certificado': ['certificado', { ...base, curso: 'Fundamentos de redes', nota: 81, minimo: 60, codigo: 'PEDU-2026-1D44A8', fecha: '2026-11-20', cisco: true, entidad: 'IES Can Rull' }],
+    'cisco-alta': ['cisco_alta', { ...base, curso: 'Fundamentos de redes', usuario: 'marta.puig@ejemplo.org', clase: 'Fundamentos de redes · IES Can Rull', fecha: '2026-11-18' }],
+    'notas-modulo': ['notas_modulo', { ...base, curso: 'Fundamentos de redes', modulo: 'Introducción a las redes', nota: 80, minimo: 60, modo: 'auto', actividades: [{ titulo: 'Cuestionario: conceptos básicos', peso: 10, nota: 80 }, { titulo: 'Cuestionario: topologías', peso: 10, nota: 80 }] }]
+  };
+  for (const [f, [tpl, datos]] of Object.entries(previas)) writeFileSync(join(DIST, 'ejemplo/correos', f + '.html'), render(tpl, datos).html);
 
   // Configuracion publica del cliente (solo valores publicos; nunca claves de servicio)
   writeFileSync(join(DIST, 'js/config.js'), `export default ${JSON.stringify({ supabaseUrl: process.env.PUBLIC_SUPABASE_URL || '', anonKey: process.env.PUBLIC_SUPABASE_ANON_KEY || '', placetaIdProvider: process.env.PUBLIC_PLACETAID_PROVIDER || '' })};\n`);

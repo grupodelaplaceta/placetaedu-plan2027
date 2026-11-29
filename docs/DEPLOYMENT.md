@@ -31,7 +31,7 @@ Hasta que se cumplan, `src/robots.txt` cierra el sitio a buscadores y no debe as
 5. Cambiar `src/robots.txt` a `Allow: /`.
 
 ## Variables de entorno en Vercel
-`PUBLIC_SITE_URL`, `ALLOWED_ORIGINS` (orígenes de Placeta Joven), `PLACETAJOVEN_API_KEY` (opcional), `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `PUBLIC_PLACETAID_PROVIDER`. Ninguna es secreta salvo `PLACETAJOVEN_API_KEY`. Nunca se configura `service_role` en Vercel para el sitio.
+`PUBLIC_SITE_URL`, `ALLOWED_ORIGINS` (orígenes de Placeta Joven), `PLACETAJOVEN_API_KEY` (opcional), `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `PUBLIC_PLACETAID_PROVIDER`. Ninguna es secreta salvo `PLACETAJOVEN_API_KEY`. `SUPABASE_SERVICE_ROLE_KEY` solo se configura para el proceso de correo (`/api/cron/email` y `/api/email/baja`), nunca con prefijo `PUBLIC_` ni en el navegador. Variables de correo en `docs/EMAIL.md`.
 
 ## Supabase
 1. Proyecto en la UE, MFA (TOTP) activado y Google configurado como proveedor.

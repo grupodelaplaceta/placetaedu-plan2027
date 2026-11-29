@@ -202,8 +202,8 @@ test('vercel.json: build, salida y cabeceras coherentes con _headers', () => {
   const v = JSON.parse(readFileSync(join(ROOT, 'vercel.json'), 'utf8'));
   assert.equal(v.outputDirectory, 'dist');
   assert.equal(v.buildCommand, 'npm run build');
-  const todas = v.headers.flatMap((h) => h.headers.map((x) => [x.key, x.value]));
-  const hv = Object.fromEntries(todas);
+  const paginas = v.headers.find((h) => h.source.includes('(?!ejemplo/'));
+  const hv = Object.fromEntries(paginas.headers.map((x) => [x.key, x.value]));
   const fichero = readFileSync(join(ROOT, 'src/_headers'), 'utf8');
   for (const k of ['Content-Security-Policy', 'Strict-Transport-Security', 'X-Content-Type-Options', 'Referrer-Policy', 'Permissions-Policy', 'Cross-Origin-Opener-Policy']) {
     assert.ok(hv[k], `falta ${k} en vercel.json`);

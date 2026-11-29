@@ -9,22 +9,51 @@
   function toast(m) { var t = $('#toast'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(function () { t.classList.remove('on'); }, 3400); }
   function limpia(n) { while (n.firstChild) n.removeChild(n.firstChild); }
 
+  /* Logos de centros: se valida el contenido real (PNG/JPEG, 1 MB) y se lee como data URL */
+  function leeLogo(file) {
+    return file.arrayBuffer().then(function (buf) {
+      var v = window.Logos.validar(new Uint8Array(buf), file.type, file.size); if (!v.ok) return v;
+      return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { res({ ok: true, dataUrl: fr.result, ancho: v.ancho, alto: v.alto }); }; fr.onerror = function () { res({ ok: false, error: 'No se pudo leer el archivo.' }); }; fr.readAsDataURL(file); });
+    });
+  }
+  function validaLogo(f, obligatorio) { if (!f) return Promise.resolve(obligatorio ? 'Sube el logo del centro (PNG o JPEG, hasta 1 MB).' : ''); return leeLogo(f).then(function (r) { return r.ok ? '' : r.error; }); }
+  function iniciales(n) { return n.split(/\s+/).slice(0, 2).map(function (w) { return w[0] || ''; }).join('').toUpperCase(); }
+  function celdaCentro(nombre, dataUrl) {
+    var td = el('td'), fc = el('span', 'fila-c');
+    if (dataUrl) { var im = el('img', 'logo-c'); im.src = dataUrl; im.alt = 'Logo de ' + nombre; fc.appendChild(im); } else { var s = el('span', 'logo-ini', iniciales(nombre)); s.setAttribute('aria-hidden', 'true'); fc.appendChild(s); }
+    fc.appendChild(el('b', null, nombre)); td.appendChild(fc); return td;
+  }
+  function agregaGrupo(entidad, dataUrl, plazas, euros, curso) {
+    var tb = $('#tabla-grupos').tBodies[0], tr = el('tr'); tr.setAttribute('data-modalidad', 'convenio'); tr.setAttribute('data-logo', dataUrl ? '1' : '');
+    tr.appendChild(celdaCentro(entidad, dataUrl)); tr.appendChild(el('td', null, curso || 'Por asignar')); tr.appendChild(el('td', null, '0 de ' + plazas));
+    tr.appendChild(el('td', 'fee', Number(euros).toFixed(2).replace('.', ',') + ' € por estudiante'));
+    var tc = el('td', 'codigo'); tc.appendChild(el('b', null, 'NUEVO-' + String(Math.floor(Math.random() * 90000) + 10000))); tr.appendChild(tc); tr.appendChild(el('td', null, '—'));
+    var ta = el('td', 'acc'); [['Cambiar aportación', 'grupo-fee'], ['Nuevo código', 'grupo-codigo'], ['Ver certificado', 'grupo-cert']].forEach(function (a) { var bb = el('button', 'btn sm', a[0]); bb.type = 'button'; bb.setAttribute('data-act', a[1]); ta.appendChild(bb); }); tr.appendChild(ta); tb.appendChild(tr); return tr;
+  }
+
   /* Dialogo generico: devuelve una promesa con los valores o null si se cancela */
   function pedir(cfg) {
     return new Promise(function (resolve) {
       var d = $('#dlg'), f = $('#dlg-f'), box = $('#dlg-campos'), err = $('#dlg-err');
       $('#dlg-t').textContent = cfg.titulo; $('#dlg-p').textContent = cfg.texto || ''; limpia(box); err.textContent = '';
       (cfg.campos || []).forEach(function (c) {
-        var l = el('label', null, c.label); l.setAttribute('for', 'dc-' + c.id); box.appendChild(l);
+        var env = el('div', 'campo'); if (c.mostrarSi) env.setAttribute('data-si', c.mostrarSi.join('='));
+        var l = el('label', null, c.label); l.setAttribute('for', 'dc-' + c.id); env.appendChild(l);
         var i = c.opciones ? el('select') : c.largo ? el('textarea') : el('input');
         i.id = 'dc-' + c.id; if (c.tipo) i.type = c.tipo; if (c.valor != null) i.value = c.valor; if (c.ph) i.placeholder = c.ph; if (c.min != null) i.min = c.min; if (c.max != null) i.max = c.max; if (c.step) i.step = c.step;
-        if (c.opciones) c.opciones.forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; i.appendChild(op); });
-        box.appendChild(i);
+        if (c.tipo === 'file') {
+          i.accept = 'image/png,image/jpeg'; var prev = el('img', 'logo-prev'); prev.alt = 'Vista previa del logo'; prev.hidden = true;
+          i.addEventListener('change', function () { prev.hidden = true; var f = i.files[0]; if (!f) return; leeLogo(f).then(function (r) { if (r.ok) { prev.src = r.dataUrl; prev.hidden = false; err.textContent = ''; } else err.textContent = r.error; }); });
+          env.appendChild(i); env.appendChild(prev);
+        } else { if (c.opciones) c.opciones.forEach(function (o) { var op = el('option', null, o[1]); op.value = o[0]; i.appendChild(op); }); env.appendChild(i); }
+        box.appendChild(env);
       });
+      $$('.campo[data-si]', box).forEach(function (w) { var par = w.getAttribute('data-si').split('='), ctl = $('#dc-' + par[0], box); var f = function () { w.hidden = ctl.value !== par[1]; }; ctl.addEventListener('change', f); f(); });
+      if (cfg.contenido) cfg.contenido(box);
       var ok = $('#dlg-ok'); ok.textContent = cfg.ok || 'Confirmar'; ok.className = 'btn ' + (cfg.peligro ? 'peligro' : 'main');
-      function leer() { var v = {}; (cfg.campos || []).forEach(function (c) { v[c.id] = $('#dc-' + c.id).value.trim(); }); return v; }
+      function leer() { var v = {}; (cfg.campos || []).forEach(function (c) { var i = $('#dc-' + c.id), w = i.closest('.campo'); v[c.id] = w && w.hidden ? (c.tipo === 'file' ? null : '') : c.tipo === 'file' ? (i.files[0] || null) : i.value.trim(); }); return v; }
       function fin(v) { f.removeEventListener('submit', enviar); $('#dlg-no').removeEventListener('click', no); d.removeEventListener('cancel', no); if (d.open) d.close(); resolve(v); }
-      function enviar(e) { e.preventDefault(); var v = leer(), m = cfg.validar ? cfg.validar(v) : ''; if (m) { err.textContent = m; return; } fin(v); }
+      function enviar(e) { e.preventDefault(); var v = leer(); Promise.resolve(cfg.validar ? cfg.validar(v) : '').then(function (m) { if (m) { err.textContent = m; return; } fin(v); }); }
       function no(e) { if (e && e.preventDefault) e.preventDefault(); fin(null); }
       f.addEventListener('submit', enviar); $('#dlg-no').addEventListener('click', no); d.addEventListener('cancel', no);
       d.showModal(); var p = $('input,select,textarea', box); if (p) p.focus(); else ok.focus();
@@ -77,21 +106,6 @@
         if (!v) return; var n = pub ? 'archivado' : 'publicado'; tr.setAttribute('data-estado', n); estado(tr.cells[2], n[0].toUpperCase() + n.slice(1), n === 'publicado' ? 'ok' : ''); b.textContent = pub ? 'Publicar' : 'Archivar'; auditar('course.status', t + ' → ' + n); toast('Curso ' + n);
       });
     },
-    'curso-nuevo': function () {
-      return pedir({ titulo: 'Crear curso', texto: 'Se crea como borrador. La miniatura se genera con el icono y el color que elijas, igual que en el catálogo.', ok: 'Crear', campos: [
-        { id: 't', label: 'Título', ph: 'Ej. Introducción a Linux' }, { id: 'm', label: 'Modalidad', opciones: [['open', 'Abierto (gratis)'], ['convenio', 'Por convenio'], ['cisco', 'Cisco Networking Academy']] },
-        { id: 'n', label: 'Nota mínima para aprobar (0-100)', tipo: 'number', min: 0, max: 100, valor: 50 }, { id: 'g', label: 'Icono', opciones: [['network', 'Red'], ['shield', 'Seguridad'], ['spark', 'IA'], ['doc', 'Documento'], ['lock', 'Candado'], ['code', 'Código'], ['person', 'Persona']] },
-        { id: 'c', label: 'Color', opciones: [['a', 'Violeta'], ['b', 'Lila'], ['c', 'Cian'], ['d', 'Claro']] }],
-        validar: function (v) { if (v.t.length < 3 || v.t.length > 160) return 'El título debe tener entre 3 y 160 caracteres.'; var n = Number(v.n); if (!(n >= 0 && n <= 100)) return 'La nota mínima debe estar entre 0 y 100.'; return ''; } }).then(function (v) {
-        if (!v) return; var tb = ($('#tabla-cursos').tBodies[0]), tr = el('tr'); tr.setAttribute('data-estado', 'borrador');
-        var td = el('td'), fc = el('span', 'fila-c'), mc = el('span', 'mini-cover'), cv = el('div', 'cover k-' + v.c); cv.setAttribute('aria-hidden', 'true');
-        var g = $('#g-' + v.g); if (g) cv.appendChild(g.content.cloneNode(true)); cv.appendChild(el('span', 'rosette')); mc.appendChild(cv); fc.appendChild(mc); fc.appendChild(el('span', null, v.t)); td.appendChild(fc); tr.appendChild(td);
-        tr.appendChild(el('td', null, { open: 'Abierto', convenio: 'Convenio', cisco: 'Cisco' }[v.m])); var te = el('td'); te.appendChild(el('span', 'estado', 'Borrador')); tr.appendChild(te);
-        tr.appendChild(el('td', null, v.n)); tr.appendChild(el('td', null, v.m === 'open' ? 'porcentaje' : 'unidades'));
-        var ta = el('td', 'acc'), bb = el('button', 'btn sm', 'Publicar'); bb.type = 'button'; bb.setAttribute('data-act', 'curso-estado'); ta.appendChild(bb); tr.appendChild(ta); tb.appendChild(tr);
-        auditar('course.create', v.t + ' (' + v.m + ')'); toast('Curso creado como borrador');
-      });
-    },
     'grupo-fee': function (b, tr) {
       if (tr.getAttribute('data-modalidad') === 'cisco') { toast('En los cursos Cisco no hay aportación por estudiante'); return; }
       return pedir({ titulo: 'Aportación de ' + nombre(tr), texto: 'Dato interno. Donativo acordado con la entidad, por estudiante, para fines asociativos. No lo paga el estudiante ni se muestra públicamente.', ok: 'Guardar', campos: [{ id: 'e', label: 'Euros por estudiante (0 si no hay aportación)', tipo: 'number', step: '0.5', min: 0, max: 5, valor: parseFloat($('.fee', tr).textContent.replace(',', '.')) || 0 }],
@@ -104,18 +118,6 @@
         if (!v) return; var A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = '', i; var u = new Uint32Array(8); crypto.getRandomValues(u);
         for (i = 0; i < 3; i++) s += A[u[i] % A.length]; s += '-'; for (i = 3; i < 8; i++) s += A[u[i] % A.length];
         var td = $('.codigo', tr); limpia(td); td.appendChild(el('b', null, s)); auditar('group.code', nombre(tr) + ' → ' + s); toast('Código nuevo: ' + s);
-      });
-    },
-    'grupo-nuevo': function () {
-      return pedir({ titulo: 'Nuevo convenio', texto: 'Se crea un grupo con su código de inscripción.', ok: 'Crear convenio', campos: [
-        { id: 'c', label: 'Entidad', ph: 'Ej. Escola Mar' }, { id: 'n', label: 'Plazas', tipo: 'number', min: 1, max: 500, valor: 20 },
-        { id: 'e', label: 'Aportación acordada (€ por estudiante, 0 si no hay)', tipo: 'number', step: '0.5', min: 0, max: 5, valor: 0 }],
-        validar: function (v) { if (v.c.length < 2) return 'Indica la entidad.'; var e = Number(v.e); if (!(e === 0 || (e >= 1 && e <= 5))) return 'La aportación debe ser 0 o estar entre 1 € y 5 € por estudiante.'; return Number(v.n) >= 1 ? '' : 'Indica las plazas.'; } }).then(function (v) {
-        if (!v) return; var tb = ($('#tabla-grupos').tBodies[0]), tr = el('tr'); tr.setAttribute('data-modalidad', 'convenio');
-        var t0 = el('td'); t0.appendChild(el('b', null, v.c)); tr.appendChild(t0); tr.appendChild(el('td', null, 'Por asignar')); tr.appendChild(el('td', null, '0 de ' + v.n)); var tf = el('td', 'fee', Number(v.e).toFixed(2).replace('.', ',') + ' € por estudiante'); tr.appendChild(tf);
-        var tc = el('td', 'codigo'); tc.appendChild(el('b', null, 'NUEVO-' + String(Math.floor(Math.random() * 90000) + 10000))); tr.appendChild(tc); tr.appendChild(el('td', null, '—'));
-        var ta = el('td', 'acc'); [['Cambiar aportación', 'grupo-fee'], ['Nuevo código', 'grupo-codigo']].forEach(function (a) { var bb = el('button', 'btn sm', a[0]); bb.type = 'button'; bb.setAttribute('data-act', a[1]); ta.appendChild(bb); }); tr.appendChild(ta); tb.appendChild(tr);
-        auditar('group.create', v.c); toast('Convenio creado');
       });
     },
     'mat-cancelar': function (b, tr) {
@@ -151,6 +153,58 @@
       });
     }
   };
+
+  var ICONOS = [['network', 'Red'], ['shield', 'Seguridad'], ['spark', 'IA'], ['doc', 'Documento'], ['lock', 'Candado'], ['code', 'Código'], ['person', 'Persona']];
+  var EURO = function (v) { var n = Number(v); return n === 0 || (n >= 1 && n <= 5); };
+  ACC['curso-nuevo'] = function () {
+    return pedir({ titulo: 'Crear curso', texto: 'Se crea como borrador. La miniatura se genera con el icono y el color que elijas, igual que en el catálogo.', ok: 'Crear', campos: [
+      { id: 't', label: 'Título', ph: 'Ej. Introducción a Linux' }, { id: 'm', label: 'Modalidad', opciones: [['open', 'Abierto (gratis)'], ['convenio', 'Por convenio'], ['cisco', 'Cisco Networking Academy']] },
+      { id: 'ent', label: 'Entidad del convenio', ph: 'Ej. Escola Mar', mostrarSi: ['m', 'convenio'] },
+      { id: 'logo', label: 'Logo de la entidad (PNG o JPEG, hasta 1 MB): aparecerá en el certificado', tipo: 'file', mostrarSi: ['m', 'convenio'] },
+      { id: 'n', label: 'Nota mínima para aprobar (0-100)', tipo: 'number', min: 0, max: 100, valor: 50 },
+      { id: 'cal', label: 'Calificación de los módulos', opciones: [['auto', 'Automática'], ['manual', 'Manual (la publica el instructor)']] },
+      { id: 'g', label: 'Icono', opciones: ICONOS }, { id: 'c', label: 'Color', opciones: [['a', 'Violeta'], ['b', 'Lila'], ['c', 'Cian'], ['d', 'Claro']] }],
+      validar: function (v) {
+        if (v.t.length < 3 || v.t.length > 160) return 'El título debe tener entre 3 y 160 caracteres.'; var n = Number(v.n); if (!(n >= 0 && n <= 100)) return 'La nota mínima debe estar entre 0 y 100.';
+        if (v.m === 'convenio') { if (v.ent.length < 2) return 'Indica la entidad del convenio.'; return validaLogo(v.logo, true); } return '';
+      } }).then(function (v) {
+      if (!v) return; var logo = v.m === 'convenio' ? leeLogo(v.logo) : Promise.resolve(null);
+      return logo.then(function (lg) {
+        var tb = $('#tabla-cursos').tBodies[0], tr = el('tr'); tr.setAttribute('data-estado', 'borrador');
+        var td = el('td'), fc = el('span', 'fila-c'), mc = el('span', 'mini-cover'), cv = el('div', 'cover k-' + v.c); cv.setAttribute('aria-hidden', 'true');
+        var g = $('#g-' + v.g); if (g) cv.appendChild(g.content.cloneNode(true)); cv.appendChild(el('span', 'rosette')); mc.appendChild(cv); fc.appendChild(mc); fc.appendChild(el('span', null, v.t)); td.appendChild(fc); tr.appendChild(td);
+        tr.appendChild(el('td', null, { open: 'Abierto', convenio: 'Convenio · ' + v.ent, cisco: 'Cisco' }[v.m])); var te = el('td'); te.appendChild(el('span', 'estado', 'Borrador')); tr.appendChild(te);
+        tr.appendChild(el('td', null, v.n)); tr.appendChild(el('td', null, (v.m === 'open' ? 'porcentaje' : 'unidades') + ' · módulos ' + (v.cal === 'auto' ? 'auto' : 'manual')));
+        var ta = el('td', 'acc'), bb = el('button', 'btn sm', 'Publicar'); bb.type = 'button'; bb.setAttribute('data-act', 'curso-estado'); ta.appendChild(bb); tr.appendChild(ta); tb.appendChild(tr);
+        if (v.m === 'convenio') { agregaGrupo(v.ent, lg && lg.dataUrl, 20, 0, v.t); auditar('group.create', v.ent + ' · logo ' + lg.ancho + '×' + lg.alto); }
+        auditar('course.create', v.t + ' (' + v.m + ')'); toast(v.m === 'convenio' ? 'Curso y convenio creados: el logo saldrá en los certificados' : 'Curso creado como borrador');
+      });
+    });
+  };
+  ACC['grupo-nuevo'] = function () {
+    return pedir({ titulo: 'Nuevo convenio', texto: 'Se crea un grupo con su código de inscripción. El logo de la entidad aparecerá en los certificados de este grupo.', ok: 'Crear convenio', campos: [
+      { id: 'c', label: 'Entidad', ph: 'Ej. Escola Mar' }, { id: 'logo', label: 'Logo de la entidad (PNG o JPEG, hasta 1 MB)', tipo: 'file' },
+      { id: 'n', label: 'Plazas', tipo: 'number', min: 1, max: 500, valor: 20 }, { id: 'e', label: 'Aportación acordada (€ por estudiante, 0 si no hay)', tipo: 'number', step: '0.5', min: 0, max: 5, valor: 0 }],
+      validar: function (v) { if (v.c.length < 2) return 'Indica la entidad.'; if (!EURO(v.e)) return 'La aportación debe ser 0 o estar entre 1 € y 5 € por estudiante.'; if (!(Number(v.n) >= 1)) return 'Indica las plazas.'; return validaLogo(v.logo, false); } }).then(function (v) {
+      if (!v) return; var lg = v.logo ? leeLogo(v.logo) : Promise.resolve(null);
+      return lg.then(function (r) { agregaGrupo(v.c, r && r.dataUrl, v.n, v.e); auditar('group.create', v.c + (r ? ' · logo ' + r.ancho + '×' + r.alto : ' · sin logo')); toast(r ? 'Convenio creado: el logo saldrá en los certificados' : 'Convenio creado sin logo'); });
+    });
+  };
+  ACC['grupo-cert'] = function (b, tr) {
+    var nombreC = $('b', tr.cells[0]).textContent, img = $('img.logo-c', tr.cells[0]), curso = tr.cells[1].textContent.trim(), logoEdu = $('.top .logo'), sello = $('.pie .sobre img');
+    return pedir({ titulo: 'Certificado de ' + nombreC, texto: 'Así se verá el certificado de las personas de este grupo. La firma es la de Mikel Alegre Marcos, presidente de Grupo de La Placeta.', ok: 'Cerrar',
+      contenido: function (box) {
+        var c = el('div', 'cert-mini'), top = el('div', 'cm-top');
+        if (logoEdu) { var a = el('img'); a.src = logoEdu.src; a.alt = 'PlacetaEDU'; top.appendChild(a); }
+        if (img) { var e = el('img', 'cm-ent'); e.src = img.src; e.alt = 'Logo de ' + nombreC; top.appendChild(e); }
+        if (sello) { var s = el('img'); s.src = sello.src; s.alt = 'Sello de Grupo de La Placeta'; top.appendChild(s); }
+        c.appendChild(top); c.appendChild(el('p', 'cm-t', 'CERTIFICADO DE APROVECHAMIENTO')); c.appendChild(el('p', null, 'PlacetaEDU certifica que')); c.appendChild(el('p', 'cm-n', 'Nombre y apellidos'));
+        c.appendChild(el('p', null, 'ha superado con aprovechamiento el curso')); c.appendChild(el('p', 'cm-c', curso));
+        c.appendChild(el('p', 'cm-col', 'Realizado en colaboración con ' + nombreC)); c.appendChild(el('p', 'cm-f', 'Mikel Alegre Marcos · Presidente de Grupo de La Placeta'));
+        if (!img) c.appendChild(el('p', 'cm-av', 'Este centro aún no tiene logo: el certificado llevará solo el aviso de colaboración.'));
+        box.appendChild(c);
+      } }).then(function () {});
+  };
   function revisa(b, tr, r, pre) {
     return pedir({ titulo: pre + tr.cells[0].textContent, texto: r === 'invalido' ? 'El intento dejará de contar para la media del curso. Se avisa a la persona.' : 'La nota se confirma y cuenta para la media del curso.', ok: r === 'invalido' ? 'Invalidar' : 'Dar por válido', peligro: r === 'invalido' }).then(function (v) {
       if (!v) return; tr.setAttribute('data-estado', r); estado($('.est-e', tr), r === 'valido' ? 'Válido' : 'Inválido', r === 'valido' ? 'ok' : 'mal'); limpia($('.acc', tr)); contar(); auditar('exam.review', tr.cells[0].textContent + ' → ' + r); toast('Revisión registrada');
@@ -171,9 +225,12 @@
     pedir({ titulo: 'Enviar aviso a ' + n.toLocaleString('es-ES') + ' personas', texto: '«' + t + '»', ok: 'Enviar' }).then(function (v) { if (!v) return; r.className = 'res ok'; r.textContent = 'Aviso enviado a ' + n.toLocaleString('es-ES') + ' personas.'; auditar('notification.broadcast', t + ' · ' + n + ' destinatarios'); fa.reset(); });
   });
   var fj = $('#form-ajustes'); if (fj) fj.addEventListener('submit', function (e) {
-    e.preventDefault(); var r = $('#aj-res'), d = Number($('#aj-dur').value), p = $('#aj-plazo').value.trim();
+    e.preventDefault(); var r = $('#aj-res'), d = Number($('#aj-dur').value), p = $('#aj-plazo').value.trim(), lim = Number($('#aj-lim').value), rv = Number($('#aj-reserva').value), ina = Number($('#aj-ina').value), mx = Number($('#aj-max').value);
+    if (!(lim >= 1 && lim <= 2000)) { r.className = 'res falta'; r.textContent = 'El límite diario de correos debe estar entre 1 y 2000 (tope de Gmail).'; return; }
+    if (!(rv >= 0 && rv < lim)) { r.className = 'res falta'; r.textContent = 'La reserva para urgentes debe ser menor que el límite diario.'; return; }
+    if (!(ina >= 1 && ina <= 90) || !(mx >= 1 && mx <= 20)) { r.className = 'res falta'; r.textContent = 'Días de inactividad: 1 a 90. Máximo de recordatorios: 1 a 20.'; return; }
     if (!(d >= 1 && d <= 360)) { r.className = 'res falta'; r.textContent = 'La duración del examen debe estar entre 1 y 360 minutos.'; return; }
     if (p && !(Number(p) >= 1 && Number(p) <= 60)) { r.className = 'res falta'; r.textContent = 'El plazo debe estar entre 1 y 60 días laborables.'; return; }
-    r.className = 'res ok'; r.textContent = 'Ajustes guardados.'; auditar('setting.set', 'registro=' + $('#aj-registro').checked + ', mantenimiento=' + $('#aj-mant').checked + ', examen=' + d + ' min' + (p ? ', plazo Cisco=' + p + ' días' : ''));
+    r.className = 'res ok'; r.textContent = 'Ajustes guardados.'; auditar('setting.set', 'registro=' + $('#aj-registro').checked + ', mantenimiento=' + $('#aj-mant').checked + ', correos=' + lim + '/día (reserva ' + rv + ')' + ', recordatorio cada ' + ina + ' días (máx. ' + mx + ')' + ', examen=' + d + ' min' + (p ? ', plazo Cisco=' + p + ' días' : ''));
   });
 })();

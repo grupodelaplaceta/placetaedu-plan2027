@@ -4,7 +4,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { deflateSync } from 'node:zlib';
+import { deflateSync, inflateSync } from 'node:zlib';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const W = 842, H = 595;
@@ -70,8 +70,9 @@ const medida = (font, s, size) => {
   return [...s].reduce((a, c) => a + (font.adv(font.gid(c.codePointAt(0))) * size) / font.upm, 0);
 };
 
-/* ---------- PNG RGB incrustado ---------- */
-function png(file) {
+/* ---------- Imagenes: PNG (cualquier tipo de 8 bits o paleta) y JPEG, aplanadas sobre blanco ---------- */
+const DICT_PNG = (w) => `/Filter /FlateDecode /DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns ${w} >>`;
+function png(file) {   // recursos propios de assets/pdf (RGB 8 bits): se incrustan sin recomprimir
   const b = readFileSync(join(ROOT, 'assets/pdf', file));
   let p = 8, idat = [], w, h;
   while (p < b.length) {
@@ -80,8 +81,71 @@ function png(file) {
     if (type === 'IDAT') idat.push(d);
     p += 12 + len;
   }
-  return { w, h, data: Buffer.concat(idat) };
+  return { w, h, data: Buffer.concat(idat), dict: `/ColorSpace /DeviceRGB /BitsPerComponent 8 ${DICT_PNG(w)}` };
 }
+export function decodePng(b) {
+  if (b.length < 33 || b.toString('latin1', 1, 4) !== 'PNG') throw new Error('No es un PNG');
+  let p = 8, w, h, depth, ct, il, plte = null, trns = null; const idat = [];
+  while (p + 8 <= b.length) {
+    const len = b.readUInt32BE(p), type = b.toString('latin1', p + 4, p + 8), d = b.subarray(p + 8, p + 8 + len);
+    if (type === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); depth = d[8]; ct = d[9]; il = d[12]; }
+    else if (type === 'PLTE') plte = d; else if (type === 'tRNS') trns = d; else if (type === 'IDAT') idat.push(d); else if (type === 'IEND') break;
+    p += 12 + len;
+  }
+  if (!w || !h || w > 4000 || h > 4000) throw new Error('Dimensiones de imagen no validas');
+  if (il) throw new Error('PNG entrelazado no soportado');
+  const canales = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[ct]; if (!canales) throw new Error('Tipo de PNG no soportado');
+  if (![1, 2, 4, 8, 16].includes(depth) || (depth < 8 && ct !== 3 && ct !== 0) || (depth === 16 && ct === 3)) throw new Error('Profundidad de PNG no soportada');
+  const bits = canales * depth, bpp = Math.max(1, bits >> 3), fila = Math.ceil((w * bits) / 8);
+  const raw = inflateSync(Buffer.concat(idat)); if (raw.length < (fila + 1) * h) throw new Error('PNG incompleto');
+  const out = Buffer.alloc(fila * h);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (fila + 1)], s = y * (fila + 1) + 1, o = y * fila;
+    for (let x = 0; x < fila; x++) {
+      const a = x >= bpp ? out[o + x - bpp] : 0, up = y ? out[o - fila + x] : 0, c = y && x >= bpp ? out[o - fila + x - bpp] : 0, v = raw[s + x];
+      let r;
+      if (f === 0) r = v; else if (f === 1) r = v + a; else if (f === 2) r = v + up; else if (f === 3) r = v + ((a + up) >> 1);
+      else if (f === 4) { const pp = a + up - c, pa = Math.abs(pp - a), pb = Math.abs(pp - up), pc = Math.abs(pp - c); r = v + (pa <= pb && pa <= pc ? a : pb <= pc ? up : c); }
+      else throw new Error('Filtro PNG no valido');
+      out[o + x] = r & 255;
+    }
+  }
+  const rgb = Buffer.alloc(w * h * 3), mezcla = (v, a) => Math.round((v * a + 255 * (255 - a)) / 255);
+  const muestra = (y, x, k) => { // valor de 0..255 del canal k del pixel (x,y)
+    if (depth === 8) return out[y * fila + x * canales + k];
+    if (depth === 16) return out[y * fila + (x * canales + k) * 2];
+    const pos = x * depth, byte = out[y * fila + (pos >> 3)], sh = 8 - depth - (pos & 7); return (byte >> sh) & ((1 << depth) - 1);
+  };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let r, g, bl, a = 255; const i = (y * w + x) * 3;
+    if (ct === 2) { r = muestra(y, x, 0); g = muestra(y, x, 1); bl = muestra(y, x, 2); }
+    else if (ct === 6) { r = muestra(y, x, 0); g = muestra(y, x, 1); bl = muestra(y, x, 2); a = muestra(y, x, 3); }
+    else if (ct === 0 || ct === 4) { let v = muestra(y, x, 0); if (depth < 8) v = Math.round((v * 255) / ((1 << depth) - 1)); r = g = bl = v; if (ct === 4) a = muestra(y, x, 1); }
+    else { const idx = muestra(y, x, 0); if (!plte || idx * 3 + 2 >= plte.length) throw new Error('Paleta PNG no valida'); r = plte[idx * 3]; g = plte[idx * 3 + 1]; bl = plte[idx * 3 + 2]; if (trns && idx < trns.length) a = trns[idx]; }
+    rgb[i] = mezcla(r, a); rgb[i + 1] = mezcla(g, a); rgb[i + 2] = mezcla(bl, a);
+  }
+  return { w, h, rgb };
+}
+export function cargaImagen(b) {   // PNG o JPEG (Buffer) -> imagen lista para el PDF
+  if (b[0] === 0x89 && b.toString('latin1', 1, 4) === 'PNG') { const { w, h, rgb } = decodePng(b); return { w, h, data: deflateSync(rgb), dict: '/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode' }; }
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    let p = 2;
+    while (p + 9 < b.length) {
+      if (b[p] !== 0xff) { p++; continue; }
+      const m = b[p + 1];
+      if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) {
+        const h = b.readUInt16BE(p + 5), w = b.readUInt16BE(p + 7), n = b[p + 9];
+        if (n === 4) throw new Error('JPEG CMYK no soportado: usa PNG o JPEG RGB');
+        if (!w || !h || w > 4000 || h > 4000) throw new Error('Dimensiones de imagen no validas');
+        return { w, h, data: b, dict: `/ColorSpace ${n === 1 ? '/DeviceGray' : '/DeviceRGB'} /BitsPerComponent 8 /Filter /DCTDecode` };
+      }
+      p += 2 + b.readUInt16BE(p + 2);
+    }
+    throw new Error('JPEG no valido');
+  }
+  throw new Error('Formato de imagen no soportado (usa PNG o JPEG)');
+}
+const aBuffer = (x) => (Buffer.isBuffer(x) ? x : readFileSync(x));
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 export function fechaLarga(iso) { const [y, m, d] = iso.split('-').map(Number); return `${d} de ${MESES[m - 1]} de ${y}`; }
@@ -98,9 +162,12 @@ function ajusta(font, texto, max, maxSize, minSize, maxLineas) {
   return { size: minSize, lineas: lineas(font, texto, minSize, max).slice(0, maxLineas) };
 }
 
-export function certificadoPdf({ nombre, curso, horas, fecha, codigo, nota, minimo, modalidad, cisco = false, muestra = false, fontDir = process.env.PLACETAEDU_FONT_DIR || join(ROOT, 'assets/fonts') }) {
+export function certificadoPdf({ nombre, curso, horas, fecha, codigo, nota, minimo, modalidad, cisco = false, muestra = false, firma = true, entidad = null, fontDir = process.env.PLACETAEDU_FONT_DIR || join(ROOT, 'assets/fonts') }) {
   const F = cargaFuentes(fontDir);
-  const imgs = [['Im1', png('logo.png')], ['Im2', png('seal.png')], ...(cisco ? [['Im3', png('cisco.png')]] : [])];
+  const firmaFile = join(ROOT, 'assets/pdf/firma.png');
+  const logoEnt = entidad && entidad.logo ? cargaImagen(aBuffer(entidad.logo)) : null;
+  const imgs = [['Im1', png('logo.png')], ['Im2', png('seal.png')], ...(cisco ? [['Im3', png('cisco.png')]] : []),
+    ...(firma && existsSync(firmaFile) ? [['Im4', png('firma.png')]] : []), ...(logoEnt ? [['Im5', logoEnt]] : [])];
   const fontsUsed = [['F1', F.reg], ['F2', F.bold], ['F3', F.disp]];
   const nombresF = new Map(fontsUsed.map(([n, f]) => [f, n]));
   const o = [];
@@ -125,6 +192,7 @@ export function certificadoPdf({ nombre, curso, horas, fecha, codigo, nota, mini
   rect(22, 22, W - 44, H - 44, PERI, 'S', 1.5);
   img('Im1', 190, 57, MX, H - 48 - 57);
   img('Im2', 78, 80, W - MX - 78, H - 44 - 80);
+  if (logoEnt) { const k = Math.min(190 / logoEnt.w, 46 / logoEnt.h), lw = logoEnt.w * k, lh = logoEnt.h * k; img('Im5', lw.toFixed(1), lh.toFixed(1), (W / 2 - lw / 2).toFixed(1), (H - 48 - 46 + (46 - lh) / 2).toFixed(1)); }
   texto('CERTIFICADO DE APROVECHAMIENTO', W / 2, 420, 26, INK, F.disp, true);
   texto('PlacetaEDU, el campus del Departamento de Educación de Grupo de La Placeta, certifica que', W / 2, 391, 12, GRIS, F.reg, true);
   const n = ajusta(F.disp, nombre, MAXW - 40, 34, 20, 1);
@@ -138,15 +206,17 @@ export function certificadoPdf({ nombre, curso, horas, fecha, codigo, nota, mini
   const det = [modalidad, `${horas} horas`, nota != null ? `calificación final: ${num(nota)} sobre 100${minimo != null ? ` (nota mínima: ${num(minimo)})` : ''}` : null].filter(Boolean).join('  ·  ');
   const d = ajusta(F.reg, det, MAXW - 20, 12, 8, 1);
   texto(d.lineas[0], W / 2, y - 8, d.size, GRIS, F.reg, true);
+  if (entidad && entidad.nombre) { const e = ajusta(F.reg, `Realizado en colaboración con ${entidad.nombre}`, MAXW - 20, 11, 8, 1); texto(e.lineas[0], W / 2, y - 26, e.size, GRIS, F.reg, true); }
   if (cisco) {
     img('Im3', 104, 26, MX, 116);
     const t = lineas(F.reg, 'Curso preparado con Cisco Networking Academy. El certificado de Cisco, si procede, lo expide Cisco bajo sus propias condiciones.', 8, 190);
     t.forEach((l, i) => texto(l, MX + 114, 134 - i * 10, 8, GRIS, F.reg));
   }
   const cx = W / 2;
+  if (firma && existsSync(firmaFile)) img('Im4', 74, 70, cx - 37, 101);
   linea(cx - 120, 104, cx + 120, 104, INK, 1);
-  texto('La Dirección del Departamento de Educación', cx, 90, 10.5, INK, F.bold, true);
-  texto('Grupo de La Placeta', cx, 77, 9.5, GRIS, F.reg, true);
+  texto('Mikel Alegre Marcos', cx, 90, 11, INK, F.bold, true);
+  texto('Presidente de Grupo de La Placeta', cx, 77, 9.5, GRIS, F.reg, true);
   const rx = W - MX;
   texto('Expedido el', rx, 132, 9, GRIS, F.reg, false, true);
   texto(fechaLarga(fecha), rx, 118, 11.5, INK, F.bold, false, true);
@@ -182,7 +252,7 @@ export function certificadoPdf({ nombre, curso, horas, fecha, codigo, nota, mini
     }
     seen.set(f, ref); fontRefs.push(`/${name} ${ref} 0 R`);
   }
-  const xo = imgs.map(([nm, im]) => `/${nm} ${add(stream(`/Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns ${im.w} >>`, im.data))} 0 R`).join(' ');
+  const xo = imgs.map(([nm, im]) => `/${nm} ${add(stream(`/Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} ${im.dict}`, im.data))} 0 R`).join(' ');
   objs[pageIdx - 1] = Buffer.from(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << ${fontRefs.join(' ')} >> /XObject << ${xo} >> >> /Contents ${contentIdx} 0 R >>`, 'latin1');
   const info = add(`<< /Title (${esc('Certificado · ' + curso)}) /Author (PlacetaEDU · Grupo de La Placeta) /Producer (PlacetaEDU) >>`);
 

@@ -38,6 +38,9 @@ Para verlo en local: sirve `dist/` con cualquier servidor estático.
 ## API para Placeta Joven
 `GET /pathways` devuelve los cursos exclusivos de Placeta Joven (JSON, solo lectura, sin datos personales). Detalle en `docs/API.md`.
 
+## Correo (Gmail API)
+Cola con prioridades y tope de 2.000 al día, recordatorios por inactividad, certificado, alta Cisco y notas de módulo. Detalle en `docs/EMAIL.md`.
+
 ## Panel de administración
 Gestión de usuarios, cursos, convenios, matrículas, altas Cisco, exámenes, certificados, avisos, auditoría y ajustes, con MFA y registro inmutable. Detalle en `docs/ADMIN.md`.
 

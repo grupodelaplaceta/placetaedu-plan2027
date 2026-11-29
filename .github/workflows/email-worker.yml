@@ -1,0 +1,21 @@
+# Dispara el envio de la cola de correos. Alternativa al Vercel Cron (que en el plan gratuito solo permite una ejecucion al dia).
+# Activar creando la variable de repositorio EMAIL_WORKER_ENABLED=true y los secretos SITE_URL y CRON_SECRET.
+name: email-worker
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  run:
+    if: ${{ vars.EMAIL_WORKER_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Procesar la cola de correos
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --fail --silent --show-error --max-time 120 \
+            -H "Authorization: Bearer ${CRON_SECRET}" "${SITE_URL%/}/api/cron/email"
