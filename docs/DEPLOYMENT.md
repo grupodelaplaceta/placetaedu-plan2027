@@ -31,13 +31,12 @@ Hasta que se cumplan, `src/robots.txt` cierra el sitio a buscadores y no debe as
 5. Cambiar `src/robots.txt` a `Allow: /`.
 
 ## Variables de entorno en Vercel
-`PUBLIC_SITE_URL`, `ALLOWED_ORIGINS` (orígenes de Placeta Joven), `PLACETAJOVEN_API_KEY` (opcional), `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `PUBLIC_PLACETAID_PROVIDER`. Ninguna es secreta salvo `PLACETAJOVEN_API_KEY`. `SUPABASE_SERVICE_ROLE_KEY` solo se configura para el proceso de correo (`/api/cron/email` y `/api/email/baja`), nunca con prefijo `PUBLIC_` ni en el navegador. Variables de correo en `docs/EMAIL.md`.
+`PUBLIC_SITE_URL`, `ALLOWED_ORIGINS` (orígenes de Placeta Joven), `PLACETAJOVEN_API_KEY` (opcional), `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY` y las del acceso (`docs/ACCESO.md`). Secretas: `PLACETAJOVEN_API_KEY`, `GOOGLE_CLIENT_SECRET`, la clave de firma y `SUPABASE_SERVICE_ROLE_KEY`, que solo usan las funciones de acceso y correo, nunca con prefijo `PUBLIC_` ni en el navegador. Variables de correo en `docs/EMAIL.md`.
 
-## Supabase
-1. Proyecto en la UE, MFA (TOTP) activado y Google configurado como proveedor.
-2. Aplicar `supabase/migrations/0001` a `0009` en orden y, después de la semilla, `supabase/seed-contenidos.sql`; (copia previa y aprobación) y `supabase/seed.sql`.
-3. Dar el rol `admin` a la primera persona con el SQL del editor y activar su MFA.
-4. Añadir las URL de redirección (`/campus.html`) en Auth.
+## Supabase (solo base de datos)
+1. Proyecto en la UE.
+2. Aplicar `supabase/migrations/0001` a `0011` en orden (copia previa y aprobación), después `supabase/seed.sql` y `supabase/seed-contenidos.sql`.
+3. No hace falta configurar Auth: ver `docs/ACCESO.md`. Las acciones de administración con MFA están pendientes.
 
 ## Fase 2 (campus con cuentas)
 Supabase se despliega aparte (migraciones con copia previa, plan de reversión y aprobación). Vercel pasará a necesitar variables `PUBLIC_*` y un entorno separado para staging y producción.

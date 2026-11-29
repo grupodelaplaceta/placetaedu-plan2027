@@ -1,9 +1,14 @@
-// Servidor local de desarrollo: sirve dist/ y la API /pathways como en Vercel. Uso: npm run build && npm run serve
+// Servidor local de desarrollo: sirve dist/ y las funciones /pathways y /api/auth como en Vercel. Uso: npm run build && npm run serve
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join, dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handle } from '../api/pathways.mjs';
+import { handle as google } from '../api/auth/google.mjs';
+import { handle as callback } from '../api/auth/callback.mjs';
+import { handle as sesion } from '../api/auth/sesion.mjs';
+
+const AUTH = { google, callback, sesion };
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8' };
@@ -12,6 +17,13 @@ export function servidor(env = process.env) {
   return createServer(async (req, res) => {
     try {
       const origen = `http://${req.headers.host || 'localhost'}`, url = new URL(req.url, origen);
+      const a = /^\/api\/auth\/(google|callback|sesion)$/.exec(url.pathname);
+      if (a) {
+        const r = await AUTH[a[1]](new Request(url, { method: req.method, headers: req.headers }), env);
+        const cookies = r.headers.getSetCookie();
+        res.writeHead(r.status, { ...Object.fromEntries(r.headers), ...(cookies.length ? { 'set-cookie': cookies } : {}) });
+        return res.end(Buffer.from(await r.arrayBuffer()));
+      }
       const m = /^\/(?:api\/)?pathways(?:\/([^/]+))?$/.exec(url.pathname);
       if (m) {
         if (m[1]) url.searchParams.set('slug', m[1]);

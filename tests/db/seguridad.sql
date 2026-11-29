@@ -8,9 +8,10 @@ create function public.t_ok(c boolean, m text) returns void language plpgsql as 
 begin if c is not true then raise exception 'FALLA: %', m; end if; raise notice 'ok: %', m; end $$;
 grant execute on function public.t_ok(boolean, text) to authenticated, anon;
 
-insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a', 'alumna@ejemplo.org'),
+insert into public.users (id, email) values ('00000000-0000-0000-0000-00000000000a', 'alumna@ejemplo.org'),
   ('00000000-0000-0000-0000-00000000000b', 'profe@ejemplo.org'), ('00000000-0000-0000-0000-00000000000c', 'baja@ejemplo.org');
 insert into public.user_roles values ('00000000-0000-0000-0000-00000000000b', 'instructor');
+insert into public.registrations (user_id, first_name, last_name, birth_date) select id, 'Persona', 'De Prueba', date '2000-01-01' from public.users;
 update public.profiles set status = 'suspended' where id = '00000000-0000-0000-0000-00000000000c';
 insert into public.courses (id, slug, title, summary, modality, status, owner_id) values
   ('10000000-0000-0000-0000-000000000001', 'curso-prueba', 'Curso de prueba', 's', 'open', 'published', '00000000-0000-0000-0000-00000000000b'),
@@ -101,7 +102,8 @@ select t_ok((select count(*) = 1 and bool_and(can_grade) from instructor_roster(
 select t_ok(t_falla($q$select create_group('10000000-0000-0000-0000-000000000002', 'Centro X')$q$), 'no crea grupos en cursos ajenos');
 create temp table codigo as select create_group('10000000-0000-0000-0000-000000000001', 'Centro X', 5) c;
 reset role; grant select on codigo to authenticated;
-insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000d', 'nueva@ejemplo.org');
+insert into public.users (id, email) values ('00000000-0000-0000-0000-00000000000d', 'nueva@ejemplo.org');
+insert into public.registrations (user_id, first_name, last_name, birth_date) values ('00000000-0000-0000-0000-00000000000d', 'Persona', 'Nueva', date '2000-01-01');
 insert into public.exam_questions (id, exam_id, prompt, options) values ('50000000-0000-0000-0000-000000000002', '40000000-0000-0000-0000-000000000001', 'q', '[{"id":"a","text":"a"}]') on conflict do nothing;
 insert into public.exam_answer_keys values ('50000000-0000-0000-0000-000000000002', 'a');
 set role authenticated;
@@ -145,7 +147,7 @@ reset role;
 select t_ok((select count(distinct a.course_id) >= 3 from quiz_questions q join activities a on a.id = q.activity_id), 'tres cursos con cuestionarios');
 
 -- Correo: de punta a punta (disparadores, cola, topes y funciones del servidor)
-insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000d1', 'marta@ejemplo.org'), ('00000000-0000-0000-0000-0000000000e1', 'admin@ejemplo.org');
+insert into public.users (id, email) values ('00000000-0000-0000-0000-0000000000d1', 'marta@ejemplo.org'), ('00000000-0000-0000-0000-0000000000e1', 'admin@ejemplo.org');
 insert into public.user_roles values ('00000000-0000-0000-0000-0000000000e1', 'admin');
 insert into public.courses (id, slug, title, summary, modality, status, hours) values
   ('10000000-0000-0000-0000-0000000000a1', 'correo-notas', 'Correo y notas', 's', 'open', 'published', 10),
@@ -212,3 +214,48 @@ update enrollments set reminders_sent = 0, last_reminder_at = null, last_activit
 select t_ok(enqueue_inactivity_reminders(10, 3) = 1, 'al reactivarlos vuelve a avisar');
 update enrollments set last_activity_at = now() where id = '60000000-0000-0000-0000-000000000002';
 select t_ok((select count(*) = 0 from claim_email_batch(10, 100, 0)), 'si ha vuelto a entrar, el aviso pendiente no sale');
+
+-- Acceso propio (0011)
+select t_ok((select count(*) = 0 from pg_constraint where contype = 'f' and confrelid = 'auth.users'::regclass), 'ninguna tabla depende ya de auth.users');
+set role authenticated;
+select t_como('00000000-0000-0000-0000-00000000000a');
+select t_ok(t_falla('select * from users'), 'un cliente no lee las cuentas');
+select t_ok(t_falla('select * from sessions'), 'un cliente no lee las sesiones');
+select t_ok(t_falla($q$select auth_google_login('x', 'x@ejemplo.org', 'x', repeat('a', 64), 1)$q$), 'un cliente no abre sesiones');
+select t_ok(t_falla($q$select * from auth_session(repeat('a', 64))$q$), 'un cliente no consulta sesiones');
+reset role;
+set role anon;
+select t_ok(t_falla($q$select auth_logout(repeat('a', 64))$q$), 'anon no cierra sesiones');
+reset role;
+select set_config('request.jwt.claims', '{"role":"service_role"}', false);
+set role service_role;
+create temp table nueva as select auth_google_login('g-1', 'Google@ejemplo.org', 'Persona Nueva', repeat('a', 64), 168) as id;
+select t_ok((select name = 'Persona Nueva' and user_id = (select id from nueva) from auth_session(repeat('a', 64))), 'el acceso crea cuenta, ficha y sesion');
+select t_ok(auth_google_login('g-1', 'otro@ejemplo.org', 'x', repeat('b', 64), 168) = (select id from nueva), 'la misma identidad de Google es la misma cuenta');
+select t_ok(auth_google_login('g-2', 'ALUMNA@ejemplo.org', 'x', repeat('c', 64), 168) = '00000000-0000-0000-0000-00000000000a', 'una cuenta anterior se enlaza por correo');
+select t_ok(auth_google_login('g-3', 'alumna@ejemplo.org', 'x', repeat('d', 64), 168) <> '00000000-0000-0000-0000-00000000000a', 'una cuenta ya enlazada no se toma por correo');
+select auth_logout(repeat('a', 64));
+select t_ok((select count(*) = 0 from auth_session(repeat('a', 64))), 'cerrar sesion la invalida');
+reset role;
+select t_ok((select count(*) = 1 from user_roles where user_id = (select id from nueva) and role = 'student'), 'la cuenta nueva es estudiante');
+update sessions set expires_at = now() - interval '1 second';
+select t_ok((select count(*) = 0 from auth_session(repeat('b', 64))), 'una sesion caducada no vale');
+
+-- Registro
+insert into public.users (id, email) values ('00000000-0000-0000-0000-0000000000f1', 'sinregistro@ejemplo.org');
+set role authenticated;
+select t_como('00000000-0000-0000-0000-0000000000f1');
+select t_ok(t_falla($q$select enroll_open_course('10000000-0000-0000-0000-000000000001')$q$), 'sin registro no hay matricula');
+select t_ok(t_falla($q$insert into registrations values (auth.uid(), 'a', 'b', '2000-01-01')$q$), 'el registro solo pasa por la funcion del servidor');
+select t_ok(t_falla($q$select complete_registration('Ana', 'Prueba', (current_date - interval '13 years')::date, true)$q$), 'rechaza menores de 14');
+select t_ok(t_falla($q$select complete_registration('Ana', 'Prueba', '2000-01-01', false)$q$), 'exige aceptar las condiciones');
+select t_ok(t_falla($q$select complete_registration('<b>', 'Prueba', '2000-01-01', true)$q$), 'rechaza nombres no validos');
+select complete_registration('  Ana   Maria ', 'Prueba', '2000-01-01', true);
+select t_ok((select display_name = 'Ana Maria Prueba' from profiles where id = auth.uid()), 'el registro fija el nombre');
+select t_ok(enroll_open_course('10000000-0000-0000-0000-000000000001') is not null, 'registrada, ya puede apuntarse');
+select t_ok(t_falla($q$select complete_registration('Otra', 'Persona', '2000-01-01', true)$q$), 'no se registra dos veces');
+select t_ok(t_falla($q$update profiles set dip = '00000000T' where id = auth.uid()$q$), 'nadie se asigna un DIP');
+select t_ok((select count(*) = 1 from registrations), 'solo ve su propio registro');
+select t_como('00000000-0000-0000-0000-00000000000b');
+select t_ok((select count(*) = 0 from registrations where user_id <> auth.uid()), 'el instructor no ve fechas de nacimiento');
+reset role;

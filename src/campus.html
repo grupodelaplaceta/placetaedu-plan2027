@@ -4,9 +4,20 @@
   <noscript><p class="aviso">Para usar el campus necesitas activar JavaScript.</p></noscript>
   <p class="res" id="c-estado" role="status"></p>
   <div id="c-acceso" hidden>
-    <p>Entra con tu cuenta para ver tus cursos. Por seguridad la sesión no se guarda: al cerrar o recargar la página tendrás que volver a entrar.</p>
+    <p>Entra con tu cuenta para ver tus cursos. La sesión dura 7 días; en un equipo compartido, ciérrala al terminar.</p>
     <p class="fila-q"><button type="button" class="btn main" id="login-google">Continuar con Google</button><button type="button" class="btn" id="login-placetaid">Continuar con PlacetaID</button></p>
     <p class="mut">Al entrar aceptas las <a href="{{root}}legal/condiciones.html">condiciones de uso</a> y la <a href="{{root}}legal/privacidad.html">política de privacidad</a>.</p>
+  </div>
+  <div id="c-registro" hidden>
+    <h2>Completa tu registro</h2>
+    <p>Necesitamos estos datos una sola vez. El nombre y los apellidos aparecerán en tus certificados: escríbelos tal como deban figurar.</p>
+    <form id="f-registro">
+      <p><label for="r-nombre">Nombre</label><br><input id="r-nombre" name="nombre" autocomplete="given-name" maxlength="60" required></p>
+      <p><label for="r-apellidos">Apellidos</label><br><input id="r-apellidos" name="apellidos" autocomplete="family-name" maxlength="59" required></p>
+      <p><label for="r-nacimiento">Fecha de nacimiento</label><br><input id="r-nacimiento" name="nacimiento" type="date" autocomplete="bday" min="1900-01-01" required></p>
+      <p><label><input type="checkbox" name="acepta" required> Acepto las <a href="{{root}}legal/condiciones.html" target="_blank" rel="noopener">condiciones de uso</a> y la <a href="{{root}}legal/privacidad.html" target="_blank" rel="noopener">política de privacidad</a>.</label></p>
+      <p class="fila-q"><button type="submit" class="btn main">Terminar registro</button><button type="button" class="btn" id="r-salir">Cerrar sesión</button></p>
+    </form>
   </div>
   <div id="c-sin-servicio" hidden><p class="aviso">El servicio de cuentas todavía no está configurado. Puedes recorrer el campus de demostración con datos ficticios.</p><p><a class="btn main" href="{{root}}demo/campus.html">Ver la demostración</a></p></div>
   <div id="c-app" hidden>

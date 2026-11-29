@@ -22,13 +22,9 @@ let client, yo, turno = 0;
 
 // Mensajes del servidor: solo se muestran los de reglas de negocio (400); el resto, genericos.
 const explica = (e) => (e.status === 401 ? 'La sesión ha caducado. Vuelve a entrar.' : e.status === 400 && e.message ? e.message : 'No se pudo completar la operación. Inténtalo de nuevo.');
-async function conSesion(fn) {
-  if (client.session && client.session.expires_at - Date.now() < 60000) await client.renueva();
-  return fn();
-}
 async function accion(b, fn) {
   b.disabled = true; aviso('');
-  try { await conSesion(fn); } catch (e) { aviso(explica(e), true); } finally { b.disabled = false; }
+  try { await fn(); } catch (e) { aviso(explica(e), true); } finally { b.disabled = false; }
 }
 
 async function matriculas() {
@@ -126,8 +122,6 @@ const VISTAS = {
     if (!cs.length) caja.append(p('Todavía no tienes certificados. Aparecerán aquí cuando se emitan.'));
     for (const c of cs) caja.append(el('article', { class: 'panel' }, el('h3', { text: c.courses?.title || 'Curso' }), p(`${c.revoked_at ? 'Revocado' : 'Emitido el ' + fecha(c.issued_at)} · ${c.verification_code}`, 'mut'),
       enlace('Verificar', `verificar.html?codigo=${encodeURIComponent(c.verification_code)}`, 'btn sm')));
-    // La verificacion se abre en otra pestana para no perder la sesion, que solo vive en memoria.
-    for (const a of caja.querySelectorAll('a[href^="verificar"]')) { a.target = '_blank'; a.rel = 'noopener'; }
   }
 };
 
@@ -163,30 +157,45 @@ async function pinta() {
   const r = ruta(location.hash), mio = ++turno, caja = el('div');
   vista.replaceChildren(p('Cargando…', 'mut'));
   try {
-    await conSesion(() => VISTAS[r.vista](caja, r));
+    await VISTAS[r.vista](caja, r);
     if (mio === turno) vista.replaceChildren(caja);
   } catch (e) {
     if (mio === turno) { vista.replaceChildren(boton('Reintentar', pinta)); aviso(explica(e), true); }
   }
 }
 
+// Muestra el formulario de registro y espera a que el servidor lo acepte.
+function pideRegistro() {
+  const caja = $('#c-registro'), form = $('#f-registro');
+  caja.hidden = false;
+  return new Promise((listo) => form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = new FormData(form);
+    accion(form.querySelector('[type=submit]'), async () => {
+      await client.rpc('complete_registration', { nombre: d.get('nombre'), apellidos: d.get('apellidos'), nacimiento: d.get('nacimiento'), acepta: d.get('acepta') === 'on' });
+      caja.hidden = true; listo();
+    });
+  }));
+}
+
 async function arranca() {
   if (!config.supabaseUrl || !config.anonKey) { $('#c-sin-servicio').hidden = false; return; }
   client = createClient({ url: config.supabaseUrl, anonKey: config.anonKey });
-  const q = new URLSearchParams(location.search), code = q.get('code'), curso = q.get('curso');
-  if (curso && /^[a-z0-9-]{3,80}$/.test(curso)) sessionStorage.setItem('curso_pedido', curso);
-  const redirect = location.origin + location.pathname;
-  const entra = (prov) => async () => location.assign(await client.urlOAuth(prov, redirect));
-  $('#login-google').addEventListener('click', (e) => accion(e.currentTarget, entra('google')));
-  const pid = $('#login-placetaid');
-  if (config.placetaIdProvider) pid.addEventListener('click', () => accion(pid, entra(config.placetaIdProvider))); else { pid.disabled = true; pid.title = 'PlacetaID aún no está configurado'; }
-  $('#cerrar-sesion').addEventListener('click', async () => { try { await client.cierra(); } finally { location.assign(redirect); } });
-  if (!code) { $('#c-acceso').hidden = false; return; }
-  history.replaceState(null, '', redirect + location.hash);
-  try { await client.canjeaCodigo(code); yo = await client.usuario(); }
-  catch { $('#c-acceso').hidden = false; aviso('No se pudo completar el acceso. Inténtalo de nuevo.', true); return; }
-  const pedido = sessionStorage.getItem('curso_pedido'); sessionStorage.removeItem('curso_pedido');
-  if (pedido) history.replaceState(null, '', `${redirect}?curso=${pedido}#catalogo`);
+  const q = new URLSearchParams(location.search), pedido = q.get('curso'), inicio = location.pathname;
+  const curso = pedido && /^[a-z0-9-]{3,80}$/.test(pedido) ? pedido : null;
+  $('#login-google').addEventListener('click', () => location.assign(`/api/auth/google${curso ? `?curso=${curso}` : ''}`));
+  const pid = $('#login-placetaid'); pid.disabled = true; pid.title = 'PlacetaID aún no está disponible';
+  for (const b of [$('#cerrar-sesion'), $('#r-salir')]) b.addEventListener('click', () => accion(b, async () => { await client.cierra(); location.assign(inicio); }));
+  const falloAcceso = q.get('error') === 'acceso';
+  if (falloAcceso) history.replaceState(null, '', inicio + location.hash);
+  let s;
+  try { s = await client.sesion(); } catch { $('#c-acceso').hidden = false; aviso('No se pudo comprobar tu sesión. Inténtalo de nuevo.', true); return; }
+  if (!s) { $('#c-acceso').hidden = false; if (falloAcceso) aviso('No se pudo completar el acceso. Inténtalo de nuevo.', true); return; }
+  yo = s.user;
+  if (curso && !location.hash) history.replaceState(null, '', `${inicio}?curso=${curso}#catalogo`);
+  let registro;
+  try { [registro] = await client.select('registrations', `user_id=eq.${yo.id}&select=user_id`); } catch (e) { aviso(explica(e), true); return; }
+  if (!registro) await pideRegistro();
   $('#c-app').hidden = false;
   window.addEventListener('hashchange', () => { aviso(''); pinta().then(() => $('#c-titulo').focus()); });
   const roles = await client.select('user_roles', `user_id=eq.${yo.id}&select=role`).catch(() => []);

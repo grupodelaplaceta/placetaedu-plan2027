@@ -2,6 +2,8 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+### Acceso propio (propuesta)
+- Acceso con Google sin Supabase Auth, sesión en cookie y registro con nombre, apellidos y fecha de nacimiento. `0011_acceso_propio.sql` sin aprobar ni aplicar.
 ### Correo (Gmail)
 - `npm run gmail:conectar` y `npm run gmail:probar` para conectar la cuenta y enviar correos de ejemplo.
 - Pruebas de la cola de punta a punta en la base de datos.

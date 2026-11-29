@@ -73,3 +73,6 @@ Para notificar una vulnerabilidad, consulta [SECURITY.md](SECURITY.md).
 
 ## Correo
 Conexión y prueba de Gmail: `npm run gmail:conectar` y `npm run gmail:probar` (ver `docs/EMAIL.md`).
+
+## Acceso
+Acceso y registro propios: ver `docs/ACCESO.md`.

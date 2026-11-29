@@ -2,7 +2,7 @@
 | ID | Descripción | Prioridad | Referencia |
 |---|---|---|---|
 | TECH-001 | Typecheck: no hay TypeScript todavía. Al añadir JavaScript de campus, adoptar TypeScript estricto (requiere aprobar dependencia). | Media | Art. 9 |
-| TECH-002 | Acceso con Google y PlacetaID: implementado con el cliente propio y PKCE en `campus.html`; falta probarlo contra Supabase Auth real. La sesión vive en memoria. | Alta | Art. 14, 23 |
+| TECH-002 | Acceso con Google propio (`docs/ACCESO.md`): falta probarlo con Google y Supabase reales, clave de firma incluida, y limitar peticiones. PlacetaID pendiente. | Alta | Art. 14, 23 |
 | TECH-003 | Fijar por SHA las acciones de `.github/workflows/`. No se inventan SHAs sin red. | Alta (bloquea publicar) | Art. 24 |
 | TECH-005 | Límite de intentos del canje de códigos y rate limiting en la API. | Alta | Art. 19 |
 | TECH-006 | Pruebas de RLS por rol: `npm run test:db` cubre los casos críticos en PostgreSQL 16 con un sustituto de Supabase. Falta repetirlas en un proyecto Supabase real, ampliar cobertura y añadirlas a CI. | Alta (bloquea publicar) | Art. 57 |
@@ -29,3 +29,5 @@
 | TECH-028 | Campus: faltan entrega de laboratorios, administración, creación de cursos y contenidos por el instructor, edición de un examen ya guardado (se reescribe entero) y bancos de preguntas reales. | Alta | Art. 13 |
 | TECH-029 | Contenidos: los cursos abiertos y por convenio (incluidos los de Placeta Joven) tienen borrador, sin revisión pedagógica, imágenes ni vídeos. Los cursos Cisco no tienen contenido. | Alta (bloquea publicar) | Art. 13 |
 | TECH-031 | Nada emite certificados desde la web (`issue_certificate` sin llamadas): falta el botón de administración o la emisión automática. | Alta | Art. 13 |
+| TECH-032 | Sin Supabase Auth, la administración con MFA queda bloqueada: definir un segundo factor propio. | Alta | Art. 23 |
+| TECH-033 | Registro: revisión legal de la fecha de nacimiento y la edad mínima, consentimiento para menores de 14, registrar la versión de condiciones aceptada y borrado de cuenta. | Alta (bloquea publicar) | Art. 21 |
