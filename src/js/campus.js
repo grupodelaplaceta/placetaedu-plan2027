@@ -103,6 +103,16 @@ const VISTAS = {
     }
     if (sig) cuerpo.append(el('p', {}, enlace('Siguiente unidad →', `#curso/${r.curso}/${sig.id}`)));
   },
+  async calendario(caja) {
+    const es = await client.select('my_calendar', 'select=course_id,course_title,title,at,kind&order=at');
+    const tipos = { entrega: 'Entrega', cierre: 'Cierra', examen: 'Examen' };
+    caja.append(el('h2', { text: 'Calendario' }));
+    const proximos = es.filter((e) => Date.parse(e.at) >= Date.now());
+    if (!proximos.length) caja.append(p('No tienes plazos próximos.'));
+    for (const e of proximos) caja.append(el('article', { class: 'panel' }, el('h3', { text: e.title }),
+      p(`${tipos[e.kind] || 'Plazo'} · ${e.course_title} · ${new Date(e.at).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' })}`, 'mut'),
+      enlace('Ir al curso', `#curso/${e.course_id}`)));
+  },
   async avisos(caja) {
     const ns = await client.select('notifications', 'select=id,title,body,read_at,created_at&order=created_at.desc&limit=50');
     caja.append(el('h2', { text: 'Avisos' }));

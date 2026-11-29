@@ -137,3 +137,9 @@ select save_exam('10000000-0000-0000-0000-000000000003', 10, 1, 1, 50, '[{"promp
 select save_exam('10000000-0000-0000-0000-000000000003', 15, 1, 2, 50, '[{"prompt":"abc","options":["no","si"],"correct":1}]');
 reset role;
 select t_ok((select count(*) = 1 and bool_and(k.correct_option_id = 'b' and x.duration_minutes = 15) from exams x join exam_questions q on q.exam_id = x.id join exam_answer_keys k on k.question_id = q.id where x.course_id = '10000000-0000-0000-0000-000000000003'), 'crea y sustituye el examen con su clave');
+
+set role authenticated;
+select t_como('00000000-0000-0000-0000-00000000000a');
+select t_ok((select count(*) >= 0 from my_calendar), 'el alumnado puede consultar su calendario');
+reset role;
+select t_ok((select count(distinct a.course_id) >= 3 from quiz_questions q join activities a on a.id = q.activity_id), 'tres cursos con cuestionarios');

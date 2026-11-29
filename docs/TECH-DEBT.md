@@ -25,5 +25,5 @@
 | TECH-014 | Alinear los textos legales (UE y España) con los vigentes del Grupo en el BOLP, preferiblemente consumiéndolos desde su fuente en el build. Falta la dirección o el formato del BOLP. Ver `docs/LEGAL-SOURCES.md`. | Alta (bloquea publicar) | Art. 26 |
 | TECH-025 | Los códigos de certificado tienen 24 bits y `verify_certificate` es anónima y devuelve el nombre: limitar peticiones y valorar códigos más largos antes de publicar. | Alta | Art. 19 |
 | TECH-027 | Un instructor puede publicar cursos de cualquier modalidad y audiencia: decidir si requiere aprobación. Tope de correo sin bloqueo ante ejecuciones simultáneas de `claim_email_batch`. | Media | Art. 55 |
-| TECH-028 | Campus: faltan entrega de laboratorios, calendario, administración, creación de cursos y contenidos por el instructor, edición de un examen ya guardado (se reescribe entero) y bancos de preguntas reales. | Alta | Art. 13 |
-| TECH-029 | Contenidos: solo `seguridad-digital-basica` tiene borrador, sin revisión pedagógica ni vídeo con transcripción. Los demás cursos no tienen contenido. | Alta (bloquea publicar) | Art. 13 |
+| TECH-028 | Campus: faltan entrega de laboratorios, administración, creación de cursos y contenidos por el instructor, edición de un examen ya guardado (se reescribe entero) y bancos de preguntas reales. | Alta | Art. 13 |
+| TECH-029 | Contenidos: solo los tres cursos abiertos del catálogo público tienen borrador, sin revisión pedagógica, imágenes ni vídeos. Los demás cursos no tienen contenido. | Alta (bloquea publicar) | Art. 13 |

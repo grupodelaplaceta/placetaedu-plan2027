@@ -1,0 +1,190 @@
+{
+ "curso": "primeros-pasos-con-ia",
+ "unidades": {
+  "Conceptos básicos": {
+   "bloques": [
+    {
+     "p": "La inteligencia artificial (IA) es un conjunto de técnicas con las que un programa realiza tareas como reconocer imágenes, traducir o redactar."
+    },
+    {
+     "h": "IA generativa"
+    },
+    {
+     "p": "Los asistentes de texto generativos se han entrenado con grandes cantidades de texto. Producen respuestas prediciendo qué palabras encajan a continuación."
+    },
+    {
+     "ul": [
+      "Pueden redactar, resumir, explicar y proponer ideas.",
+      "No comprenden como una persona ni saben por sí mismos si algo es verdad.",
+      "Una respuesta segura y bien escrita puede estar equivocada."
+     ]
+    }
+   ]
+  },
+  "Ejemplos del día a día": {
+   "bloques": [
+    {
+     "p": "Muchas herramientas habituales usan IA, a menudo sin anunciarlo."
+    },
+    {
+     "ul": [
+      "Filtros de correo no deseado.",
+      "Recomendaciones de música o vídeos.",
+      "Traducción automática y subtítulos.",
+      "Asistentes que redactan o resumen textos."
+     ]
+    },
+    {
+     "h": "Para pensar"
+    },
+    {
+     "p": "Elige dos herramientas que uses. ¿Qué datos tuyos necesitan y qué ocurre si se equivocan?"
+    }
+   ]
+  },
+  "Cómo pedir las cosas": {
+   "bloques": [
+    {
+     "p": "Una petición clara ayuda a obtener una respuesta útil."
+    },
+    {
+     "ul": [
+      "Contexto: para qué lo necesitas y a quién va dirigido.",
+      "Tarea: qué quieres exactamente.",
+      "Formato: extensión, lista, tabla o tono.",
+      "Ejemplo: muestra cómo es un buen resultado."
+     ]
+    },
+    {
+     "h": "Ejemplo"
+    },
+    {
+     "p": "En lugar de «háblame del reciclaje», prueba: «Explica en cinco puntos cómo separar residuos en casa, para un cartel dirigido a niños»."
+    },
+    {
+     "p": "Si la respuesta no sirve, concreta qué falta y vuelve a pedirlo."
+    }
+   ]
+  },
+  "Practica con ejemplos": {
+   "bloques": [
+    {
+     "p": "Usa un asistente que tu centro o tú podáis utilizar. Si no tienes ninguno, escribe las peticiones en un documento."
+    },
+    {
+     "ul": [
+      "Pide una explicación de un tema que domines y anota los errores.",
+      "Mejora la petición añadiendo destinatario y formato.",
+      "Compara las dos respuestas.",
+      "Comprueba un dato en una fuente fiable."
+     ]
+    },
+    {
+     "p": "No introduzcas nombres, contraseñas, datos de salud ni documentos privados."
+    }
+   ]
+  },
+  "Usar la IA con criterio": {
+   "preguntas": [
+    {
+     "q": "¿Qué hace un asistente de texto generativo?",
+     "o": [
+      "Consulta siempre una base de verdades",
+      "Genera texto prediciendo qué encaja a continuación",
+      "Piensa igual que una persona"
+     ],
+     "ok": 1,
+     "e": "Genera texto probable, que no siempre es verdadero."
+    },
+    {
+     "q": "¿Qué petición es más útil?",
+     "o": [
+      "Cosas de historia",
+      "Resume en 100 palabras las causas de este hecho, para alumnado de 14 años",
+      "Hazlo bien"
+     ],
+     "ok": 1,
+     "e": "Concreta tarea, extensión y destinatario."
+    },
+    {
+     "q": "La respuesta incluye una cifra importante. ¿Qué haces?",
+     "o": [
+      "La compruebo en una fuente fiable",
+      "La copio porque suena segura",
+      "Pido que la ponga en negrita"
+     ],
+     "ok": 0,
+     "e": "El tono seguro no garantiza que el dato sea correcto."
+    },
+    {
+     "q": "¿Qué no conviene escribir en un asistente?",
+     "o": [
+      "Una duda de gramática",
+      "Los datos médicos de otra persona",
+      "Una receta inventada"
+     ],
+     "ok": 1,
+     "e": "Los datos personales y sensibles deben protegerse."
+    }
+   ]
+  },
+  "Errores, sesgos y privacidad": {
+   "bloques": [
+    {
+     "p": "La IA puede inventar datos, citas o fuentes que parecen reales."
+    },
+    {
+     "h": "Sesgos"
+    },
+    {
+     "p": "Si los datos de entrenamiento reflejan prejuicios, las respuestas pueden repetirlos. Pregúntate quién falta o qué se da por supuesto."
+    },
+    {
+     "h": "Privacidad y honestidad"
+    },
+    {
+     "ul": [
+      "Comparte solo lo imprescindible.",
+      "Revisa las condiciones y los ajustes de datos de la herramienta.",
+      "Indica que has usado IA cuando tu centro o tu trabajo lo pidan.",
+      "Las decisiones importantes necesitan revisión humana."
+     ]
+    }
+   ]
+  },
+  "Comprueba lo aprendido": {
+   "preguntas": [
+    {
+     "q": "La IA cita un libro que no encuentras en ninguna parte. ¿Qué es lo más probable?",
+     "o": [
+      "Que sea un libro secreto",
+      "Que haya inventado la referencia",
+      "Que tu búsqueda sea ilegal"
+     ],
+     "ok": 1,
+     "e": "Puede generar referencias falsas con aspecto real."
+    },
+    {
+     "q": "¿De dónde puede venir un sesgo?",
+     "o": [
+      "De los datos con los que se entrenó",
+      "Del color de la pantalla",
+      "De la batería"
+     ],
+     "ok": 0,
+     "e": "Los datos de entrenamiento pueden contener prejuicios."
+    },
+    {
+     "q": "¿Quién responde de un trabajo hecho con ayuda de IA?",
+     "o": [
+      "Nadie",
+      "La persona que lo presenta",
+      "El teclado"
+     ],
+     "ok": 1,
+     "e": "Revisar y responder del resultado sigue siendo cosa tuya."
+    }
+   ]
+  }
+ }
+}

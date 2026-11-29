@@ -3,6 +3,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 ### Campus autenticado
+- Calendario de plazos próximos y borradores de contenido para Primeros pasos con IA y Ofimática para el día a día.
 - El instructor crea el examen final de sus cursos y ve el nombre en las revisiones. `0009_editor_examenes.sql` pendiente de aprobación.
 - Examen final en el campus y panel de instructor (alumnado, notas, revisión de intentos, grupos con código). `0008_instructor.sql` aprobada, sin aplicar.
 - `campus.html`: mis cursos, alta en cursos abiertos y por código, unidades, cuestionarios, progreso, nota, avisos y certificados.

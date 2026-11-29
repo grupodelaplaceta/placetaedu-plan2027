@@ -1,0 +1,152 @@
+{
+ "curso": "ofimatica-para-el-dia-a-dia",
+ "unidades": {
+  "Estructura y formato": {
+   "bloques": [
+    {
+     "p": "Un documento bien estructurado se lee y se modifica con facilidad."
+    },
+    {
+     "ul": [
+      "Usa los estilos de título en lugar de agrandar letras a mano.",
+      "Escribe párrafos cortos con una idea principal.",
+      "Usa listas para pasos o elementos paralelos.",
+      "Añade texto alternativo a las imágenes importantes."
+     ]
+    },
+    {
+     "p": "Con estilos puedes generar un índice automático y cambiar el aspecto de todo el documento a la vez."
+    }
+   ]
+  },
+  "Prácticas con textos": {
+   "bloques": [
+    {
+     "p": "Crea un documento de una página sobre una actividad que conozcas."
+    },
+    {
+     "ul": [
+      "Pon un título y dos subtítulos con estilos.",
+      "Incluye una lista.",
+      "Genera el índice.",
+      "Revisa la ortografía y expórtalo a PDF."
+     ]
+    },
+    {
+     "p": "Usa datos inventados: no incluyas información personal."
+    }
+   ]
+  },
+  "Celdas y fórmulas": {
+   "bloques": [
+    {
+     "p": "Una hoja de cálculo organiza datos en filas y columnas. Cada celda tiene una referencia, como B2."
+    },
+    {
+     "h": "Fórmulas"
+    },
+    {
+     "ul": [
+      "Empiezan por el signo =.",
+      "=B2+B3 suma dos celdas.",
+      "=SUMA(B2:B10) suma un rango.",
+      "=PROMEDIO(B2:B10) calcula la media."
+     ]
+    },
+    {
+     "p": "Los nombres de las funciones y el separador pueden cambiar según el programa y el idioma. Usa referencias en vez de escribir las cifras dentro de la fórmula: así el resultado se actualiza solo."
+    }
+   ]
+  },
+  "Tu primera hoja": {
+   "bloques": [
+    {
+     "p": "Prepara un presupuesto ficticio."
+    },
+    {
+     "ul": [
+      "Columna A: concepto. Columna B: importe.",
+      "Escribe al menos cinco gastos.",
+      "Calcula el total con SUMA y la media con PROMEDIO.",
+      "Cambia un importe y comprueba que los resultados se actualizan."
+     ]
+    }
+   ]
+  },
+  "Repaso": {
+   "preguntas": [
+    {
+     "q": "¿Cómo empieza una fórmula?",
+     "o": [
+      "Con =",
+      "Con #",
+      "Con un punto"
+     ],
+     "ok": 0,
+     "e": "El signo = indica que la celda calcula."
+    },
+    {
+     "q": "¿Qué hace =SUMA(B2:B4)?",
+     "o": [
+      "Suma B2 y B4 solamente",
+      "Suma B2, B3 y B4",
+      "Cuenta las letras"
+     ],
+     "ok": 1,
+     "e": "Los dos puntos indican un rango completo."
+    },
+    {
+     "q": "¿Para qué sirven los estilos de título?",
+     "o": [
+      "Para dar estructura y permitir un índice",
+      "Para ocultar el texto",
+      "Para proteger con contraseña"
+     ],
+     "ok": 0,
+     "e": "Marcan la jerarquía del documento."
+    },
+    {
+     "q": "¿Por qué usar referencias a celdas?",
+     "o": [
+      "Para que el resultado se actualice al cambiar los datos",
+      "Para que ocupe más",
+      "Para cambiar el color"
+     ],
+     "ok": 0,
+     "e": "La fórmula se recalcula con los nuevos valores."
+    }
+   ]
+  },
+  "Diseño de diapositivas": {
+   "bloques": [
+    {
+     "p": "Una diapositiva apoya lo que cuentas; no lo sustituye."
+    },
+    {
+     "ul": [
+      "Una idea por diapositiva.",
+      "Pocas palabras y letra grande.",
+      "Buen contraste entre texto y fondo.",
+      "Imágenes propias o con licencia que permita usarlas.",
+      "No transmitas información solo con el color."
+     ]
+    }
+   ]
+  },
+  "Presenta con claridad": {
+   "bloques": [
+    {
+     "p": "Prepara la exposición pensando en quien escucha."
+    },
+    {
+     "ul": [
+      "Empieza diciendo de qué vas a hablar y por qué importa.",
+      "Sigue un orden: introducción, desarrollo y cierre.",
+      "Ensaya en voz alta y controla el tiempo.",
+      "Termina con la idea principal y abre preguntas."
+     ]
+    }
+   ]
+  }
+ }
+}
