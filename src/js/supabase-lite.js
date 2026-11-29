@@ -43,6 +43,15 @@ export function createClient({ url, anonKey, fetchImpl, storage } = {}) {
       if (!/^[a-z_][a-z0-9_]{0,62}$/.test(nombre)) throw new Error('Nombre de funcion no valido');
       return pide(`/rest/v1/rpc/${nombre}`, { method: 'POST', headers: cabeceras(), body: JSON.stringify(args) });
     },
+    insert(tabla, fila) {
+      if (!/^[a-z_][a-z0-9_]{0,62}$/.test(tabla)) throw new Error('Nombre de tabla no valido');
+      return pide(`/rest/v1/${tabla}`, { method: 'POST', headers: cabeceras({ Prefer: 'return=minimal' }), body: JSON.stringify(fila) });
+    },
+    update(tabla, filtro, cambios) {
+      if (!/^[a-z_][a-z0-9_]{0,62}$/.test(tabla)) throw new Error('Nombre de tabla no valido');
+      if (!filtro) throw new Error('Falta el filtro');
+      return pide(`/rest/v1/${tabla}?${filtro}`, { method: 'PATCH', headers: cabeceras({ Prefer: 'return=minimal' }), body: JSON.stringify(cambios) });
+    },
     select(tabla, consulta = '') {
       if (!/^[a-z_][a-z0-9_]{0,62}$/.test(tabla)) throw new Error('Nombre de tabla no valido');
       return pide(`/rest/v1/${tabla}${consulta ? '?' + consulta : ''}`, { headers: cabeceras() });

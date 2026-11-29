@@ -52,14 +52,14 @@ export function detalle(c, root, otros) {
   <div class="d-cab"><div class="d-cover">${coverHtml(c)}</div>
     <div class="d-info"><span class="tag ${m.cls}">${m.tag}</span><h1>${esc(c.title)}</h1><p class="lead">${esc(c.summary)}</p>
       <ul class="datos-c"><li><b>${c.hours} h</b><span>Duración orientativa</span></li><li><b>${n}</b><span>Unidades</span></li><li><b>${esc(c.level)}</b><span>Nivel</span></li><li><b>${c.min} / 100</b><span>Nota mínima</span></li></ul>
-      <p class="d-cta"><a class="btn main" href="${root}acceder.html">Empezar el curso</a><a class="btn" href="#temario">Ver el temario</a></p></div></div>
+      <p class="d-cta"><a class="btn main" href="${root}campus.html?curso=${esc(c.slug)}">Empezar el curso</a><a class="btn" href="#temario">Ver el temario</a></p></div></div>
   <div class="d-cuerpo"><article>
     <h2>Sobre este curso</h2><p>${esc(c.description)}</p>
     <h2>Lo que aprenderás</h2><ul class="lista-ok">${c.objectives.map((o) => `<li>${esc(o)}</li>`).join('')}</ul>
     <h2 id="temario">Temario</h2><p class="mut">${n} unidades con ${kinds}${c.exam ? ' y un examen final' : ''}.</p>${temario}${c.exam ? '<p class="examen-d"><b>Examen final</b> con medidas contra el fraude y revisión de incidencias.</p>' : ''}
     <h2>Evaluación y certificado</h2><p>Para aprobar necesitas una nota media de al menos <b>${c.min} sobre 100</b>. Tu progreso se muestra ${prog}. Al aprobar, descargas tu certificado en PDF con un código de verificación${c.modality === 'cisco' ? '. El certificado de Cisco lo expide Cisco bajo sus condiciones' : ''}.</p>
     <h2>Requisitos</h2><p>${esc(c.requirements)}</p></article>
-  <aside class="d-lateral"><div class="panel"><h2>Cómo apuntarte</h2><p>${COMO[c.modality]}</p><p><a class="btn main" href="${root}acceder.html">Acceder</a></p><p class="mut">¿Dudas? Mira el <a href="${root}ayuda/index.html">centro de ayuda</a>.</p></div></aside></div>
+  <aside class="d-lateral"><div class="panel"><h2>Cómo apuntarte</h2><p>${COMO[c.modality]}</p><p><a class="btn main" href="${root}campus.html?curso=${esc(c.slug)}">Acceder</a></p><p class="mut">¿Dudas? Mira el <a href="${root}ayuda/index.html">centro de ayuda</a>.</p></div></aside></div>
   <h2 class="otros-t">Otros cursos</h2><div class="grid">${otros.map((o) => card(o, root, false)).join('')}</div>
 </div></section>`;
 }

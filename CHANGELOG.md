@@ -2,6 +2,11 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+### Campus autenticado
+- `campus.html`: mis cursos, alta en cursos abiertos y por código, unidades, cuestionarios, progreso, nota, avisos y certificados.
+- `0007_cuestionarios.sql` (pendiente de aprobación): corrección en el servidor, 5 intentos al día, claves inaccesibles.
+- Primer curso con contenido (borrador): Seguridad digital básica, en `supabase/contenidos/`.
+- Tipografías Sora y Plus Jakarta Sans (OFL) autoalojadas en la web e incrustadas en los certificados PDF.
 ### Seguridad
 - Propuesta `0006_endurecimiento.sql` (pendiente de aprobación): nadie puede ponerse nota; el instructor no ve ni cambia la aportación interna ni mueve su grupo a otro curso; las cuentas suspendidas no pueden matricularse ni examinarse; aforo sin carreras.
 

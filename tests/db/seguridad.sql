@@ -18,7 +18,8 @@ insert into public.courses (id, slug, title, summary, modality, status, owner_id
   ('10000000-0000-0000-0000-000000000003', 'sin-notas', 'Sin evaluables', 's', 'open', 'published', null);
 insert into public.activities (id, course_id, position, kind, title, graded, weight, min_score) values
   ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 0, 'quiz', 'Test', true, 50, 40),
-  ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 1, 'lab', 'Lab', true, 50, null);
+  ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 1, 'lab', 'Lab', true, 50, null),
+  ('20000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000001', 2, 'theory', 'Teoria', false, 0, null);
 insert into public.groups (id, course_id, instructor_id, center_name, code_hash, donation_cents_per_student) values
   ('30000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', 'Centro', 'x', 300);
 
@@ -26,7 +27,7 @@ set role authenticated;
 select t_como('00000000-0000-0000-0000-00000000000a');
 select t_ok(enroll_open_course('10000000-0000-0000-0000-000000000001') is not null, 'una estudiante se apunta a un curso abierto');
 select t_ok(t_falla($q$insert into activity_progress (user_id, activity_id, score) values (auth.uid(), '20000000-0000-0000-0000-000000000001', 100)$q$), 'la estudiante no puede ponerse nota al insertar');
-insert into activity_progress (user_id, activity_id) values (auth.uid(), '20000000-0000-0000-0000-000000000001');
+insert into activity_progress (user_id, activity_id) values (auth.uid(), '20000000-0000-0000-0000-000000000003');
 select t_ok(true, 'la estudiante puede marcar una unidad como hecha');
 select t_ok(t_falla($q$update activity_progress set score = 100 where user_id = auth.uid()$q$), 'la estudiante no puede cambiar su nota');
 select t_ok(t_falla($q$select set_activity_score((select id from enrollments limit 1), '20000000-0000-0000-0000-000000000001', 100)$q$), 'la estudiante no puede calificar');
@@ -63,4 +64,29 @@ select t_ok((select score = 100 from exam_attempts where id = '60000000-0000-000
 set role anon; select set_config('request.jwt.claims', '', false);
 select t_ok((select count(*) = 0 from verify_certificate('PEDU-2026-000000')), 'un codigo inexistente no devuelve nada');
 select t_ok(t_falla('select * from profiles'), 'anon no lee perfiles');
+reset role;
+
+-- Cuestionarios corregidos en servidor (curso real de la semilla de contenidos)
+set role authenticated;
+select t_como('00000000-0000-0000-0000-00000000000a');
+select enroll_open_course((select id from courses where slug = 'seguridad-digital-basica'));
+create temp table quiz as select a.id from activities a join courses c on c.id = a.course_id where c.slug = 'seguridad-digital-basica' and a.kind = 'quiz' order by a.position limit 1;
+select t_ok((select count(*) = 4 from quiz_get((select id from quiz))), 'el cuestionario entrega sus preguntas');
+select t_ok(t_falla('select * from quiz_answer_keys'), 'las claves del cuestionario no son legibles');
+select t_ok(t_falla($q$insert into activity_progress (user_id, activity_id) values (auth.uid(), (select id from quiz))$q$), 'un cuestionario no se marca como hecho a mano');
+select t_ok(t_falla($q$select quiz_submit((select id from quiz), '{}')$q$), 'hay que responder todo');
+create temp table mal as select jsonb_object_agg(question_id, 'z') r from quiz_get((select id from quiz));
+select t_ok((select not (x ->> 'passed')::boolean and x -> 'results' -> 0 ->> 'explanation' is null from (select quiz_submit((select id from quiz), (select r from mal)) x) s), 'suspender no revela la explicacion');
+select t_ok(not exists (select 1 from activity_progress where activity_id = (select id from quiz)), 'suspender no completa la unidad');
+reset role;
+create temp table bien as select jsonb_object_agg(q.id, k.correct_option_id) r from quiz_questions q join quiz_answer_keys k on k.question_id = q.id where q.activity_id = (select id from quiz);
+grant select on bien to authenticated;
+set role authenticated;
+select t_ok((quiz_submit((select id from quiz), (select r from bien)) ->> 'score')::numeric = 100, 'acertar todo puntua 100');
+select t_ok((select score = 100 from activity_progress where activity_id = (select id from quiz)), 'aprobar guarda la nota');
+select quiz_submit((select id from quiz), (select r from mal)) from generate_series(1, 3);
+select t_ok((select score = 100 from activity_progress where activity_id = (select id from quiz)), 'se conserva la mejor nota');
+select t_ok(t_falla($q$select quiz_submit((select id from quiz), (select r from bien))$q$), 'maximo 5 intentos al dia');
+select t_como('00000000-0000-0000-0000-00000000000c');
+select t_ok(t_falla($q$select * from quiz_get((select id from quiz))$q$), 'sin matricula o suspendida no hay cuestionario');
 reset role;

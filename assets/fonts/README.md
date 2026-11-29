@@ -1,6 +1,5 @@
 # Tipografías de los certificados
-Para que los PDF salgan con la tipografía de marca, copia aquí estos archivos TrueType **estáticos** (licencia OFL, de Google Fonts):
-- `Sora-ExtraBold.ttf` (títulos, nombre y curso)
-- `PlusJakartaSans-Regular.ttf` y `PlusJakartaSans-Bold.ttf` (texto)
-Los archivos variables (`[wght]`) no sirven para incrustar en negrita: usa las instancias estáticas. Sin ellos, el generador usa Helvetica.
-Para la web, las mismas familias en WOFF2 van en `src/fonts/` (`Sora-Variable.woff2`, `PlusJakartaSans-Variable.woff2`).
+Instancias estáticas TrueType usadas por `scripts/pdf.mjs`: `Sora-ExtraBold.ttf`, `PlusJakartaSans-Regular.ttf` y `PlusJakartaSans-Bold.ttf`.
+- Origen: paquetes npm `@fontsource/sora` y `@fontsource/plus-jakarta-sans` 5.3.0 (subconjuntos `latin` y `latin-ext`, convertidos de WOFF a TTF y unidos con fontTools). No son dependencias del proyecto.
+- Web (`src/fonts/`): WOFF2 variables de `@fontsource-variable/*` 5.3.0.
+- Licencia: SIL Open Font License 1.1 (`OFL-*.txt`).

@@ -1,0 +1,39 @@
+{"curso":"seguridad-digital-basica","unidades":{
+"Contraseñas y gestores":{"bloques":[
+ {"p":"Tu contraseña es la llave de tu cuenta. Si usas la misma en varios sitios y uno de ellos sufre una filtración, quien la consiga puede probarla en todos los demás."},
+ {"h":"Qué hace fuerte a una contraseña"},
+ {"ul":["Que sea larga: una frase de varias palabras al azar es fácil de recordar y difícil de adivinar.","Que sea única: una distinta para cada cuenta.","Que no contenga datos tuyos, como nombres, fechas o tu mascota."]},
+ {"h":"Gestores de contraseñas"},
+ {"p":"Un gestor genera y guarda contraseñas distintas para cada servicio. Solo necesitas recordar una contraseña principal, que debe ser larga y no usarse en ningún otro sitio."},
+ {"h":"Practica"},
+ {"p":"Elige tu cuenta de correo y comprueba que su contraseña no la usas en ningún otro servicio. El correo es prioritario porque sirve para recuperar las demás cuentas. No escribas tu contraseña en PlacetaEDU ni se la digas a nadie."}]},
+"Doble verificación":{"bloques":[
+ {"p":"La doble verificación pide una segunda prueba además de la contraseña. Aunque alguien averigüe tu contraseña, le faltará esa segunda prueba."},
+ {"h":"Formas habituales"},
+ {"ul":["Aplicación de autenticación que genera códigos temporales.","Llave de seguridad física o clave de acceso (passkey) en tu dispositivo.","Código por SMS: protege menos que las anteriores, pero es mejor que nada."]},
+ {"h":"Cuidado"},
+ {"p":"Nadie legítimo te pedirá que le dictes un código de verificación. Si te lo piden por teléfono o mensaje, es un intento de fraude. Guarda también los códigos de recuperación en un lugar seguro."}]},
+"Phishing y fraudes":{"bloques":[
+ {"p":"El phishing es un engaño: un mensaje que se hace pasar por alguien de confianza para que entregues datos, dinero o acceso."},
+ {"h":"Señales de alarma"},
+ {"ul":["Prisa o amenaza: «tu cuenta se cerrará hoy».","Premios o devoluciones que no esperabas.","Dirección del remitente o enlace que no coincide con la entidad real.","Petición de contraseñas, códigos o datos bancarios."]},
+ {"h":"Ejemplo ficticio"},
+ {"p":"«Tu paquete está retenido. Paga la tasa en las próximas dos horas en paquetes-envio.ejemplo». Hay urgencia, un pago inesperado y un dominio extraño."},
+ {"h":"Qué hacer"},
+ {"p":"No pulses el enlace. Entra en el servicio escribiendo tú la dirección o usando su aplicación oficial. Si ya diste datos, cambia la contraseña y avisa a tu banco si hay datos de pago. En España puedes consultar el servicio 017 de INCIBE."}]},
+"Detecta el fraude":{"preguntas":[
+ {"q":"Recibes un SMS que exige pagar en una hora para no perder un paquete. ¿Qué haces?","o":["Pago rápido para no perderlo","Compruebo el envío en la web oficial, sin usar el enlace","Respondo pidiendo más datos","Reenvío el enlace a un amigo para que lo pruebe"],"ok":1,"e":"La urgencia es una señal de fraude. Comprueba la información por un canal que tú elijas."},
+ {"q":"Alguien que dice ser de tu banco te pide el código que acaba de llegarte. ¿Qué haces?","o":["Se lo doy si sabe mi nombre","Le doy solo la mitad","No se lo doy y cuelgo","Lo envío por correo"],"ok":2,"e":"Los códigos de verificación son personales. Ninguna entidad legítima te los pide."},
+ {"q":"¿Cuál de estas es una señal típica de phishing?","o":["Un enlace cuyo dominio no es el de la entidad","Un mensaje que no te pide nada","Una carta con tu horario de clase","Un recordatorio que tú programaste"],"ok":0,"e":"Revisa siempre a qué dominio lleva el enlace."},
+ {"q":"Has introducido tu contraseña en una web falsa. ¿Qué es lo primero?","o":["Esperar a ver si pasa algo","Borrar el historial","Cambiar esa contraseña desde la web auténtica","Apagar el router una semana"],"ok":2,"e":"Cambia la contraseña cuanto antes, también donde la hayas repetido, y activa la doble verificación."}]},
+"Ajustes de privacidad":{"bloques":[
+ {"p":"En este laboratorio revisas una cuenta tuya, una red social o de correo, y reduces la información que compartes."},
+ {"h":"Pasos"},
+ {"ul":["Abre los ajustes de privacidad y comprueba quién puede ver tus publicaciones y tus datos de contacto.","Revisa qué aplicaciones de terceros tienen acceso y retira las que no uses.","Consulta las sesiones abiertas y cierra las que no reconozcas.","Desactiva la ubicación en las publicaciones si no la necesitas."]},
+ {"p":"No hace falta que envíes capturas ni datos. Marca la unidad como hecha cuando termines."}]},
+"Repaso final":{"preguntas":[
+ {"q":"¿Qué práctica protege mejor tus cuentas?","o":["Una contraseña corta que cambias cada semana","Una contraseña larga y distinta en cada cuenta","La misma contraseña muy complicada en todas","Apuntarla en el perfil público"],"ok":1,"e":"Longitud y no repetirla evitan que una filtración afecte a todas tus cuentas."},
+ {"q":"¿Para qué sirve la doble verificación?","o":["Para entrar sin contraseña en cualquier equipo","Para exigir una segunda prueba además de la contraseña","Para ir más rápido en internet","Para ocultar tu nombre"],"ok":1,"e":"Añade una barrera aunque conozcan tu contraseña."},
+ {"q":"¿Qué haces con una aplicación antigua que aún tiene acceso a tu cuenta?","o":["Retirarle el acceso","Dejarla por si acaso","Compartirle tu contraseña","Hacerla pública"],"ok":0,"e":"Cada acceso de más es un riesgo de más."},
+ {"q":"¿Qué cuenta conviene proteger primero?","o":["La de un juego que ya no usas","La de correo, porque permite recuperar otras","Ninguna es más importante","La de una tienda visitada una vez"],"ok":1,"e":"Quien controla tu correo puede restablecer otras contraseñas."}]}
+}}

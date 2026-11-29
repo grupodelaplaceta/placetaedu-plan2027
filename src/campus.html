@@ -1,0 +1,17 @@
+<!--title: Mi campus · PlacetaEDU | desc: Tus cursos, actividades, calificaciones y certificados en PlacetaEDU. | robots: noindex -->
+<section class="doc campus-real">
+  <h1 id="c-titulo" tabindex="-1">Mi campus</h1>
+  <noscript><p class="aviso">Para usar el campus necesitas activar JavaScript.</p></noscript>
+  <p class="res" id="c-estado" role="status"></p>
+  <div id="c-acceso" hidden>
+    <p>Entra con tu cuenta para ver tus cursos. Por seguridad la sesión no se guarda: al cerrar o recargar la página tendrás que volver a entrar.</p>
+    <p class="fila-q"><button type="button" class="btn main" id="login-google">Continuar con Google</button><button type="button" class="btn" id="login-placetaid">Continuar con PlacetaID</button></p>
+    <p class="mut">Al entrar aceptas las <a href="{{root}}legal/condiciones.html">condiciones de uso</a> y la <a href="{{root}}legal/privacidad.html">política de privacidad</a>.</p>
+  </div>
+  <div id="c-sin-servicio" hidden><p class="aviso">El servicio de cuentas todavía no está configurado. Puedes recorrer el campus de demostración con datos ficticios.</p><p><a class="btn main" href="{{root}}demo/campus.html">Ver la demostración</a></p></div>
+  <div id="c-app" hidden>
+    <nav class="fila-q" aria-label="Campus"><a class="btn sm" href="#inicio">Mis cursos</a><a class="btn sm" href="#catalogo">Añadir curso</a><a class="btn sm" href="#avisos">Avisos</a><a class="btn sm" href="#certificados">Certificados</a><button type="button" class="btn sm" id="cerrar-sesion">Cerrar sesión</button></nav>
+    <div id="c-vista"></div>
+  </div>
+  <script type="module" src="{{root}}js/campus.js"></script>
+</section>

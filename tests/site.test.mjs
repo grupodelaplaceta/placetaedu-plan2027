@@ -30,7 +30,7 @@ test('las imagenes tienen atributo alt y dimensiones (accesibilidad, CLS)', () =
 test('los enlaces internos apuntan a archivos que existen', () => {
   for (const f of pages) {
     const base = dirname(join(DIST, f));
-    for (const m of html(f).matchAll(/(?:href|src)="([^"#:]+)(?:#[^"]*)?"/g)) {
+    for (const m of html(f).matchAll(/(?:href|src)="([^"#:?]+)(?:[?#][^"]*)?"/g)) {
       const target = join(base, m[1]);
       assert.ok(existsSync(target), `${f} -> ${m[1]}`);
     }

@@ -14,7 +14,8 @@ Campus online del Departamento de Educación de Grupo de La Placeta: formación 
 - Diseño: solo colores planos y las imágenes originales de marca (roseta, sello y logo de Cisco) sin modificar.
 
 **Hecho en v0.1.0:** sitio público (inicio, catálogo, textos legales), portadas de curso, cabeceras de seguridad, esquema SQL con RLS (propuesto) y CI.
-**Pendiente:** autenticación, campus autenticado, pagos, generación de PDF (ver `docs/TECH-DEBT.md`).
+**Campus (`campus.html`):** funciona con Supabase configurado (migraciones 0001–0007 y semillas); sin él enlaza la demostración.
+**Pendiente:** examen final en la interfaz, panel de instructor y administración conectados, emisión de certificados desde el servidor y pagos (ver `docs/TECH-DEBT.md`).
 
 ## Tecnologías
 Node.js >= 22 (`.nvmrc`), HTML y CSS estáticos, generador propio sin dependencias (`scripts/build.mjs`), PostgreSQL con Supabase (RLS). Sin dependencias npm de ejecución ni de desarrollo.
@@ -34,6 +35,7 @@ Para verlo en local: sirve `dist/` con cualquier servidor estático.
 | `npm run build` | Genera `dist/` (páginas, portadas SVG, cabeceras) |
 | `npm test` | Pruebas (`node:test`): estructura, accesibilidad básica, legal, CSP, RLS |
 | `npm run check` | Los tres anteriores |
+| `node scripts/gen-contenidos.mjs` | Regenera `supabase/seed-contenidos.sql` desde `supabase/contenidos/` |
 | `npm run test:db` | Migraciones y permisos en un PostgreSQL **local y desechable** (`PGHOST`, `PGUSER`) |
 
 ## API para Placeta Joven

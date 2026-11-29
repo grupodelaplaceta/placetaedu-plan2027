@@ -1,0 +1,50 @@
+// Genera supabase/seed-contenidos.sql (modulos, actividades y cuestionarios) desde supabase/contenidos/*.json y courses.json.
+// Los contenidos contienen las respuestas correctas: viven fuera de src/ para que nunca se publiquen en el sitio.
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const KIND = { 'Teoría': 'theory', 'Vídeo': 'video', 'Imágenes': 'image', 'Cuestionario': 'quiz', 'Laboratorio': 'lab' };
+const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
+const j = (o) => `${q(JSON.stringify(o))}::jsonb`;
+// Identificadores estables: volver a aplicar la semilla actualiza sin duplicar ni borrar el progreso.
+const uuid = (s) => { const h = createHash('sha256').update(s).digest('hex'); return `${h.slice(0, 8)}-${h.slice(8, 12)}-5${h.slice(13, 16)}-8${h.slice(17, 20)}-${h.slice(20, 32)}`; };
+
+export function contenidosSql(courses, contenidos) {
+  const out = ['-- Generado por scripts/gen-contenidos.mjs. No editar a mano. Se aplica despues de seed.sql.', '-- BORRADOR DIDACTICO: requiere revision pedagogica antes de publicarse.', 'begin;'];
+  for (const k of contenidos) {
+    const c = courses.find((x) => x.slug === k.curso);
+    if (!c) throw new Error('Curso desconocido: ' + k.curso);
+    const curso = `(select id from public.courses where slug = ${q(c.slug)})`;
+    const evaluables = c.modules.flatMap((m) => m.units).filter((u) => u.kind === 'Cuestionario').length;
+    const usadas = new Set(); let pos = 0;
+    c.modules.forEach((m, mi) => {
+      const mid = uuid(`${c.slug}/m${mi}`);
+      out.push(`insert into public.modules (id, course_id, position, title) values ('${mid}', ${curso}, ${mi}, ${q(m.title)}) on conflict (id) do update set title = excluded.title;`);
+      for (const u of m.units) {
+        const d = k.unidades[u.title];
+        if (!d) throw new Error(`Falta el contenido de «${u.title}» en ${c.slug}`);
+        usadas.add(u.title);
+        const quiz = u.kind === 'Cuestionario', aid = uuid(`${c.slug}/a${pos}`);
+        if (quiz !== Boolean(d.preguntas?.length) || (!quiz && !d.bloques?.length)) throw new Error(`Contenido incompatible con el tipo de «${u.title}»`);
+        out.push(`insert into public.activities (id, course_id, module_id, position, kind, title, content, graded, weight) values ('${aid}', ${curso}, '${mid}', ${pos}, '${KIND[u.kind]}', ${q(u.title)}, ${j(quiz ? {} : { bloques: d.bloques })}, ${quiz}, ${quiz ? (100 / evaluables).toFixed(2) : 0}) on conflict (id) do update set title = excluded.title, content = excluded.content, graded = excluded.graded, weight = excluded.weight;`);
+        (d.preguntas || []).forEach((p, i) => {
+          if (!(p.ok >= 0 && p.ok < p.o.length)) throw new Error('Respuesta fuera de rango: ' + p.q);
+          const qid = uuid(`${c.slug}/a${pos}/q${i}`), ids = p.o.map((_, n) => 'abcdef'[n]);
+          out.push(`insert into public.quiz_questions (id, activity_id, position, prompt, options) values ('${qid}', '${aid}', ${i}, ${q(p.q)}, ${j(p.o.map((t, n) => ({ id: ids[n], text: t })))}) on conflict (id) do update set prompt = excluded.prompt, options = excluded.options;`);
+          out.push(`insert into public.quiz_answer_keys (question_id, correct_option_id, explanation) values ('${qid}', '${ids[p.ok]}', ${q(p.e)}) on conflict (question_id) do update set correct_option_id = excluded.correct_option_id, explanation = excluded.explanation;`);
+        });
+        pos++;
+      }
+    });
+    const sobran = Object.keys(k.unidades).filter((t) => !usadas.has(t));
+    if (sobran.length) throw new Error('Contenido sin unidad en el temario: ' + sobran.join(', '));
+  }
+  return out.concat('commit;', '').join('\n');
+}
+export const leeContenidos = () => readdirSync(join(ROOT, 'supabase/contenidos')).filter((f) => f.endsWith('.json')).sort().map((f) => JSON.parse(readFileSync(join(ROOT, 'supabase/contenidos', f), 'utf8')));
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  writeFileSync(join(ROOT, 'supabase/seed-contenidos.sql'), contenidosSql(JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8')), leeContenidos()));
+  console.log('supabase/seed-contenidos.sql generado');
+}

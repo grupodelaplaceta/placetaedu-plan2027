@@ -12,7 +12,8 @@ if [ "$(q -d postgres -Atc "select count(*) from pg_roles where rolname in ('ano
 q -d postgres -c "create database $DB"; trap limpia EXIT
 q -d "$DB" -f tests/db/supabase-stub.sql
 for f in $(ls supabase/migrations/*.sql | grep -v '\.down\.sql$'); do echo "aplica $f"; q -d "$DB" -f "$f"; done
-q -d "$DB" -f supabase/seed.sql >/dev/null
+q -d "$DB" -f supabase/seed.sql -f supabase/seed-contenidos.sql >/dev/null
+q -d "$DB" -f supabase/seed-contenidos.sql >/dev/null   # idempotente
 psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/db/seguridad.sql 2>&1 >/dev/null | sed 's/^psql:[^ ]* NOTICE:  //'
-echo "reversion y reaplicacion de 0006"
-q -d "$DB" -f supabase/migrations/0006_endurecimiento.down.sql -f supabase/migrations/0006_endurecimiento.sql
+echo "reversion y reaplicacion de 0007 y 0006"
+q -d "$DB" -f supabase/migrations/0007_cuestionarios.down.sql -f supabase/migrations/0006_endurecimiento.down.sql -f supabase/migrations/0006_endurecimiento.sql -f supabase/migrations/0007_cuestionarios.sql
