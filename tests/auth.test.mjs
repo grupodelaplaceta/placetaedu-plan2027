@@ -49,7 +49,7 @@ test('state ajeno, sin cookie, nonce, audiencia o correo sin verificar: no hay s
   for (const [st, ck, cambios] of casos) {
     const n = red(cambios, nonce);
     const r = await callback(pet(`/api/auth/callback?code=c&state=${st}`, { headers: { cookie: ck } }), ENV, n.fetchImpl);
-    assert.equal(r.headers.get('location'), `${SITE}/campus.html?error=acceso`);
+    assert.match(r.headers.get('location'), /\/campus\.html\?error=acceso&paso=(inicio|identidad)$/);
     assert.ok(!n.llamadas.some(([u]) => u.includes('rpc')));
   }
 });
@@ -82,4 +82,15 @@ test('las claves nuevas de Supabase no se envian como token', async () => {
   let h; const f = async (u, i) => { h = i.headers; return json([]); };
   await sesion(pet('/api/auth/sesion', { headers: { cookie: `__Host-pe_sesion=${'a'.repeat(43)}` } }), { ...ENV, SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_ficticia' }, f);
   assert.equal(h.apikey, 'sb_secret_ficticia'); assert.equal(h.Authorization, undefined);
+});
+
+test('si falla la base, se indica el paso sin exponer el detalle', async () => {
+  const i = await inicia(), n = red({}, i.u.searchParams.get('nonce')), registro = [], original = console.error;
+  console.error = (m) => registro.push(m);
+  try {
+    const r = await callback(pet(`/api/auth/callback?code=c&state=${i.u.searchParams.get('state')}`, { headers: { cookie: i.cookie } }), ENV,
+      async (u, o) => (String(u).includes('/rpc/') ? json({ code: 'PGRST106', message: 'esquema no expuesto' }, 406) : n.fetchImpl(u, o)));
+    assert.equal(r.headers.get('location'), `${SITE}/campus.html?error=acceso&paso=base`);
+    assert.match(registro[0], /PGRST106 esquema no expuesto/); assert.ok(!registro[0].includes('sec'));
+  } finally { console.error = original; }
 });

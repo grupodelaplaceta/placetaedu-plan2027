@@ -13,16 +13,20 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
   if (!configurado(env)) return json({ error: 'not_configured' }, 503);
   const site = sitio(env), q = new URL(request.url).searchParams, borra = cookie(site, 'pe_oauth', '', 0);
   const [estado, nonce, verificador, curso] = leeCookie(request, site, 'pe_oauth').split('.');
-  const falla = () => redirige(`${site}/campus.html?error=acceso`, [borra]);
-  if (!estado || !verificador || q.get('state') !== estado || !q.get('code')) return falla();
+  // "paso" indica donde ha fallado; el detalle queda solo en los registros del servidor.
+  const falla = (paso, detalle = '') => { console.error(`acceso: fallo en ${paso} ${detalle}`.trim()); return redirige(`${site}/campus.html?error=acceso&paso=${paso}`, [borra]); };
+  if (!estado || !verificador || q.get('state') !== estado || !q.get('code')) return falla('inicio');
+  let paso = 'google';
   try {
     const r = await fetchImpl('https://oauth2.googleapis.com/token', { method: 'POST', signal: AbortSignal.timeout(8000), headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ client_id: env.GOOGLE_CLIENT_ID, client_secret: env.GOOGLE_CLIENT_SECRET, code: q.get('code'), code_verifier: verificador, redirect_uri: `${site}/api/auth/callback`, grant_type: 'authorization_code' }) });
-    if (!r.ok) return falla();
+    if (!r.ok) { const d = await r.json().catch(() => ({})); return falla(paso, `${r.status} ${String(d.error || '').slice(0, 60)}`); }
+    paso = 'identidad';
     const quien = identidad((await r.json()).id_token, { clientId: env.GOOGLE_CLIENT_ID, nonce });
     const token = azar();
+    paso = 'base';
     await rpc(env, 'auth_google_login', { sub: quien.sub, mail: quien.email, nombre: quien.nombre, hash: sha256(token), horas: HORAS_SESION }, fetchImpl);
     return redirige(`${site}/campus.html${curso ? `?curso=${curso}` : ''}`, [borra, cookie(site, 'pe_sesion', token, HORAS_SESION * 3600)]);
-  } catch { return falla(); }
+  } catch (e) { return falla(paso, String(e.message).slice(0, 300)); }
 }
 export const GET = (r) => handle(r);

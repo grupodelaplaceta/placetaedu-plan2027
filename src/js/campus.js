@@ -186,11 +186,12 @@ async function arranca() {
   $('#login-google').addEventListener('click', () => location.assign(`/api/auth/google${curso ? `?curso=${curso}` : ''}`));
   const pid = $('#login-placetaid'); pid.disabled = true; pid.title = 'PlacetaID aún no está disponible';
   for (const b of [$('#cerrar-sesion'), $('#r-salir')]) b.addEventListener('click', () => accion(b, async () => { await client.cierra(); location.assign(inicio); }));
-  const falloAcceso = q.get('error') === 'acceso';
+  const falloAcceso = q.get('error') === 'acceso', paso = q.get('paso');
+  const codigo = ['inicio', 'google', 'identidad', 'base'].includes(paso) ? ` (código: ${paso})` : '';
   if (falloAcceso) history.replaceState(null, '', inicio + location.hash);
   let s;
   try { s = await client.sesion(); } catch { $('#c-acceso').hidden = false; aviso('No se pudo comprobar tu sesión. Inténtalo de nuevo.', true); return; }
-  if (!s) { $('#c-acceso').hidden = false; if (falloAcceso) aviso('No se pudo completar el acceso. Inténtalo de nuevo.', true); return; }
+  if (!s) { $('#c-acceso').hidden = false; if (falloAcceso) aviso(`No se pudo completar el acceso. Inténtalo de nuevo.${codigo}`, true); return; }
   yo = s.user;
   if (curso && !location.hash) history.replaceState(null, '', `${inicio}?curso=${curso}#catalogo`);
   let registro;

@@ -38,6 +38,9 @@ export const configurado = (env) => !!(sitio(env) && env.GOOGLE_CLIENT_ID && env
 export async function rpc(env, nombre, args, fetchImpl) {
   const r = await fetchImpl(`${env.PUBLIC_SUPABASE_URL.replace(/\/$/, '')}/rest/v1/rpc/${nombre}`, { method: 'POST', signal: AbortSignal.timeout(8000),
     headers: cabecerasServidor(env, { 'Content-Type': 'application/json' }), body: JSON.stringify(args) });
-  if (!r.ok) throw new Error(`RPC ${nombre}: ${r.status}`);
+  if (!r.ok) {   // el codigo y el mensaje de la base no contienen secretos y permiten diagnosticar
+    const d = await r.json().catch(() => ({}));
+    throw new Error(`RPC ${nombre}: ${r.status} ${d.code || ''} ${String(d.message || '').slice(0, 200)}`.trim());
+  }
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }
