@@ -25,3 +25,6 @@ Sin logos de centros (usarían `storage`): los certificados salen sin logo. Las 
 
 ## Pruebas
 `npm run test:db:compartida` en un PostgreSQL desechable con tablas ajenas simuladas. No cubre la API de Supabase ni la admisión de los roles propios por su pasarela.
+
+## Actualización 0012 (panel de administración)
+En una instalación ya hecha, tras una copia de seguridad, ejecutar una sola vez `supabase/compartida/actualizar-0012.sql` en el SQL Editor. Es todo o nada. Ver [ACCESO.md](ACCESO.md).

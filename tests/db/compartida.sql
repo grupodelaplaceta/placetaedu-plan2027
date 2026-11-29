@@ -7,6 +7,6 @@ select pg_temp.exige((select count(*) = 0 from pg_class c join pg_namespace n on
   where n.nspname = 'placetaedu' and c.relkind in ('r', 'v', 'p') and has_table_privilege(r, c.oid, 'select, insert, update, delete')), 'ni anon ni el servidor leen tablas');
 select pg_temp.exige((select string_agg(p.proname, ',' order by p.proname) = 'jwt,pathways_public,role,uid,verify_certificate' from pg_proc p join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'placetaedu' and has_function_privilege('anon', p.oid, 'execute')), 'anon solo ejecuta las funciones publicas');
-select pg_temp.exige((select string_agg(p.proname, ',' order by p.proname) = 'auth_google_login,auth_logout,auth_session,claim_email_batch,email_mark,email_release,email_requeue_stuck,email_set_reminders,enqueue_inactivity_reminders,issue_certificate,jwt,role,uid'
+select pg_temp.exige((select string_agg(p.proname, ',' order by p.proname) = 'auth_google_login,auth_logout,auth_mfa_attempt,auth_mfa_start,auth_mfa_success,auth_session,auth_session_aal,claim_email_batch,email_mark,email_release,email_requeue_stuck,email_set_reminders,enqueue_inactivity_reminders,issue_certificate,jwt,role,uid'
   from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'placetaedu' and has_function_privilege('edu_server', p.oid, 'execute')), 'el servidor solo ejecuta sus funciones');
 select pg_temp.exige(not pg_has_role('edu_server', 'service_role', 'member') and not pg_has_role('edu_user', 'authenticated', 'member'), 'sin herencia de roles de Supabase');

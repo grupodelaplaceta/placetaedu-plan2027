@@ -259,3 +259,34 @@ select t_ok((select count(*) = 1 from registrations), 'solo ve su propio registr
 select t_como('00000000-0000-0000-0000-00000000000b');
 select t_ok((select count(*) = 0 from registrations where user_id <> auth.uid()), 'el instructor no ve fechas de nacimiento');
 reset role;
+
+-- Segundo factor y panel (0012)
+insert into public.sessions (token_hash, user_id, expires_at) values (repeat('e', 64), '00000000-0000-0000-0000-0000000000e1', now() + interval '1 hour'),
+  (repeat('f', 64), '00000000-0000-0000-0000-00000000000a', now() + interval '1 hour');
+set role authenticated;
+select t_como('00000000-0000-0000-0000-0000000000e1');
+select t_ok(t_falla('select * from admin_users()'), 'sin segundo factor no hay listados');
+select t_ok(t_falla($q$select auth_mfa_start(repeat('e', 64), repeat('x', 40))$q$), 'un cliente no configura el segundo factor');
+select t_ok(t_falla($q$select auth_mfa_success(repeat('e', 64), 5)$q$), 'un cliente no se eleva');
+select t_ok(t_falla('select * from mfa'), 'las claves no se leen');
+select t_como('00000000-0000-0000-0000-00000000000a', '{"aal":"aal2"}');
+select t_ok(t_falla('select * from admin_enrollments()'), 'quien no administra no ve el panel aunque tenga aal2');
+select t_como('00000000-0000-0000-0000-0000000000e1', '{"aal":"aal2"}');
+select t_ok((select count(*) > 0 from admin_users()) and (select count(*) > 0 from admin_enrollments()), 'administracion verificada ve usuarios y matriculas');
+select t_ok((select users > 0 from admin_stats), 'y el resumen');
+select t_ok((select count(*) >= 0 from cisco_queue) and (select count(*) > 0 from audit_log), 'y la cola Cisco y el registro');
+reset role;
+select set_config('request.jwt.claims', '{"role":"service_role"}', false);
+set role service_role;
+select t_ok(t_falla($q$select auth_mfa_start(repeat('f', 64), repeat('x', 40))$q$), 'solo cuentas de administracion configuran el segundo factor');
+select t_ok(not auth_session_aal(repeat('e', 64)), 'la sesion empieza sin elevar');
+select t_ok(auth_mfa_start(repeat('e', 64), repeat('x', 40)), 'se guarda la clave');
+select t_ok(auth_mfa_success(repeat('e', 64), 100) and auth_session_aal(repeat('e', 64)), 'un codigo correcto eleva la sesion');
+select t_ok(not auth_mfa_success(repeat('e', 64), 100), 'un codigo no se reutiliza');
+select t_ok(not auth_mfa_start(repeat('e', 64), repeat('y', 40)), 'una clave confirmada no se sustituye');
+select count(*) from generate_series(1, 5), lateral auth_mfa_attempt(repeat('e', 64));
+select auth_mfa_attempt(repeat('e', 64)) from generate_series(1, 5);
+select t_ok((select locked from auth_mfa_attempt(repeat('e', 64))), 'tras cinco intentos se bloquea');
+reset role;
+update public.sessions set mfa_until = now() - interval '1 second';
+select t_ok(not auth_session_aal(repeat('e', 64)), 'la elevacion caduca');

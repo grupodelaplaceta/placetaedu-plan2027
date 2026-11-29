@@ -2,6 +2,7 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+- Panel de administración en el campus con verificación en dos pasos propia (TOTP). `0012_admin_mfa.sql` propuesta, sin aplicar.
 - El campus con cuentas adopta el diseño de la demostración: menú lateral, tarjetas con portada, avisos y tabla de certificados.
 ### Base compartida (propuesta)
 - Instalación en el esquema `placetaedu` con roles limitados, sin `service_role`. Ver `docs/BASE-COMPARTIDA.md`.

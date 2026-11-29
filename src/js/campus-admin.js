@@ -1,0 +1,104 @@
+// Panel de administracion. El servidor exige rol de administracion y segundo factor en cada cambio; aqui solo se pinta.
+const MFA = { codigo_incorrecto: 'Código incorrecto o ya usado.', bloqueado: 'Demasiados intentos. Espera 15 minutos.', not_configured: 'Falta MFA_SECRET_KEY en el servidor.',
+  sin_configurar: 'Primero genera la clave.', forbidden: 'Tu cuenta no puede administrar.' };
+const SECCIONES = { resumen: 'Resumen', usuarios: 'Usuarios', cursos: 'Cursos', matriculas: 'Matrículas y certificados', cisco: 'Altas Cisco', avisos: 'Enviar aviso', auditoria: 'Registro' };
+let seccion = 'resumen';
+
+export async function vistaAdmin(caja, ay) {
+  if (!ay.client.session?.aal2) return segundoFactor(caja, ay);
+  const { el, repinta } = ay;
+  caja.append(el('div', { class: 'fila-q', role: 'group', 'aria-label': 'Secciones' }, ...Object.entries(SECCIONES).map(([k, t]) => {
+    const b = el('button', { type: 'button', class: k === seccion ? 'btn main sm' : 'btn sm', 'aria-pressed': String(k === seccion), text: t });
+    b.addEventListener('click', () => { seccion = k; repinta(); });
+    return b;
+  })));
+  await VISTAS[seccion](caja, ay);
+}
+
+function segundoFactor(caja, { client, el, p, boton, aviso, repinta }) {
+  const alta = el('div'), campo = el('input', { id: 'mfa-codigo', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', pattern: '[0-9]{6}' });
+  const pide = async (accion, codigo) => { try { return await client.mfa(accion, codigo); } catch (e) { aviso(MFA[e.message] || 'No se pudo completar. ¿Está aplicada la actualización de la base de datos?', true); return null; } };
+  caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Verificación en dos pasos' }),
+    p('Para administrar necesitas un código de una app de autenticación (Google Authenticator, Microsoft Authenticator u otra).'),
+    el('p', {}, boton('Es mi primera vez: generar clave', async () => {
+      const r = await pide('iniciar'); if (!r) return;
+      alta.replaceChildren(...(r.configurado ? [p('Ya tienes una clave configurada. Escribe el código de tu app.')]
+        : [p('En tu app elige «Introducir clave de configuración» (basada en tiempo) y copia esta clave. No la compartas.'), el('p', {}, el('code', { text: r.clave.match(/.{1,4}/g).join(' ') })), el('p', {}, el('a', { href: r.enlace, class: 'btn sm', text: 'Abrir en la app de este dispositivo' }))]));
+    })), alta, el('label', { for: 'mfa-codigo', text: 'Código de 6 cifras' }), campo,
+    el('p', {}, boton('Verificar', async () => {
+      if (!/^[0-9]{6}$/.test(campo.value)) { aviso('Escribe las 6 cifras.', true); return; }
+      if (!(await pide('verificar', campo.value))) return;
+      await client.sesion(); await repinta(); aviso('Verificado. El acceso de administración dura 1 hora.');
+    }, 'btn main sm'))));
+}
+
+const fecha = (s) => (s ? new Date(s).toLocaleString('es-ES', { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+function tabla(el, cabeceras, filas) {
+  return el('div', { class: 'panel' }, el('table', { class: 't' }, el('tr', {}, ...cabeceras.map((t) => el('th', { scope: 'col', text: t }))),
+    ...filas.map((f) => el('tr', {}, ...f.map((c) => (typeof c === 'object' && c !== null ? el('td', {}, ...[].concat(c)) : el('td', { text: c ?? '—' })))))));
+}
+// Accion con confirmacion y, si hace falta, motivo. Devuelve la funcion del boton.
+const hacer = ({ client, repinta, aviso }, fn, args, pregunta) => async () => {
+  if (pregunta && !window.confirm(pregunta)) return;
+  await client.rpc(fn, args); await repinta(); aviso('Hecho.');
+};
+const conMotivo = ({ client, repinta, aviso }, fn, args, pregunta) => async () => {
+  const motivo = window.prompt(pregunta)?.trim(); if (!motivo) return;
+  await client.rpc(fn, { ...args, motivo }); await repinta(); aviso('Hecho.');
+};
+
+const VISTAS = {
+  async resumen(caja, { client, el }) {
+    const [s] = await client.select('admin_stats');
+    const datos = [['users', 'Personas'], ['courses', 'Cursos publicados'], ['active_enrollments', 'Matrículas activas'], ['instructors', 'Instructores'], ['cisco_pending', 'Altas Cisco pendientes'], ['cisco_errors', 'Altas con error'], ['exams_to_review', 'Exámenes por revisar']];
+    caja.append(el('div', { class: 'stats' }, ...datos.map(([k, t]) => el('div', { class: 'stat s1' }, el('b', { text: String(s?.[k] ?? 0) }), el('span', { text: t })))));
+  },
+  async usuarios(caja, ay) {
+    const { client, el, boton, yo } = ay, us = await client.rpc('admin_users');
+    caja.append(tabla(el, ['Nombre', 'Correo', 'Roles', 'Estado', 'Acciones'], us.map((u) => {
+      const rol = (r, t) => (u.roles.includes(r) ? boton(`Quitar ${t}`, hacer(ay, 'admin_revoke_role', { uid: u.id, r }, `¿Quitar el rol de ${t} a ${u.name}?`)) : boton(`Hacer ${t}`, hacer(ay, 'admin_grant_role', { uid: u.id, r }, `¿Dar el rol de ${t} a ${u.name}?`)));
+      const estado = u.id === yo.id ? null : u.status === 'active' ? boton('Suspender', conMotivo(ay, 'admin_set_user_status', { uid: u.id, st: 'suspended' }, `Motivo para suspender a ${u.name}:`)) : boton('Reactivar', hacer(ay, 'admin_set_user_status', { uid: u.id, st: 'active', motivo: null }));
+      return [u.name, u.email, u.roles.join(', '), u.status === 'active' ? 'Activa' : 'Suspendida', [rol('instructor', 'instructor'), u.id === yo.id ? null : rol('admin', 'administración'), estado].filter(Boolean)];
+    })));
+  },
+  async cursos(caja, ay) {
+    const { client, el, boton } = ay, cs = await client.select('courses', 'select=id,title,modality,status&order=title');
+    const E = { draft: 'Borrador', published: 'Publicado', archived: 'Archivado' };
+    caja.append(tabla(el, ['Curso', 'Modalidad', 'Estado', 'Cambiar a'], cs.map((c) => [c.title, c.modality, E[c.status],
+      Object.keys(E).filter((k) => k !== c.status).map((st) => boton(E[st], hacer(ay, 'admin_set_course_status', { cid: c.id, st }, `¿Cambiar «${c.title}» a ${E[st]}?`)))])));
+  },
+  async matriculas(caja, ay) {
+    const { client, el, p, boton } = ay, ms = await client.rpc('admin_enrollments');
+    if (!ms.length) { caja.append(p('Todavía no hay matrículas.')); return; }
+    caja.append(p('El certificado solo puede emitirse si la persona ha superado el curso. Lleva firma y se envía por correo: revísalo antes.', 'mut'),
+      tabla(el, ['Persona', 'Curso', 'Estado', 'Certificado', 'Acciones'], ms.map((m) => [`${m.student} (${m.email || 'sin correo'})`, m.course, m.status, m.code ? `${m.code}${m.revoked ? ' (revocado)' : ''}` : m.passed ? 'Superado, sin emitir' : '—',
+        [!m.certificate_id && m.passed && m.status !== 'cancelled' ? boton('Emitir certificado', hacer(ay, 'issue_certificate', { eid: m.id }, `¿Emitir el certificado de ${m.student} para «${m.course}»?`), 'btn main sm') : null,
+          m.certificate_id && !m.revoked ? boton('Revocar', conMotivo(ay, 'admin_revoke_certificate', { cid: m.certificate_id }, 'Motivo de la revocación (se enviará a la persona):')) : null,
+          m.status !== 'cancelled' && !m.certificate_id ? boton('Cancelar matrícula', conMotivo(ay, 'admin_cancel_enrollment', { eid: m.id }, 'Motivo de la cancelación (se enviará a la persona):')) : null].filter(Boolean)])));
+  },
+  async cisco(caja, ay) {
+    const { client, el, p, boton } = ay, cola = await client.select('cisco_queue', 'status=neq.active&order=requested_at');
+    if (!cola.length) { caja.append(p('No hay altas pendientes.')); return; }
+    const manda = (c, nuevo, extra) => hacer(ay, 'staff_cisco_update', { eid: c.enrollment_id, nuevo, usuario: null, clase: null, mensaje: null, ...extra });
+    caja.append(tabla(el, ['Persona', 'Curso', 'Estado', 'Acciones'], cola.map((c) => [`${c.student} (${c.email || 'sin correo'})`, c.course_title, c.error_message ? `Error: ${c.error_message}` : 'Pendiente', [
+      boton('Dar de alta', async () => { const usuario = window.prompt('Usuario en Cisco Networking Academy:', c.email || '')?.trim(); const clase = usuario && window.prompt('Clase:')?.trim(); if (clase) await manda(c, 'active', { usuario, clase })(); }, 'btn main sm'),
+      boton('Marcar error', async () => { const mensaje = window.prompt('Motivo (se enviará a la persona):')?.trim(); if (mensaje) await manda(c, 'error', { mensaje })(); })]])));
+  },
+  async avisos(caja, { client, el, boton, aviso }) {
+    const titulo = el('input', { id: 'av-titulo', maxlength: '200' }), texto = el('textarea', { id: 'av-texto', rows: '4', maxlength: '1000' });
+    const cursos = await client.select('courses', 'select=id,title&order=title');
+    const destino = el('select', { id: 'av-curso' }, el('option', { value: '', text: 'Todas las cuentas activas' }), ...cursos.map((c) => el('option', { value: c.id, text: `Alumnado de ${c.title}` })));
+    caja.append(el('div', { class: 'panel' }, el('label', { for: 'av-curso', text: 'Destinatarios' }), destino, el('label', { for: 'av-titulo', text: 'Título' }), titulo, el('label', { for: 'av-texto', text: 'Mensaje' }), texto,
+      boton('Enviar aviso', async () => {
+        if (titulo.value.trim().length < 3 || texto.value.trim().length < 3) { aviso('Escribe el título y el mensaje.', true); return; }
+        if (!window.confirm('¿Enviar este aviso a los destinatarios elegidos?')) return;
+        const n = await client.rpc('admin_broadcast', { titulo: titulo.value.trim(), texto: texto.value.trim(), curso: destino.value || null, grupo: null });
+        titulo.value = ''; texto.value = ''; aviso(`Aviso enviado a ${n} persona(s).`);
+      }, 'btn main sm')));
+  },
+  async auditoria(caja, { client, el, p }) {
+    const [filas, us] = await Promise.all([client.select('audit_log', 'select=at,action,entity,entity_id,actor_id&order=at.desc&limit=100'), client.rpc('admin_users')]);
+    if (!filas.length) { caja.append(p('Sin actividad registrada.')); return; }
+    caja.append(tabla(el, ['Fecha', 'Quién', 'Acción', 'Sobre'], filas.map((f) => [fecha(f.at), us.find((u) => u.id === f.actor_id)?.name || 'Sistema', f.action, f.entity])));
+  }
+};

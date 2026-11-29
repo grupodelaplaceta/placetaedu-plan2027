@@ -7,8 +7,9 @@ import { handle } from '../api/pathways.mjs';
 import { handle as google } from '../api/auth/google.mjs';
 import { handle as callback } from '../api/auth/callback.mjs';
 import { handle as sesion } from '../api/auth/sesion.mjs';
+import { handle as mfa } from '../api/auth/mfa.mjs';
 
-const AUTH = { google, callback, sesion };
+const AUTH = { google, callback, sesion, mfa };
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8' };
@@ -17,9 +18,9 @@ export function servidor(env = process.env) {
   return createServer(async (req, res) => {
     try {
       const origen = `http://${req.headers.host || 'localhost'}`, url = new URL(req.url, origen);
-      const a = /^\/api\/auth\/(google|callback|sesion)$/.exec(url.pathname);
+      const a = /^\/api\/auth\/(google|callback|sesion|mfa)$/.exec(url.pathname);
       if (a) {
-        const r = await AUTH[a[1]](new Request(url, { method: req.method, headers: req.headers }), env);
+        const r = await AUTH[a[1]](new Request(url, { method: req.method, headers: req.headers, ...(req.method === 'POST' ? { body: Buffer.concat(await req.toArray()).subarray(0, 4096) } : {}) }), env);
         const cookies = r.headers.getSetCookie();
         res.writeHead(r.status, { ...Object.fromEntries(r.headers), ...(cookies.length ? { 'set-cookie': cookies } : {}) });
         return res.end(Buffer.from(await r.arrayBuffer()));

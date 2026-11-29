@@ -11,7 +11,9 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
     if (request.method === 'POST') { if (valido) await rpc(env, 'auth_logout', { hash: sha256(token) }, fetchImpl); return json({ ok: true }, 200, [borra]); }
     const [fila] = valido ? (await rpc(env, 'auth_session', { hash: sha256(token) }, fetchImpl)) || [] : [];
     if (!fila) return json({ error: 'sin_sesion' }, 401, token ? [borra] : []);
-    return json({ user: { id: fila.user_id, email: fila.email, name: fila.name }, access_token: firmaToken(fila.user_id, env), expires_in: SEGUNDOS_TOKEN });
+    // Si falla (p. ej. sin la actualizacion 0012) se entra sin segundo factor: nunca con mas permisos.
+    const aal2 = (await rpc(env, 'auth_session_aal', { hash: sha256(token) }, fetchImpl).catch(() => false)) === true;
+    return json({ user: { id: fila.user_id, email: fila.email, name: fila.name }, aal2, access_token: firmaToken(fila.user_id, env, undefined, aal2), expires_in: SEGUNDOS_TOKEN });
   } catch { return json({ error: 'fallo_interno' }, 500); }
 }
 export const GET = (r) => handle(r);

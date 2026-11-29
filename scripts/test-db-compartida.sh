@@ -13,7 +13,10 @@ trap 'q -d postgres -c "drop database if exists $DB" -c "drop role if exists ano
 q -d "$DB" -f tests/db/supabase-stub.sql -f tests/db/ajenas.sql
 foto() { pg_dump -d "$DB" --schema-only -n public -n auth -n storage | grep -v '^\\\(un\)\?restrict'; q -d "$DB" -Atc 'select * from public.profiles; select * from public.audit_log; select count(*) from auth.users'; }
 foto > "$TMP/antes"
-q -d "$DB" -f supabase/compartida/instalar.sql >/dev/null
+if [ "${1:-}" = actualizacion ]; then   # instalacion anterior (0001-0011) mas la actualizacion
+  node -e "import('./scripts/gen-compartida.mjs').then(m=>process.stdout.write(m.genera('0011')))" > "$TMP/anterior.sql"
+  q -d "$DB" -f "$TMP/anterior.sql" -f supabase/compartida/actualizar-0012.sql >/dev/null
+else q -d "$DB" -f supabase/compartida/instalar.sql >/dev/null; fi
 foto > "$TMP/despues"
 diff "$TMP/antes" "$TMP/despues" || { echo "FALLA: la instalacion ha modificado public, auth o storage" >&2; exit 1; }
 echo "ok: public, auth y storage sin cambios"

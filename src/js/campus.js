@@ -4,6 +4,7 @@ import { createClient } from './supabase-lite.js';
 import { ruta, progreso, siguiente, num, resumenNota } from './campus-core.js';
 import { vistaExamen, salirDelExamen } from './campus-examen.js';
 import { vistaInstructor } from './campus-instructor.js';
+import { vistaAdmin } from './campus-admin.js';
 
 const $ = (s) => document.querySelector(s);
 function el(tag, props = {}, ...hijos) {
@@ -46,7 +47,7 @@ function tarjeta(c, ...cuerpo) {
   portada?.addEventListener('error', () => portada.remove());
   return el('article', { class: 'tarjeta' }, portada, el('div', { class: 'tb' }, el('span', { class: cls, text: texto }), el('h3', { text: c?.title || 'Curso' }), ...cuerpo));
 }
-const TITULOS = { catalogo: 'Añadir curso', calendario: 'Calendario', avisos: 'Avisos', certificados: 'Certificados', instructor: 'Instructor', curso: 'Curso', examen: 'Examen final' };
+const TITULOS = { catalogo: 'Añadir curso', calendario: 'Calendario', avisos: 'Avisos', certificados: 'Certificados', instructor: 'Instructor', admin: 'Administración', curso: 'Curso', examen: 'Examen final' };
 // Titulo de la pagina y opcion activa del menu.
 function situa(v) {
   $('#c-titulo').textContent = TITULOS[v] || `Hola, ${String(yo.name || '').trim().split(/\s+/)[0] || 'de nuevo'}`;
@@ -57,6 +58,7 @@ const ayudas = () => ({ client, yo, el, p, enlace, boton, accion, aviso, repinta
 const VISTAS = {
   examen: (caja, r) => vistaExamen(caja, r.curso, ayudas()),
   instructor: (caja) => vistaInstructor(caja, ayudas()),
+  admin: (caja) => vistaAdmin(caja, ayudas()),
   async inicio(caja) {
     const ms = await matriculas(), carrusel = el('div', { class: 'carrusel', tabindex: '0', role: 'region', 'aria-label': 'Mis cursos' });
     caja.append(el('h2', { class: 'h2c', text: 'Mis cursos' }));
@@ -229,6 +231,7 @@ async function arranca() {
   const roles = await client.select('user_roles', `user_id=eq.${yo.id}&select=role`).catch(() => []);
   $('#nav-instructor').hidden = !roles.some((x) => x.role === 'instructor');
   if (!$('#nav-instructor').hidden) $('#c-rol').textContent = 'Instructor';
+  if (roles.some((x) => x.role === 'admin')) { $('#nav-admin').hidden = false; $('#c-rol').textContent = 'Administración'; }
   await pinta();
 }
 arranca();

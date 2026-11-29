@@ -24,7 +24,7 @@ export function createClient({ url, anonKey, schema, fetchImpl } = {}) {
     pendiente ||= (async () => {
       try {
         const d = await lee(await f('/api/auth/sesion', { credentials: 'same-origin' }));
-        return (session = { access_token: d.access_token, expires_at: Date.now() + d.expires_in * 1000, user: d.user });
+        return (session = { access_token: d.access_token, expires_at: Date.now() + d.expires_in * 1000, user: d.user, aal2: d.aal2 === true });
       } catch (e) { if (e.status === 401) return (session = null); throw e; }
       finally { pendiente = null; }
     })();
@@ -40,6 +40,7 @@ export function createClient({ url, anonKey, schema, fetchImpl } = {}) {
   return {
     get session() { return session; },
     sesion,
+    async mfa(accion, codigo) { return lee(await f('/api/auth/mfa', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion, codigo }) })); },
     async cierra() { try { await lee(await f('/api/auth/sesion', { method: 'POST', credentials: 'same-origin' })); } finally { session = null; } },
     rpc(nombre, args = {}) {
       if (!/^[a-z_][a-z0-9_]{0,62}$/.test(nombre)) throw new Error('Nombre de funcion no valido');

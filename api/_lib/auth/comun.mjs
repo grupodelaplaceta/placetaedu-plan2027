@@ -33,7 +33,7 @@ export function json(cuerpo, status = 200, cookies = []) {
   return new Response(JSON.stringify(cuerpo), { status, headers: h });
 }
 
-export const firmaToken = (uid, env, ahora) => firmaJwt({ sub: uid, role: esquema(env) ? 'edu_user' : 'authenticated' }, env, ahora);
+export const firmaToken = (uid, env, ahora, aal2 = false) => firmaJwt({ sub: uid, role: esquema(env) ? 'edu_user' : 'authenticated', ...(aal2 ? { aal: 'aal2' } : {}) }, env, ahora);
 export const configurado = (env) => !!(sitio(env) && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && servidorConfigurado(env) && puedeFirmar(env));
 export async function rpc(env, nombre, args, fetchImpl) {
   const r = await fetchImpl(`${env.PUBLIC_SUPABASE_URL.replace(/\/$/, '')}/rest/v1/rpc/${nombre}`, { method: 'POST', signal: AbortSignal.timeout(8000),

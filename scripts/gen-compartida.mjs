@@ -39,8 +39,32 @@ function ajusta(nombre, sql) {
   return sql;
 }
 
-export function genera() {
-  const migraciones = readdirSync(join(ROOT, 'supabase/migrations')).filter((f) => f.endsWith('.sql') && !f.endsWith('.down.sql')).sort();
+const FUNCIONES_SERVIDOR = ['auth_session_aal(text)', 'auth_mfa_start(text, text)', 'auth_mfa_attempt(text)', 'auth_mfa_success(text, bigint)'];
+// Actualizacion de una instalacion compartida ya hecha con 0001-0011.
+export function actualizacion() {
+  const sql = traslada(lee('supabase/migrations/0012_admin_mfa.sql'));
+  return revisa(`-- GENERADO por scripts/gen-compartida.mjs. No editar a mano.
+-- Actualizacion 0012 (segundo factor y panel) del esquema "placetaedu". ESTADO: propuesta. Todo o nada.
+begin;
+do $$ begin
+  if to_regclass('placetaedu.sessions') is null then raise exception 'PlacetaEDU no esta instalado'; end if;
+  if to_regclass('placetaedu.mfa') is not null then raise exception 'La actualizacion 0012 ya esta aplicada'; end if;
+end $$;
+set local search_path = placetaedu, extensions;
+${sql}
+revoke execute on function ${FUNCIONES_SERVIDOR.map((f) => 'placetaedu.' + f).join(', ')} from edu_user;
+commit;
+`);
+}
+function revisa(salida) {
+  const resto = salida.replace(/^\s*--.*$/gm, '').replace(/--[^'\n]*$/gm, '');
+  const prohibido = /\bpublic\.|\bauth\.|\bstorage\.|\bauthenticated\b|\bservice_role\b/.exec(resto);
+  if (prohibido) throw new Error(`La instalacion compartida aun menciona "${prohibido[0]}"`);
+  return salida;
+}
+
+export function genera(hasta = '9999') {
+  const migraciones = readdirSync(join(ROOT, 'supabase/migrations')).filter((f) => f.endsWith('.sql') && !f.endsWith('.down.sql') && f.slice(0, 4) <= hasta).sort();
   const cuerpo = [...migraciones.map((f) => [f, ajusta(f, lee(`supabase/migrations/${f}`))]), ['seed.sql', lee('supabase/seed.sql')], ['seed-contenidos.sql', lee('supabase/seed-contenidos.sql')]]
     .map(([f, s]) => `\n-- ===== ${f}\n${traslada(s).replace(/^\s*(begin|commit);\s*$/gim, '')}`).join('\n');
   const salida = `-- GENERADO por scripts/gen-compartida.mjs. No editar a mano.
@@ -77,14 +101,16 @@ grant execute on function placetaedu.auth_google_login(text, text, text, text, i
   placetaedu.enqueue_inactivity_reminders(int, int), placetaedu.claim_email_batch(int, int, int), placetaedu.email_requeue_stuck(),
   placetaedu.email_mark(uuid, text, text), placetaedu.email_release(uuid, timestamptz), placetaedu.email_set_reminders(uuid, boolean),
   placetaedu.issue_certificate(uuid) to edu_server;
+${hasta >= '0012' ? `grant execute on function ${FUNCIONES_SERVIDOR.map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
+revoke execute on function ${FUNCIONES_SERVIDOR.map((f) => 'placetaedu.' + f).join(', ')} from edu_user;` : ''}
 revoke execute on function placetaedu.auth_google_login(text, text, text, text, int), placetaedu.auth_session(text), placetaedu.auth_logout(text),
   placetaedu.enqueue_inactivity_reminders(int, int), placetaedu.claim_email_batch(int, int, int), placetaedu.email_requeue_stuck(),
   placetaedu.email_mark(uuid, text, text), placetaedu.email_release(uuid, timestamptz), placetaedu.email_set_reminders(uuid, boolean) from edu_user;
 commit;
 `;
-  const resto = salida.replace(/^\s*--.*$/gm, '').replace(/--[^'\n]*$/gm, '');
-  const prohibido = /\bpublic\.|\bauth\.|\bstorage\.|\bauthenticated\b|\bservice_role\b/.exec(resto);
-  if (prohibido) throw new Error(`La instalacion compartida aun menciona "${prohibido[0]}"`);
-  return salida;
+  return revisa(salida);
 }
-if (import.meta.url === pathToFileURL(process.argv[1] || '').href) writeFileSync(join(ROOT, 'supabase/compartida/instalar.sql'), genera());
+if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
+  writeFileSync(join(ROOT, 'supabase/compartida/instalar.sql'), genera());
+  writeFileSync(join(ROOT, 'supabase/compartida/actualizar-0012.sql'), actualizacion());
+}

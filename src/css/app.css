@@ -375,3 +375,5 @@ tr.nuevo td{background:#fff1c4}code{background:var(--soft);padding:1px 6px;borde
 .campus-real .code{flex-wrap:wrap}.campus-real .code input{flex:1 1 200px}
 .campus-real .tb .tag{justify-self:start}
 @media (max-width:760px){.campus-real .side nav{display:flex;flex-wrap:wrap;gap:4px}.campus-real .side nav a{padding:8px 12px}}
+.campus-real input#mfa-codigo,.campus-real input#av-titulo{display:block;width:100%;max-width:420px;box-sizing:border-box;margin:4px 0 12px;padding:11px 14px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font:500 15px var(--sans)}
+.campus-real input#mfa-codigo{max-width:180px;letter-spacing:.2em}.campus-real code{font:700 1.1rem monospace;overflow-wrap:anywhere}.campus-real td .btn{margin:2px}

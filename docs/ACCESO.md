@@ -18,5 +18,17 @@ Puede registrarse cualquier cuenta de Google con correo verificado. Menores de 1
 
 ## Pendiente
 - Vincular el DIP: debe verificarse con PlacetaID; nadie puede escribirlo por su cuenta. Hasta entonces no se asigna `placeta_joven`.
-- Administración: las funciones con MFA (`aal2`) quedan **bloqueadas**, porque la verificación en dos pasos dependía de Supabase Auth.
+- Recuperar el segundo factor: borrar la fila de la persona en `mfa` desde el SQL Editor.
 - Límite de peticiones en `/api/auth/*`, borrado de cuenta y revisión legal de los datos de registro.
+
+## Panel de administración
+Requiere `0012_admin_mfa.sql` (propuesta) y `MFA_SECRET_KEY`. En una base compartida ya instalada: `supabase/compartida/actualizar-0012.sql`.
+
+Primer administrador (SQL Editor; esquema `placetaedu` en base compartida):
+```sql
+insert into placetaedu.user_roles (user_id, role)
+select id, 'admin' from placetaedu.users where lower(email) = lower('CORREO') on conflict do nothing;
+```
+Configurar el segundo factor justo después: hasta entonces, quien entre con esa cuenta de Google podría registrar la clave. Cinco intentos bloquean 15 minutos; la elevación dura 1 hora.
+
+El panel cubre resumen, usuarios y roles, estado de cursos, matrículas y certificados, altas Cisco, avisos y registro. No incluye aportaciones, ajustes, edición de grupos ni revisión de exámenes.

@@ -6,7 +6,7 @@ export function ruta(hash) {
   const [vista, a, b] = String(hash || '').replace(/^#/, '').split('/');
   if (vista === 'examen' && UUID.test(a || '')) return { vista, curso: a };
   if (vista === 'curso' && UUID.test(a || '')) return { vista, curso: a, actividad: UUID.test(b || '') ? b : null };
-  return { vista: ['avisos', 'calendario', 'certificados', 'catalogo', 'instructor'].includes(vista) ? vista : 'inicio' };
+  return { vista: ['avisos', 'calendario', 'certificados', 'catalogo', 'instructor', 'admin'].includes(vista) ? vista : 'inicio' };
 }
 export function progreso(actividades, hechas) {
   const req = actividades.filter((a) => a.required !== false), n = req.filter((a) => hechas.has(a.id)).length;
