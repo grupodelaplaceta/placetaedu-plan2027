@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Aplica migraciones y semilla en una base DESECHABLE local, ejecuta las pruebas de autorizacion y prueba las reversiones.
+# Uso: PGHOST=localhost PGUSER=postgres scripts/test-db.sh   (necesita psql y permiso para crear bases y roles)
+set -euo pipefail
+cd "$(dirname "$0")/.."
+case "${PGHOST:-}" in localhost|127.0.0.1|/*) ;; *) echo "PGHOST debe ser local (localhost, 127.0.0.1 o un socket). No se usa contra servidores remotos." >&2; exit 2;; esac
+DB="placetaedu_test_$$"
+q() { PGOPTIONS='-c client_min_messages=warning' psql -X -q -v ON_ERROR_STOP=1 "$@"; }
+limpia() { q -d postgres -c "drop database if exists $DB" -c 'drop role if exists anon' -c 'drop role if exists authenticated' -c 'drop role if exists service_role' >/dev/null; }
+if [ "$(q -d postgres -Atc "select count(*) from pg_roles where rolname in ('anon','authenticated','service_role')")" != 0 ]; then
+  echo "Ya existen roles de Supabase en este servidor: usa un PostgreSQL desechable." >&2; exit 2; fi
+q -d postgres -c "create database $DB"; trap limpia EXIT
+q -d "$DB" -f tests/db/supabase-stub.sql
+for f in $(ls supabase/migrations/*.sql | grep -v '\.down\.sql$'); do echo "aplica $f"; q -d "$DB" -f "$f"; done
+q -d "$DB" -f supabase/seed.sql >/dev/null
+psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/db/seguridad.sql 2>&1 >/dev/null | sed 's/^psql:[^ ]* NOTICE:  //'
+echo "reversion y reaplicacion de 0006"
+q -d "$DB" -f supabase/migrations/0006_endurecimiento.down.sql -f supabase/migrations/0006_endurecimiento.sql

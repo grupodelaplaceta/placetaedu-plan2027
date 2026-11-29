@@ -2,6 +2,16 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+### Seguridad
+- Propuesta `0006_endurecimiento.sql` (pendiente de aprobación): nadie puede ponerse nota; el instructor no ve ni cambia la aportación interna ni mueve su grupo a otro curso; las cuentas suspendidas no pueden matricularse ni examinarse; aforo sin carreras.
+
+### Corregido
+- `0001_init.sql` no se podía aplicar (`text = text[]` en `enroll_open_course` y en la política `courses_select`).
+- En `0006`: se aplican las notas mínimas por actividad y examen; no se emiten certificados de cursos sin nada evaluado; los intentos caducados puntúan lo respondido a tiempo.
+
+### Verificación
+- Página pública `verificar.html` para comprobar certificados (de muestra mientras no haya Supabase).
+- `npm run test:db`: migraciones y permisos probados en un PostgreSQL desechable.
 ### Cambiado
 - Las aportaciones de las entidades dejan de mostrarse en el sitio: son donativas, a criterio de la entidad, para fines asociativos y no las paga el estudiante. Se gestionan solo en administración.
 - Alta en Cisco manual por el equipo de PlacetaEDU: cola de solicitudes, registro de alta o error con aviso a la persona (`staff_cisco_update`, `cisco_queue`), vista «Equipo PlacetaEDU» en la demostración y textos de ayuda y legales actualizados.

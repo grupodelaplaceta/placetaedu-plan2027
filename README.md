@@ -34,6 +34,7 @@ Para verlo en local: sirve `dist/` con cualquier servidor estático.
 | `npm run build` | Genera `dist/` (páginas, portadas SVG, cabeceras) |
 | `npm test` | Pruebas (`node:test`): estructura, accesibilidad básica, legal, CSP, RLS |
 | `npm run check` | Los tres anteriores |
+| `npm run test:db` | Migraciones y permisos en un PostgreSQL **local y desechable** (`PGHOST`, `PGUSER`) |
 
 ## API para Placeta Joven
 `GET /pathways` devuelve los cursos exclusivos de Placeta Joven (JSON, solo lectura, sin datos personales). Detalle en `docs/API.md`.

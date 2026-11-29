@@ -114,6 +114,10 @@ export function build() {
     if (k.curso === 'fundamentos-de-redes') writeFileSync(join(DIST, 'ejemplo/certificado-ejemplo.pdf'), pdf);
   }
 
+  // Datos de muestra para la pagina de verificacion cuando no hay servicio de cuentas
+  mkdirSync(join(DIST, 'data'), { recursive: true });
+  writeFileSync(join(DIST, 'data/muestras.json'), JSON.stringify(certs.map((k) => ({ codigo: k.codigo, nombre: k.nombre, curso: courses.find((x) => x.slug === k.curso).title, fecha: k.fecha }))));
+
   // Vistas previas de los correos (datos ficticios). Las imagenes se resuelven de forma relativa a ejemplo/correos/
   mkdirSync(join(DIST, 'ejemplo/correos'), { recursive: true });
   const base = { site: '../..', nombre: 'Marta Puig Serra' };

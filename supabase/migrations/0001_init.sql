@@ -144,7 +144,7 @@ begin
   insert into public.enrollments (course_id, user_id, status)
   select c.id, auth.uid(), 'active' from public.courses c
    where c.id = cid and c.modality = 'open' and c.status = 'published'
-     and (c.audience = 'public' or c.audience::text = any ((select p.programs from public.profiles p where p.id = auth.uid())))
+     and (c.audience = 'public' or c.audience::text = any ((select p.programs from public.profiles p where p.id = auth.uid())::text[]))
   on conflict (course_id, user_id) do nothing
   returning id into eid;
   return eid;
@@ -209,7 +209,7 @@ create policy profiles_update_own on public.profiles for update to authenticated
 create policy roles_select_own on public.user_roles for select to authenticated using (user_id = auth.uid());
 
 create policy courses_select on public.courses for select to authenticated
-  using ((status = 'published' and (audience = 'public' or audience::text = any ((select p.programs from public.profiles p where p.id = auth.uid())))) or owner_id = auth.uid() or public.has_role('admin'));
+  using ((status = 'published' and (audience = 'public' or audience::text = any ((select p.programs from public.profiles p where p.id = auth.uid())::text[]))) or owner_id = auth.uid() or public.has_role('admin'));
 create policy courses_insert_instructor on public.courses for insert to authenticated
   with check (owner_id = auth.uid() and public.has_role('instructor'));
 create policy courses_update_owner on public.courses for update to authenticated

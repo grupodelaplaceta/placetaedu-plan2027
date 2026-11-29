@@ -1,0 +1,66 @@
+-- Pruebas de autorizacion contra una base PostgreSQL desechable. Cada bloque falla con una excepcion si algo no se cumple.
+create function public.t_como(uid uuid, extra jsonb default '{}') returns void language sql as $$
+  select set_config('request.jwt.claims', (jsonb_build_object('sub', uid, 'role', 'authenticated') || extra)::text, false) $$;
+create function public.t_falla(q text) returns boolean language plpgsql as $$
+begin execute q; return false; exception when others then return true; end $$;
+grant execute on function public.t_como(uuid, jsonb), public.t_falla(text) to authenticated, anon;
+create function public.t_ok(c boolean, m text) returns void language plpgsql as $$
+begin if c is not true then raise exception 'FALLA: %', m; end if; raise notice 'ok: %', m; end $$;
+grant execute on function public.t_ok(boolean, text) to authenticated, anon;
+
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000a', 'alumna@ejemplo.org'),
+  ('00000000-0000-0000-0000-00000000000b', 'profe@ejemplo.org'), ('00000000-0000-0000-0000-00000000000c', 'baja@ejemplo.org');
+insert into public.user_roles values ('00000000-0000-0000-0000-00000000000b', 'instructor');
+update public.profiles set status = 'suspended' where id = '00000000-0000-0000-0000-00000000000c';
+insert into public.courses (id, slug, title, summary, modality, status, owner_id) values
+  ('10000000-0000-0000-0000-000000000001', 'curso-prueba', 'Curso de prueba', 's', 'open', 'published', '00000000-0000-0000-0000-00000000000b'),
+  ('10000000-0000-0000-0000-000000000002', 'curso-ajeno', 'Curso ajeno', 's', 'cisco', 'published', null),
+  ('10000000-0000-0000-0000-000000000003', 'sin-notas', 'Sin evaluables', 's', 'open', 'published', null);
+insert into public.activities (id, course_id, position, kind, title, graded, weight, min_score) values
+  ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 0, 'quiz', 'Test', true, 50, 40),
+  ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 1, 'lab', 'Lab', true, 50, null);
+insert into public.groups (id, course_id, instructor_id, center_name, code_hash, donation_cents_per_student) values
+  ('30000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000b', 'Centro', 'x', 300);
+
+set role authenticated;
+select t_como('00000000-0000-0000-0000-00000000000a');
+select t_ok(enroll_open_course('10000000-0000-0000-0000-000000000001') is not null, 'una estudiante se apunta a un curso abierto');
+select t_ok(t_falla($q$insert into activity_progress (user_id, activity_id, score) values (auth.uid(), '20000000-0000-0000-0000-000000000001', 100)$q$), 'la estudiante no puede ponerse nota al insertar');
+insert into activity_progress (user_id, activity_id) values (auth.uid(), '20000000-0000-0000-0000-000000000001');
+select t_ok(true, 'la estudiante puede marcar una unidad como hecha');
+select t_ok(t_falla($q$update activity_progress set score = 100 where user_id = auth.uid()$q$), 'la estudiante no puede cambiar su nota');
+select t_ok(t_falla($q$select set_activity_score((select id from enrollments limit 1), '20000000-0000-0000-0000-000000000001', 100)$q$), 'la estudiante no puede calificar');
+select t_ok(t_falla('select * from exam_answer_keys'), 'las claves del examen no son legibles');
+
+select t_como('00000000-0000-0000-0000-00000000000b');
+select t_ok(t_falla($q$select donation_cents_per_student from groups$q$), 'el instructor no ve la aportacion interna');
+select t_ok((select count(*) from (select center_name from groups) g) = 1, 'el instructor ve su grupo');
+select t_ok(t_falla($q$update groups set donation_cents_per_student = 0$q$), 'el instructor no cambia la aportacion');
+select t_ok(t_falla($q$update groups set course_id = '10000000-0000-0000-0000-000000000002'$q$), 'el instructor no puede mover su grupo a un curso ajeno');
+select t_ok(t_falla('select * from admin_groups()'), 'el instructor no usa la vista de administracion');
+select set_activity_score((select id from enrollments where user_id = '00000000-0000-0000-0000-00000000000a'), '20000000-0000-0000-0000-000000000001', 30);
+select set_activity_score((select id from enrollments where user_id = '00000000-0000-0000-0000-00000000000a'), '20000000-0000-0000-0000-000000000002', 100);
+select t_ok((select not passed and average = 65 from course_grade((select id from enrollments where user_id = '00000000-0000-0000-0000-00000000000a'))), 'la nota minima por actividad impide aprobar aunque la media llegue');
+
+select t_como('00000000-0000-0000-0000-00000000000c');
+select t_ok(t_falla($q$select enroll_open_course('10000000-0000-0000-0000-000000000001')$q$), 'una cuenta suspendida no puede matricularse');
+
+select t_como('00000000-0000-0000-0000-00000000000a');
+select enroll_open_course('10000000-0000-0000-0000-000000000003');
+reset role;
+select set_config('request.jwt.claims', '{"role":"service_role"}', false);
+select t_ok(t_falla($q$select issue_certificate((select id from enrollments where course_id = '10000000-0000-0000-0000-000000000003'))$q$), 'no se emite certificado de un curso sin nada evaluado');
+select set_config('request.jwt.claims', '', false);
+
+insert into public.exams (id, course_id, duration_minutes, question_count, weight) values ('40000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 10, 1, 50);
+insert into public.exam_questions (id, exam_id, prompt, options) values ('50000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001', 'p', '[{"id":"a","text":"a"}]');
+insert into public.exam_answer_keys values ('50000000-0000-0000-0000-000000000001', 'a');
+insert into public.exam_attempts (id, exam_id, user_id, started_at, deadline_at, question_order) values ('60000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-00000000000a', now() - interval '1 hour', now() - interval '50 minutes', '{50000000-0000-0000-0000-000000000001}');
+insert into public.exam_answers values ('60000000-0000-0000-0000-000000000001', '50000000-0000-0000-0000-000000000001', 'a', now() - interval '55 minutes');
+update public.exam_attempts set status = 'expired' where id = '60000000-0000-0000-0000-000000000001';
+select t_ok((select score = 100 from exam_attempts where id = '60000000-0000-0000-0000-000000000001'), 'un intento caducado puntua lo respondido a tiempo');
+
+set role anon; select set_config('request.jwt.claims', '', false);
+select t_ok((select count(*) = 0 from verify_certificate('PEDU-2026-000000')), 'un codigo inexistente no devuelve nada');
+select t_ok(t_falla('select * from profiles'), 'anon no lee perfiles');
+reset role;

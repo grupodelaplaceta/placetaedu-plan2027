@@ -6,9 +6,9 @@
 | TECH-003 | Fijar por SHA las acciones de `.github/workflows/`. No se inventan SHAs sin red. | Alta (bloquea publicar) | Art. 24 |
 | TECH-004 | Autoalojar Sora y Plus Jakarta Sans (OFL) en `src/fonts/`. Hasta entonces se usa la pila de sistema. | Media | Art. 26 |
 | TECH-005 | Límite de intentos del canje de códigos y rate limiting en la API. | Alta | Art. 19 |
-| TECH-006 | Pruebas de RLS por rol contra una base real. La migración no se ha ejecutado. | Alta (bloquea publicar) | Art. 57 |
+| TECH-006 | Pruebas de RLS por rol: `npm run test:db` cubre los casos críticos en PostgreSQL 16 con un sustituto de Supabase. Falta repetirlas en un proyecto Supabase real, ampliar cobertura y añadirlas a CI. | Alta (bloquea publicar) | Art. 57 |
 | TECH-007 | Aportaciones de las entidades: forma de cobro (transferencia u otra), justificantes y tratamiento fiscal de los donativos. La aportación es interna, donativa y no la paga el estudiante. Matrícula Cisco según tipo de curso. | Media | Art. 13 |
-| TECH-008 | Certificados PDF: el generador (`scripts/pdf.mjs`) y la muestra existen. Falta emitirlos desde el servidor con datos reales, sus tipografías de marca (Sora) y la página de verificación pública. | Media | Art. 53 |
+| TECH-008 | Certificados: existen el generador PDF y la página `verificar.html`. Falta emitirlos desde el servidor con datos reales, imprimir la dirección de verificación en el PDF y sus tipografías de marca. | Media | Art. 53 |
 | TECH-009 | Auditoría WCAG 2.2 AA con axe y revisión manual. | Media | Art. 42 |
 | TECH-010 | Medir LCP/INP/CLS con Lighthouse; no se afirma rendimiento sin medida. | Media | Art. 41 |
 | TECH-015 | Examen real en servidor: banco de preguntas, intentos, tiempo y corrección según `docs/CAMPUS.md`; reautenticación y límites por IP o dispositivo; pruebas de autorización de las funciones `exam_*`. | Alta | Art. 19, 57 |
@@ -25,3 +25,6 @@
 | TECH-012 | Exponer la API que Placeta Joven espera de PlacetaEDU (`GET /pathways`; PlacetaEDU es la fuente de verdad de cursos, actividades, progreso y certificados). | Media | Art. 13 |
 | TECH-013 | Recompensas en Pz y becas sobre la matrícula: dependen de Banco de La Placeta y RSP. Al activarlas, reevaluar a nivel 3 (ADR 0002). | Alta | Art. 6 |
 | TECH-014 | Alinear los textos legales (UE y España) con los vigentes del Grupo en el BOLP, preferiblemente consumiéndolos desde su fuente en el build. Falta la dirección o el formato del BOLP. Ver `docs/LEGAL-SOURCES.md`. | Alta (bloquea publicar) | Art. 26 |
+| TECH-025 | Los códigos de certificado tienen 24 bits y `verify_certificate` es anónima y devuelve el nombre: limitar peticiones y valorar códigos más largos antes de publicar. | Alta | Art. 19 |
+| TECH-026 | Corrección en servidor de cuestionarios (hoy la nota solo la puede fijar el instructor o administración con `set_activity_score`). | Alta | Art. 19 |
+| TECH-027 | Un instructor puede publicar cursos de cualquier modalidad y audiencia: decidir si requiere aprobación. Tope de correo sin bloqueo ante ejecuciones simultáneas de `claim_email_batch`. | Media | Art. 55 |

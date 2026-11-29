@@ -1,0 +1,14 @@
+<!--title: Verificar un certificado · PlacetaEDU | desc: Comprueba con su código si un certificado de PlacetaEDU es auténtico y sigue vigente. -->
+<section class="doc">
+  <h1>Verificar un certificado</h1>
+  <p>Escribe el código de verificación que aparece en el certificado. Solo se muestran el nombre de la persona titular, el curso y la fecha de expedición.</p>
+  <p class="aviso" id="verif-demo" hidden>Modo de demostración: solo se reconocen los certificados de muestra, con datos ficticios. Prueba con PEDU-2026-0A7F3C.</p>
+  <noscript><p class="aviso">Para verificar un certificado necesitas activar JavaScript.</p></noscript>
+  <form id="verif" novalidate>
+    <label for="codigo">Código de verificación</label>
+    <div class="code"><input id="codigo" name="codigo" placeholder="PEDU-2026-XXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40"><button type="submit" class="btn main">Verificar</button></div>
+  </form>
+  <p class="res" id="verif-estado" role="status"></p>
+  <dl class="datos" id="verif-datos" hidden><dt>Titular</dt><dd id="v-titular"></dd><dt>Curso</dt><dd id="v-curso"></dd><dt>Expedido</dt><dd id="v-fecha"></dd></dl>
+  <script type="module" src="{{root}}js/verificar.js"></script>
+</section>
