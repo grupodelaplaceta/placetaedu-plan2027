@@ -2,6 +2,8 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+### Placeta Joven
+- Componente `<placeta-cursos>`, especificación OpenAPI, página de ejemplo y `npm run serve` para probar la API en local.
 ### Campus autenticado
 - Calendario de plazos próximos y borradores de contenido para Primeros pasos con IA y Ofimática para el día a día.
 - El instructor crea el examen final de sus cursos y ve el nombre en las revisiones. `0009_editor_examenes.sql` aprobada, sin aplicar.

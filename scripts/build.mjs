@@ -99,7 +99,7 @@ export function build() {
   const certs = JSON.parse(readFileSync(join(SRC, 'data/certificados.json'), 'utf8'));
   rmSync(DIST, { recursive: true, force: true });
   for (const d of ['ejemplo', 'covers', 'legal', 'ayuda', 'demo', 'cursos', 'js']) mkdirSync(join(DIST, d), { recursive: true });
-  for (const f of ['css', 'img', 'fonts', 'js']) if (existsSync(join(SRC, f))) cpSync(join(SRC, f), join(DIST, f), { recursive: true });
+  for (const f of ['css', 'img', 'fonts', 'js', 'embed', 'openapi']) if (existsSync(join(SRC, f))) cpSync(join(SRC, f), join(DIST, f), { recursive: true });
   for (const f of ['_headers', 'robots.txt']) if (existsSync(join(SRC, f))) cpSync(join(SRC, f), join(DIST, f));
 
   // Portadas autonomas (todas, incluidas las exclusivas, que consume la API)

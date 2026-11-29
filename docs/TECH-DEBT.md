@@ -20,6 +20,7 @@
 | TECH-023 | Pantalla de consentimiento interna de Google (el token de refresco no debe caducar) y rotación de credenciales. | Media | Art. 21 |
 | TECH-024 | Subida real de logos de centros a Supabase Storage desde el panel (hoy solo en memoria en la demostración) y pruebas de las políticas de `center-logos`. | Media | Art. 22 |
 | TECH-011 | Integrar PlacetaID (plid26, `id.laplaceta.org`): alta como solicitante, `client_id`, `redirect_uri` y uso del DIP como identidad. | Alta | Art. 14 |
+| TECH-030 | `profiles.programs` no se rellena: el alumnado de Placeta Joven no puede ver ni cursar sus cursos exclusivos hasta integrar PlacetaID. Debe asignarlo solo el servidor. | Alta | Art. 14 |
 | TECH-012 | Exponer la API que Placeta Joven espera de PlacetaEDU (`GET /pathways`; PlacetaEDU es la fuente de verdad de cursos, actividades, progreso y certificados). | Media | Art. 13 |
 | TECH-013 | Recompensas en Pz y becas sobre la matrícula: dependen de Banco de La Placeta y RSP. Al activarlas, reevaluar a nivel 3 (ADR 0002). | Alta | Art. 6 |
 | TECH-014 | Alinear los textos legales (UE y España) con los vigentes del Grupo en el BOLP, preferiblemente consumiéndolos desde su fuente en el build. Falta la dirección o el formato del BOLP. Ver `docs/LEGAL-SOURCES.md`. | Alta (bloquea publicar) | Art. 26 |

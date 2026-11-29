@@ -1,0 +1,385 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "PlacetaEDU · Cursos",
+  "version": "1.0.0",
+  "description": "API pública de solo lectura, sin datos personales."
+ },
+ "security": [
+  {},
+  {
+   "clave": []
+  }
+ ],
+ "paths": {
+  "/pathways": {
+   "get": {
+    "summary": "Lista de cursos",
+    "parameters": [
+     {
+      "name": "audience",
+      "in": "query",
+      "description": "Por defecto, placeta_joven",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "placeta_joven",
+        "public"
+       ]
+      }
+     },
+     {
+      "name": "modality",
+      "in": "query",
+      "description": "Filtra por modalidad",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "open",
+        "convenio",
+        "cisco"
+       ]
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "description": "1 a 100",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "maximum": 100,
+       "default": 50
+      }
+     },
+     {
+      "name": "offset",
+      "in": "query",
+      "description": "Desde 0",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "minimum": 0,
+       "default": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Correcto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "version": {
+           "type": "integer"
+          },
+          "source": {
+           "type": "string",
+           "enum": [
+            "supabase",
+            "static"
+           ]
+          },
+          "audience": {
+           "type": "string"
+          },
+          "total": {
+           "type": "integer"
+          },
+          "count": {
+           "type": "integer"
+          },
+          "limit": {
+           "type": "integer"
+          },
+          "offset": {
+           "type": "integer"
+          },
+          "pathways": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/Curso"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "304": {
+      "description": "Sin cambios (If-None-Match)"
+     },
+     "400": {
+      "description": "Parámetro no válido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Falta la clave o no es correcta (solo si está configurada)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/pathways/{slug}": {
+   "get": {
+    "summary": "Detalle de un curso",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "description": "Identificador del curso",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[a-z0-9-]{3,80}$"
+      }
+     },
+     {
+      "name": "audience",
+      "in": "query",
+      "description": "Por defecto, placeta_joven",
+      "required": false,
+      "schema": {
+       "type": "string",
+       "enum": [
+        "placeta_joven",
+        "public"
+       ]
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Correcto",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "version": {
+           "type": "integer"
+          },
+          "source": {
+           "type": "string",
+           "enum": [
+            "supabase",
+            "static"
+           ]
+          },
+          "pathway": {
+           "$ref": "#/components/schemas/Curso"
+          }
+         }
+        }
+       }
+      }
+     },
+     "304": {
+      "description": "Sin cambios (If-None-Match)"
+     },
+     "400": {
+      "description": "Parámetro no válido",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "401": {
+      "description": "Falta la clave o no es correcta (solo si está configurada)",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     },
+     "404": {
+      "description": "Curso no encontrado",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "error": {
+           "type": "string"
+          }
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "Curso": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "slug": {
+      "type": "string"
+     },
+     "title": {
+      "type": "string"
+     },
+     "summary": {
+      "type": "string"
+     },
+     "description": {
+      "type": "string"
+     },
+     "level": {
+      "type": "string"
+     },
+     "modality": {
+      "type": "string",
+      "enum": [
+       "open",
+       "convenio",
+       "cisco"
+      ]
+     },
+     "modality_label": {
+      "type": "string"
+     },
+     "hours": {
+      "type": "integer"
+     },
+     "units": {
+      "type": "integer"
+     },
+     "audience": {
+      "type": "string",
+      "enum": [
+       "placeta_joven",
+       "public"
+      ]
+     },
+     "objectives": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "passing_grade": {
+      "type": "number"
+     },
+     "progress_mode": {
+      "type": "string",
+      "enum": [
+       "percent",
+       "units"
+      ]
+     },
+     "certificate": {
+      "type": "boolean"
+     },
+     "cover": {
+      "type": "object",
+      "properties": {
+       "tone": {
+        "type": "string"
+       },
+       "glyph": {
+        "type": "string"
+       },
+       "url": {
+        "type": "string",
+        "format": "uri"
+       }
+      }
+     },
+     "syllabus": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "properties": {
+        "title": {
+         "type": "string"
+        },
+        "units": {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "title": {
+            "type": "string"
+           },
+           "kind": {
+            "type": "string"
+           }
+          }
+         }
+        }
+       }
+      }
+     },
+     "links": {
+      "type": "object",
+      "properties": {
+       "self": {
+        "type": "string",
+        "format": "uri"
+       },
+       "enroll": {
+        "type": "string",
+        "format": "uri"
+       }
+      }
+     }
+    }
+   }
+  },
+  "securitySchemes": {
+   "clave": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  }
+ }
+}

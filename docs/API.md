@@ -24,6 +24,31 @@ Parámetros: `audience` (`placeta_joven` o `public`), `modality` (`open`, `conve
 ## Miniaturas
 `cover.url` es un SVG autónomo con la roseta original incrustada; es la misma miniatura que ve el estudiante en el catálogo y en el campus. La web consumidora debe permitir `img-src` de este dominio.
 
+## Mostrar los cursos en otra web
+Pega esto en la web de Placeta Joven, cambiando `<dominio-edu>` por el dominio de PlacetaEDU:
+```html
+<script type="module" src="https://<dominio-edu>/embed/placeta-cursos.js"></script>
+<placeta-cursos limit="6" titulo-nivel="2"></placeta-cursos>
+```
+Requisitos:
+1. En PlacetaEDU, añade el origen de la web (por ejemplo `https://joven.example.org`) a `ALLOWED_ORIGINS`.
+2. Sin `PLACETAJOVEN_API_KEY`: el componente se ejecuta en el navegador y no puede guardar una clave.
+3. Si la web usa CSP, permite el dominio de PlacetaEDU en `script-src`, `connect-src` e `img-src`.
+
+Estilo: variables `--placeta-tinta`, `--placeta-fondo`, `--placeta-acento` y selectores `::part(lista)`, `::part(curso)`, `::part(enlace)`.
+
+### Desde el servidor (con clave)
+```js
+const r = await fetch('https://<dominio-edu>/pathways', { headers: { Authorization: `Bearer ${process.env.PLACETAJOVEN_API_KEY}` } });
+const { pathways } = await r.json();
+```
+
+## Probar en local
+`npm run build && npm run serve`, y abre `http://localhost:3000/pathways` o `/demo/placeta-joven.html`. La especificación OpenAPI está en `/openapi/pathways.json`.
+
+## Limitación del botón «Ver el curso»
+Lleva al campus, pero los cursos exclusivos solo se ven con una cuenta marcada con el programa `placeta_joven`. Esa marca debe llegar de PlacetaID (TECH-011) y todavía no se rellena.
+
 ## Seguridad
 - **CORS** solo para los orígenes de `ALLOWED_ORIGINS` (lista separada por comas).
 - **Clave opcional** `PLACETAJOVEN_API_KEY`: si está definida, se exige `Authorization: Bearer …` (comparación en tiempo constante). Úsala solo desde el servidor de la web consumidora: una clave en el navegador es pública.
