@@ -2,6 +2,8 @@
 import config from './config.js';
 import { createClient } from './supabase-lite.js';
 import { ruta, progreso, siguiente, num, resumenNota } from './campus-core.js';
+import { vistaExamen, salirDelExamen } from './campus-examen.js';
+import { vistaInstructor } from './campus-instructor.js';
 
 const $ = (s) => document.querySelector(s);
 function el(tag, props = {}, ...hijos) {
@@ -41,7 +43,10 @@ async function datosCurso(id) {
 }
 const barra = (g) => el('progress', { class: 'pg ancha', value: g.hechas, max: g.total || 1, 'aria-label': `Progreso: ${g.hechas} de ${g.total} unidades` });
 
+const ayudas = () => ({ client, yo, el, p, enlace, boton, accion, aviso, repinta: pinta });
 const VISTAS = {
+  examen: (caja, r) => vistaExamen(caja, r.curso, ayudas()),
+  instructor: (caja) => vistaInstructor(caja, ayudas()),
   async inicio(caja) {
     const ms = await matriculas();
     if (!ms.length) { caja.append(el('h2', { text: 'Mis cursos' }), p('Todavía no estás en ningún curso.'), enlace('Elegir un curso', '#catalogo', 'btn main')); return; }
@@ -84,6 +89,8 @@ const VISTAS = {
     for (const mod of mods) indice.append(el('details', { open: true }, el('summary', { text: mod.title }), el('ol', {}, ...d.acts.filter((x) => x.module_id === mod.id).map((x) =>
       el('li', {}, el('a', { href: `#curso/${r.curso}/${x.id}`, 'aria-current': x.id === a.id ? 'page' : null, text: `${d.hechas.has(x.id) ? '✓ ' : ''}${x.title}` }), d.hechas.has(x.id) ? el('span', { class: 'vh', text: ' (completada)' }) : null)))));
     const cuerpo = el('article', { class: 'panel' }, el('h3', { text: a.title }));
+    const [examen] = await client.select('exams', `course_id=eq.${r.curso}&select=id`);
+    if (examen) indice.append(el('p', {}, enlace('Examen final', `#examen/${r.curso}`, 'btn sm')));
     caja.append(indice, cuerpo);
     const sig = d.acts[d.acts.indexOf(a) + 1];
     if (a.kind === 'quiz') await cuestionario(cuerpo, a, d);
@@ -142,6 +149,7 @@ async function cuestionario(caja, a, d) {
 }
 
 async function pinta() {
+  salirDelExamen();
   const r = ruta(location.hash), mio = ++turno, caja = el('div');
   vista.replaceChildren(p('Cargando…', 'mut'));
   try {
@@ -171,6 +179,8 @@ async function arranca() {
   if (pedido) history.replaceState(null, '', `${redirect}?curso=${pedido}#catalogo`);
   $('#c-app').hidden = false;
   window.addEventListener('hashchange', () => { aviso(''); pinta().then(() => $('#c-titulo').focus()); });
+  const roles = await client.select('user_roles', `user_id=eq.${yo.id}&select=role`).catch(() => []);
+  $('#nav-instructor').hidden = !roles.some((x) => x.role === 'instructor');
   await pinta();
 }
 arranca();

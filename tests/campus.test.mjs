@@ -22,3 +22,11 @@ test('contenidos: la semilla esta al dia y las respuestas no se publican', () =>
   assert.equal(lee('supabase/seed-contenidos.sql'), sql, 'ejecuta node scripts/gen-contenidos.mjs');
   assert.ok(!readdirSync(new URL('../src/data', import.meta.url)).includes('contenidos'));
 });
+
+test('campus: reloj e intentos de examen', async () => {
+  const { reloj, estadoExamen } = await import('../src/js/campus-core.js');
+  assert.equal(reloj(61000), '01:01'); assert.equal(reloj(-5), '00:00');
+  const t = Date.parse('2026-11-29T10:00:00Z'), x = { max_attempts: 2 };
+  assert.equal(estadoExamen(x, [{ status: 'in_progress', deadline_at: '2026-11-29T10:05:00Z' }], t).quedan, 1);
+  assert.equal(estadoExamen(x, [{ status: 'in_progress', deadline_at: '2026-11-29T09:00:00Z' }], t).abierto, null);
+});

@@ -15,5 +15,5 @@ for f in $(ls supabase/migrations/*.sql | grep -v '\.down\.sql$'); do echo "apli
 q -d "$DB" -f supabase/seed.sql -f supabase/seed-contenidos.sql >/dev/null
 q -d "$DB" -f supabase/seed-contenidos.sql >/dev/null   # idempotente
 psql -X -q -v ON_ERROR_STOP=1 -d "$DB" -f tests/db/seguridad.sql 2>&1 >/dev/null | sed 's/^psql:[^ ]* NOTICE:  //'
-echo "reversion y reaplicacion de 0007 y 0006"
-q -d "$DB" -f supabase/migrations/0007_cuestionarios.down.sql -f supabase/migrations/0006_endurecimiento.down.sql -f supabase/migrations/0006_endurecimiento.sql -f supabase/migrations/0007_cuestionarios.sql
+echo "reversion y reaplicacion de 0008, 0007 y 0006"
+q -d "$DB" -f supabase/migrations/0008_instructor.down.sql -f supabase/migrations/0007_cuestionarios.down.sql -f supabase/migrations/0006_endurecimiento.down.sql -f supabase/migrations/0006_endurecimiento.sql -f supabase/migrations/0007_cuestionarios.sql -f supabase/migrations/0008_instructor.sql

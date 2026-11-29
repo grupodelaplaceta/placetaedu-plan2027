@@ -90,3 +90,33 @@ select t_ok(t_falla($q$select quiz_submit((select id from quiz), (select r from 
 select t_como('00000000-0000-0000-0000-00000000000c');
 select t_ok(t_falla($q$select * from quiz_get((select id from quiz))$q$), 'sin matricula o suspendida no hay cuestionario');
 reset role;
+
+-- Panel de instructor y examen de principio a fin
+set role authenticated;
+select t_como('00000000-0000-0000-0000-00000000000a');
+select t_ok(t_falla('select * from instructor_roster()'), 'una estudiante no ve listados de alumnado');
+select t_ok(t_falla($q$select create_group('10000000-0000-0000-0000-000000000001', 'Centro X')$q$), 'una estudiante no crea grupos');
+select t_como('00000000-0000-0000-0000-00000000000b');
+select t_ok((select count(*) = 1 and bool_and(can_grade) from instructor_roster()), 'el instructor ve solo el alumnado de sus cursos');
+select t_ok(t_falla($q$select create_group('10000000-0000-0000-0000-000000000002', 'Centro X')$q$), 'no crea grupos en cursos ajenos');
+create temp table codigo as select create_group('10000000-0000-0000-0000-000000000001', 'Centro X', 5) c;
+reset role; grant select on codigo to authenticated;
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000000d', 'nueva@ejemplo.org');
+insert into public.exam_questions (id, exam_id, prompt, options) values ('50000000-0000-0000-0000-000000000002', '40000000-0000-0000-0000-000000000001', 'q', '[{"id":"a","text":"a"}]') on conflict do nothing;
+insert into public.exam_answer_keys values ('50000000-0000-0000-0000-000000000002', 'a');
+set role authenticated;
+select t_como('00000000-0000-0000-0000-00000000000d');
+select t_ok(redeem_enrollment_code((select lower(c) from codigo)) is not null, 'el codigo generado sirve para unirse');
+select t_ok(t_falla($q$select start_exam_attempt('40000000-0000-0000-0000-000000000001')$q$), 'el examen no se abre sin completar unidades');
+reset role;
+insert into public.activity_progress (user_id, activity_id) select '00000000-0000-0000-0000-00000000000d', id from public.activities where course_id = '10000000-0000-0000-0000-000000000001';
+set role authenticated;
+create temp table intento as select start_exam_attempt('40000000-0000-0000-0000-000000000001') id;
+select exam_answer(id, (select question_id from exam_question(id, 1)), 'a') from intento;
+select exam_log_event(id, 'tab_hidden') from intento;
+select t_ok((select exam_finish(id) = 100 from intento), 'examen respondido y corregido en el servidor');
+select t_ok(t_falla($q$select start_exam_attempt('40000000-0000-0000-0000-000000000001')$q$), 'sin mas intentos');
+select t_como('00000000-0000-0000-0000-00000000000b');
+update exam_attempts set review = 'invalid' where id = (select id from intento);
+select t_ok((select review = 'invalid' from exam_attempts where id = (select id from intento)), 'el instructor revisa el intento');
+reset role;
