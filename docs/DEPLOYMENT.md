@@ -35,7 +35,7 @@ Hasta que se cumplan, `src/robots.txt` cierra el sitio a buscadores y no debe as
 
 ## Supabase
 1. Proyecto en la UE, MFA (TOTP) activado y Google configurado como proveedor.
-2. Aplicar `supabase/migrations/0001` a `0009` en orden (la `0009` está pendiente de aprobación) y, después de la semilla, `supabase/seed-contenidos.sql`; (copia previa y aprobación) y `supabase/seed.sql`.
+2. Aplicar `supabase/migrations/0001` a `0009` en orden y, después de la semilla, `supabase/seed-contenidos.sql`; (copia previa y aprobación) y `supabase/seed.sql`.
 3. Dar el rol `admin` a la primera persona con el SQL del editor y activar su MFA.
 4. Añadir las URL de redirección (`/campus.html`) en Auth.
 

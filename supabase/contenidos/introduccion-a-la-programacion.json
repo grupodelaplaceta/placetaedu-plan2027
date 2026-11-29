@@ -1,0 +1,166 @@
+{
+ "curso": "introduccion-a-la-programacion",
+ "unidades": {
+  "Pensamiento computacional": {
+   "bloques": [
+    {
+     "p": "Programar es escribir instrucciones precisas para que un ordenador resuelva un problema."
+    },
+    {
+     "ul": [
+      "Entender qué se pide.",
+      "Dividirlo en pasos pequeños.",
+      "Escribir los pasos.",
+      "Probar y corregir."
+     ]
+    },
+    {
+     "p": "Un algoritmo es esa secuencia ordenada de pasos."
+    }
+   ]
+  },
+  "Algoritmos con lápiz y papel": {
+   "bloques": [
+    {
+     "p": "Escribe en lenguaje corriente los pasos de estas tareas."
+    },
+    {
+     "ul": [
+      "Calcular la media de tres números.",
+      "Decidir si un número es par.",
+      "Encontrar el mayor de una lista."
+     ]
+    },
+    {
+     "p": "Pide a otra persona que siga tus pasos al pie de la letra y corrige lo que resulte ambiguo."
+    }
+   ]
+  },
+  "Repaso": {
+   "preguntas": [
+    {
+     "q": "¿Qué es un algoritmo?",
+     "o": [
+      "Una secuencia ordenada de pasos",
+      "Un tipo de pantalla",
+      "Un cable"
+     ],
+     "ok": 0,
+     "e": "Describe cómo resolver un problema paso a paso."
+    },
+    {
+     "q": "¿Para qué sirve una variable?",
+     "o": [
+      "Para guardar un valor con un nombre",
+      "Para apagar el equipo",
+      "Para decorar"
+     ],
+     "ok": 0,
+     "e": "Permite usar y cambiar ese valor."
+    },
+    {
+     "q": "¿Cuánto suma un bucle que añade 1, 2 y 3 a un total que empieza en 0?",
+     "o": [
+      "3",
+      "6",
+      "123"
+     ],
+     "ok": 1,
+     "e": "0+1+2+3 son 6."
+    },
+    {
+     "q": "¿Qué causa un bucle sin fin?",
+     "o": [
+      "Una condición que nunca deja de cumplirse",
+      "Un nombre corto",
+      "Usar números"
+     ],
+     "ok": 0,
+     "e": "Algo dentro del bucle debe acercarlo a su final."
+    }
+   ]
+  },
+  "Variables": {
+   "bloques": [
+    {
+     "p": "Una variable es un nombre que guarda un valor que puede cambiar. Los ejemplos usan pseudocódigo."
+    },
+    {
+     "ul": [
+      "nota = 7 guarda el número 7.",
+      "nota = nota + 1 hace que pase a valer 8.",
+      "Elige nombres que expliquen qué contienen."
+     ]
+    }
+   ]
+  },
+  "Condiciones": {
+   "bloques": [
+    {
+     "p": "Una condición decide qué instrucciones se ejecutan."
+    },
+    {
+     "ul": [
+      "Si nota es mayor o igual que 5, mostrar «Aprobado».",
+      "En caso contrario, mostrar «Repasar».",
+      "Prueba los valores límite: 4, 5 y 6."
+     ]
+    }
+   ]
+  },
+  "Ejercicio de bucles": {
+   "bloques": [
+    {
+     "p": "Un bucle repite instrucciones."
+    },
+    {
+     "ul": [
+      "«Para cada» recorre los elementos de una lista.",
+      "«Mientras» repite hasta que deja de cumplirse una condición.",
+      "La condición debe poder dejar de cumplirse, o el bucle no terminará."
+     ]
+    },
+    {
+     "p": "Escribe en pseudocódigo y prueba a mano cada solución."
+    },
+    {
+     "ul": [
+      "Suma los números del 1 al 10.",
+      "Cuenta cuántas notas de una lista son mayores o iguales que 5.",
+      "Repite una pregunta hasta recibir una respuesta válida."
+     ]
+    }
+   ]
+  },
+  "Mini proyecto": {
+   "bloques": [
+    {
+     "p": "Diseña en pseudocódigo una calculadora de notas con datos inventados."
+    },
+    {
+     "ul": [
+      "Guarda una lista de notas.",
+      "Recórrela con un bucle y calcula la media.",
+      "Indica con una condición si se aprueba.",
+      "Prueba qué ocurre si la lista está vacía."
+     ]
+    }
+   ]
+  },
+  "Presentación del proyecto": {
+   "bloques": [
+    {
+     "p": "Explica tu proyecto a otras personas."
+    },
+    {
+     "ul": [
+      "Qué problema resuelve.",
+      "Cómo funcionan sus pasos.",
+      "Qué pruebas hiciste.",
+      "Qué mejorarías."
+     ]
+    }
+   ]
+  }
+ }
+}

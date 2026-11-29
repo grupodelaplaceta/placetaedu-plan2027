@@ -1,0 +1,105 @@
+{
+ "curso": "emprendimiento-digital",
+ "unidades": {
+  "Propuesta de valor": {
+   "bloques": [
+    {
+     "p": "Una propuesta de valor explica qué problema resuelves, a quién y por qué tu solución ayuda."
+    },
+    {
+     "ul": [
+      "Describe a la persona usuaria.",
+      "Describe su problema.",
+      "Explica tu solución en una frase.",
+      "Compárala con lo que usa hoy."
+     ]
+    }
+   ]
+  },
+  "Valida tu idea": {
+   "bloques": [
+    {
+     "p": "Comprueba tus suposiciones antes de invertir."
+    },
+    {
+     "ul": [
+      "Escribe qué tendría que ser cierto.",
+      "Pregunta a varias personas por experiencias reales.",
+      "Prueba una versión sencilla.",
+      "Anota también lo que contradiga tu idea."
+     ]
+    },
+    {
+     "p": "Pide consentimiento y recoge solo los datos necesarios."
+    }
+   ]
+  },
+  "Recursos y tareas": {
+   "bloques": [
+    {
+     "p": "Un plan convierte la idea en acciones."
+    },
+    {
+     "ul": [
+      "Lista tareas pequeñas.",
+      "Asigna responsable y fecha.",
+      "Anota recursos y costes estimados.",
+      "Identifica riesgos."
+     ]
+    },
+    {
+     "p": "Antes de iniciar una actividad económica, consulta las obligaciones legales y fiscales en fuentes oficiales."
+    }
+   ]
+  },
+  "Plan de primeros pasos": {
+   "bloques": [
+    {
+     "p": "Prepara un plan de cuatro semanas para tu idea ficticia o real."
+    },
+    {
+     "ul": [
+      "Un objetivo medible.",
+      "Tareas por semana.",
+      "Cómo sabrás si funciona.",
+      "Cuándo decidirás seguir, cambiar o parar."
+     ]
+    }
+   ]
+  },
+  "Repaso": {
+   "preguntas": [
+    {
+     "q": "¿Qué explica una propuesta de valor?",
+     "o": [
+      "Qué problema resuelves y para quién",
+      "El color del logotipo",
+      "La contraseña"
+     ],
+     "ok": 0,
+     "e": "Es el centro de la idea."
+    },
+    {
+     "q": "¿Cuál es una buena forma de validar?",
+     "o": [
+      "Probar una versión sencilla con personas usuarias",
+      "Gastar todo el presupuesto primero",
+      "No preguntar"
+     ],
+     "ok": 0,
+     "e": "Permite aprender con poco coste."
+    },
+    {
+     "q": "¿Qué necesita una tarea en un plan?",
+     "o": [
+      "Responsable y fecha",
+      "Un secreto",
+      "Nada"
+     ],
+     "ok": 0,
+     "e": "Así se puede seguir."
+    }
+   ]
+  }
+ }
+}

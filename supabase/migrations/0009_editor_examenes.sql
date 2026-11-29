@@ -1,5 +1,6 @@
 -- PlacetaEDU · el responsable de un curso (o administracion con MFA) crea o sustituye su examen final.
--- ESTADO: propuesta, NO cubierta por la aprobacion 0004; probada solo en PostgreSQL desechable. Reversion: 0009_editor_examenes.down.sql.
+-- ESTADO: aprobada (docs/decisions/0005), sin aplicar en Supabase; probada solo en PostgreSQL desechable.
+-- Reversion: 0009_editor_examenes.down.sql.
 
 -- preguntas: [{"prompt":"...","options":["...","..."],"correct":0}]
 create function public.save_exam(cid uuid, minutos int, por_intento int, intentos int, peso numeric, preguntas jsonb) returns uuid

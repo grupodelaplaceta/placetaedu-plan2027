@@ -1,0 +1,102 @@
+{
+ "curso": "primer-empleo-digital",
+ "unidades": {
+  "El currículum": {
+   "bloques": [
+    {
+     "p": "El currículum resume lo que puedes aportar a un puesto."
+    },
+    {
+     "ul": [
+      "Datos de contacto imprescindibles.",
+      "Formación y experiencia, incluidas prácticas y voluntariado.",
+      "Competencias con ejemplos.",
+      "Una página bien ordenada suele bastar al empezar."
+     ]
+    },
+    {
+     "p": "No inventes datos. Evita incluir información personal que no sea necesaria."
+    }
+   ]
+  },
+  "Tu carta de presentación": {
+   "bloques": [
+    {
+     "p": "Escribe una carta breve para un puesto ficticio."
+    },
+    {
+     "ul": [
+      "Por qué te interesa.",
+      "Dos ejemplos de lo que aportas.",
+      "Disponibilidad y forma de contacto.",
+      "Pide a alguien que la revise."
+     ]
+    }
+   ]
+  },
+  "Cómo prepararla": {
+   "bloques": [
+    {
+     "p": "Preparar una entrevista reduce los nervios."
+    },
+    {
+     "ul": [
+      "Infórmate sobre la entidad y el puesto.",
+      "Prepara ejemplos: situación, qué hiciste y resultado.",
+      "Piensa una pregunta para quien te entreviste.",
+      "Comprueba hora, lugar o enlace."
+     ]
+    }
+   ]
+  },
+  "Simulacro": {
+   "bloques": [
+    {
+     "p": "Ensaya con una persona de confianza."
+    },
+    {
+     "ul": [
+      "Preséntate en un minuto.",
+      "Explica una dificultad que resolviste.",
+      "Responde qué te gustaría aprender.",
+      "Pide comentarios y repite."
+     ]
+    }
+   ]
+  },
+  "Repaso": {
+   "preguntas": [
+    {
+     "q": "¿Qué haces si no tienes experiencia laboral?",
+     "o": [
+      "Inventarla",
+      "Destacar formación, prácticas, voluntariado y proyectos",
+      "Dejarlo en blanco"
+     ],
+     "ok": 1,
+     "e": "También muestran lo que sabes hacer."
+    },
+    {
+     "q": "¿Cómo respaldas una competencia?",
+     "o": [
+      "Con un ejemplo concreto",
+      "Escribiéndola en mayúsculas",
+      "Repitiéndola"
+     ],
+     "ok": 0,
+     "e": "Un ejemplo la hace creíble."
+    },
+    {
+     "q": "¿Qué conviene hacer antes de la entrevista?",
+     "o": [
+      "Informarte sobre el puesto",
+      "Llegar sin saber dónde es",
+      "Memorizar respuestas ajenas"
+     ],
+     "ok": 0,
+     "e": "Podrás relacionar lo que sabes con lo que piden."
+    }
+   ]
+  }
+ }
+}

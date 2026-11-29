@@ -1,0 +1,158 @@
+{
+ "curso": "competencia-digital-para-el-empleo",
+ "unidades": {
+  "Herramientas colaborativas": {
+   "bloques": [
+    {
+     "p": "Los servicios en la nube permiten trabajar sobre archivos compartidos desde distintos equipos."
+    },
+    {
+     "ul": [
+      "Usa nombres de archivo claros.",
+      "Comparte solo con quien lo necesite.",
+      "Elige entre permiso de lectura, comentario o edición.",
+      "Revisa el historial de versiones antes de sobrescribir."
+     ]
+    }
+   ]
+  },
+  "Organiza tu trabajo": {
+   "bloques": [
+    {
+     "p": "Practica con documentos ficticios."
+    },
+    {
+     "ul": [
+      "Crea una carpeta con una estructura sencilla.",
+      "Comparte un documento con permiso de comentario.",
+      "Responde a un comentario.",
+      "Retira el acceso al terminar."
+     ]
+    }
+   ]
+  },
+  "Correo y mensajería profesional": {
+   "bloques": [
+    {
+     "p": "Un mensaje profesional es claro, breve y respetuoso."
+    },
+    {
+     "ul": [
+      "Asunto concreto.",
+      "Saludo y motivo en las primeras líneas.",
+      "Qué necesitas y para cuándo.",
+      "Despedida y nombre.",
+      "Revisa destinatarios y adjuntos antes de enviar."
+     ]
+    }
+   ]
+  },
+  "Videollamadas eficaces": {
+   "bloques": [
+    {
+     "p": "Una reunión funciona mejor cuando se prepara."
+    },
+    {
+     "ul": [
+      "Prueba audio y conexión antes.",
+      "Silencia el micrófono cuando no hables.",
+      "Pide permiso antes de grabar.",
+      "Cierra con acuerdos y responsables."
+     ]
+    }
+   ]
+  },
+  "Repaso": {
+   "preguntas": [
+    {
+     "q": "Alguien solo debe leer un documento. ¿Qué permiso das?",
+     "o": [
+      "Lectura",
+      "Edición",
+      "Propiedad"
+     ],
+     "ok": 0,
+     "e": "Concede el mínimo necesario."
+    },
+    {
+     "q": "¿Qué asunto de correo es mejor?",
+     "o": [
+      "Hola",
+      "Solicitud de tutoría sobre el proyecto",
+      "Urgente!!!"
+     ],
+     "ok": 1,
+     "e": "Dice de qué trata el mensaje."
+    },
+    {
+     "q": "¿Qué haces antes de grabar una reunión?",
+     "o": [
+      "Pedir permiso e informar",
+      "Nada",
+      "Apagar la cámara de otros"
+     ],
+     "ok": 0,
+     "e": "Las personas deben saberlo y consentir cuando corresponda."
+    },
+    {
+     "q": "Una oferta pide pagar para ser contratado. ¿Qué indica?",
+     "o": [
+      "Posible fraude",
+      "Una gran empresa",
+      "Mayor sueldo"
+     ],
+     "ok": 0,
+     "e": "Es una señal de alarma habitual."
+    }
+   ]
+  },
+  "Perfil profesional en línea": {
+   "bloques": [
+    {
+     "p": "Un perfil profesional resume lo que sabes hacer."
+    },
+    {
+     "ul": [
+      "Titular claro.",
+      "Formación y experiencia reales.",
+      "Ejemplos de trabajos que puedas publicar.",
+      "Revisa qué datos son visibles."
+     ]
+    }
+   ]
+  },
+  "Búsqueda de empleo": {
+   "bloques": [
+    {
+     "p": "Combina varias vías para encontrar oportunidades."
+    },
+    {
+     "ul": [
+      "Servicios públicos de empleo.",
+      "Webs oficiales de las empresas.",
+      "Portales de empleo reconocidos.",
+      "Centro educativo y contactos."
+     ]
+    },
+    {
+     "p": "Desconfía de ofertas que pidan dinero por adelantado o datos bancarios antes de contratarte."
+    }
+   ]
+  },
+  "Tu plan de acción": {
+   "bloques": [
+    {
+     "p": "Prepara un plan para las próximas dos semanas."
+    },
+    {
+     "ul": [
+      "El puesto o sector que te interesa.",
+      "Dónde vas a buscar.",
+      "Cuántas candidaturas adaptarás.",
+      "Cuándo revisarás los resultados."
+     ]
+    }
+   ]
+  }
+ }
+}

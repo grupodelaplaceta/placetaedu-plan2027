@@ -1,0 +1,99 @@
+{
+ "curso": "marca-personal-online",
+ "unidades": {
+  "Define tu mensaje": {
+   "bloques": [
+    {
+     "p": "Tu presencia en línea comunica quién eres a nivel profesional."
+    },
+    {
+     "ul": [
+      "Qué sabes hacer.",
+      "Qué te interesa.",
+      "A quién quieres dirigirte.",
+      "Qué prefieres mantener en privado."
+     ]
+    }
+   ]
+  },
+  "Tu propuesta": {
+   "bloques": [
+    {
+     "p": "Redacta una presentación de dos frases."
+    },
+    {
+     "ul": [
+      "Di a qué te dedicas o qué estudias.",
+      "Añade qué aportas con un ejemplo.",
+      "Evita exageraciones.",
+      "Léela en voz alta y simplifícala."
+     ]
+    }
+   ]
+  },
+  "Perfiles y portfolio": {
+   "bloques": [
+    {
+     "p": "Un portfolio reúne muestras de tu trabajo."
+    },
+    {
+     "ul": [
+      "Pocas piezas y bien explicadas.",
+      "Tu papel en cada proyecto.",
+      "Solo contenido que tengas derecho a publicar.",
+      "Mensaje coherente entre perfiles."
+     ]
+    }
+   ]
+  },
+  "Privacidad y reputación": {
+   "bloques": [
+    {
+     "p": "Lo publicado puede copiarse y permanecer."
+    },
+    {
+     "ul": [
+      "Revisa quién ve cada publicación.",
+      "Pide permiso antes de publicar a otras personas.",
+      "Busca tu nombre de vez en cuando.",
+      "Responde con calma o denuncia las suplantaciones."
+     ]
+    }
+   ]
+  },
+  "Repaso": {
+   "preguntas": [
+    {
+     "q": "¿Qué debe tener un portfolio?",
+     "o": [
+      "Muestras propias explicadas",
+      "Trabajos de otros como tuyos",
+      "Todos tus archivos"
+     ],
+     "ok": 0,
+     "e": "Calidad, autoría y contexto."
+    },
+    {
+     "q": "Antes de publicar una foto de otra persona, ¿qué haces?",
+     "o": [
+      "Pedir permiso",
+      "Etiquetarla sin avisar",
+      "Añadir su dirección"
+     ],
+     "ok": 0,
+     "e": "Su imagen es un dato personal."
+    },
+    {
+     "q": "¿Qué ayuda a una presencia coherente?",
+     "o": [
+      "Un mensaje claro y compatible entre perfiles",
+      "Cambiar de nombre cada día",
+      "Publicar datos privados"
+     ],
+     "ok": 0,
+     "e": "Facilita entender qué ofreces."
+    }
+   ]
+  }
+ }
+}

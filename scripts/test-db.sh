@@ -7,6 +7,7 @@ case "${PGHOST:-}" in localhost|127.0.0.1|/*) ;; *) echo "PGHOST debe ser local 
 DB="placetaedu_test_$$"
 q() { PGOPTIONS='-c client_min_messages=warning' psql -X -q -v ON_ERROR_STOP=1 "$@"; }
 limpia() { q -d postgres -c "drop database if exists $DB" -c 'drop role if exists anon' -c 'drop role if exists authenticated' -c 'drop role if exists service_role' >/dev/null; }
+q -d postgres -c 'select 1' >/dev/null || { echo "No se puede conectar con PostgreSQL." >&2; exit 2; }
 if [ "$(q -d postgres -Atc "select count(*) from pg_roles where rolname in ('anon','authenticated','service_role')")" != 0 ]; then
   echo "Ya existen roles de Supabase en este servidor: usa un PostgreSQL desechable." >&2; exit 2; fi
 q -d postgres -c "create database $DB"; trap limpia EXIT

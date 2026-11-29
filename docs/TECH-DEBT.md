@@ -26,4 +26,4 @@
 | TECH-025 | Los códigos de certificado tienen 24 bits y `verify_certificate` es anónima y devuelve el nombre: limitar peticiones y valorar códigos más largos antes de publicar. | Alta | Art. 19 |
 | TECH-027 | Un instructor puede publicar cursos de cualquier modalidad y audiencia: decidir si requiere aprobación. Tope de correo sin bloqueo ante ejecuciones simultáneas de `claim_email_batch`. | Media | Art. 55 |
 | TECH-028 | Campus: faltan entrega de laboratorios, administración, creación de cursos y contenidos por el instructor, edición de un examen ya guardado (se reescribe entero) y bancos de preguntas reales. | Alta | Art. 13 |
-| TECH-029 | Contenidos: solo los tres cursos abiertos del catálogo público tienen borrador, sin revisión pedagógica, imágenes ni vídeos. Los demás cursos no tienen contenido. | Alta (bloquea publicar) | Art. 13 |
+| TECH-029 | Contenidos: los cursos abiertos y por convenio (incluidos los de Placeta Joven) tienen borrador, sin revisión pedagógica, imágenes ni vídeos. Los cursos Cisco no tienen contenido. | Alta (bloquea publicar) | Art. 13 |
