@@ -18,6 +18,8 @@
     "build": "node scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
     "test:db": "bash scripts/test-db.sh",
+    "gmail:conectar": "node --env-file-if-exists=.env.local scripts/gmail-conectar.mjs",
+    "gmail:probar": "node --env-file-if-exists=.env.local scripts/gmail-probar.mjs",
     "check": "npm run lint && npm run build && npm test"
   }
 }

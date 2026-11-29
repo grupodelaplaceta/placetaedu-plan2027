@@ -143,3 +143,72 @@ select t_como('00000000-0000-0000-0000-00000000000a');
 select t_ok((select count(*) >= 0 from my_calendar), 'el alumnado puede consultar su calendario');
 reset role;
 select t_ok((select count(distinct a.course_id) >= 3 from quiz_questions q join activities a on a.id = q.activity_id), 'tres cursos con cuestionarios');
+
+-- Correo: de punta a punta (disparadores, cola, topes y funciones del servidor)
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000d1', 'marta@ejemplo.org'), ('00000000-0000-0000-0000-0000000000e1', 'admin@ejemplo.org');
+insert into public.user_roles values ('00000000-0000-0000-0000-0000000000e1', 'admin');
+insert into public.courses (id, slug, title, summary, modality, status, hours) values
+  ('10000000-0000-0000-0000-0000000000a1', 'correo-notas', 'Correo y notas', 's', 'open', 'published', 10),
+  ('10000000-0000-0000-0000-0000000000a2', 'correo-cisco', 'Redes de prueba', 's', 'cisco', 'published', 20);
+insert into public.modules (id, course_id, position, title) values ('50000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-0000000000a1', 0, 'Modulo uno');
+insert into public.activities (id, course_id, module_id, position, kind, title, graded, weight) values
+  ('20000000-0000-0000-0000-0000000000a1', '10000000-0000-0000-0000-0000000000a1', '50000000-0000-0000-0000-000000000001', 0, 'lab', 'Practica', true, 100);
+insert into public.enrollments (id, course_id, user_id, status) values
+  ('60000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-0000000000a1', '00000000-0000-0000-0000-0000000000d1', 'active'),
+  ('60000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-0000000000a2', '00000000-0000-0000-0000-0000000000d1', 'active');
+delete from public.email_outbox;
+insert into public.activity_progress (user_id, activity_id, score) values ('00000000-0000-0000-0000-0000000000d1', '20000000-0000-0000-0000-0000000000a1', 80);
+select t_ok((select count(*) = 1 from email_outbox where template = 'notas_modulo' and priority = 2 and payload ->> 'modulo' = 'Modulo uno'), 'la nota de modulo entra en la cola');
+select set_config('request.jwt.claims', '{"role":"service_role"}', false);
+select t_ok(issue_certificate('60000000-0000-0000-0000-000000000001') is not null, 'el servidor emite el certificado');
+select issue_certificate('60000000-0000-0000-0000-000000000001');
+select t_ok((select count(*) = 1 from email_outbox where template = 'certificado' and priority = 1 and payload ->> 'codigo' like 'PEDU-%'), 'un solo correo de certificado aunque se pida dos veces');
+select t_como('00000000-0000-0000-0000-0000000000e1', '{"aal":"aal2"}');
+select staff_cisco_update('60000000-0000-0000-0000-000000000002', 'active', 'marta@ejemplo.org', 'Clase 1', null);
+select t_ok((select count(*) = 1 from email_outbox where template = 'cisco_alta' and priority = 1), 'el alta Cisco entra en la cola');
+
+set role authenticated;
+select t_como('00000000-0000-0000-0000-0000000000d1');
+select t_ok(t_falla('select * from claim_email_batch(10, 100, 0)'), 'un cliente no reclama correos');
+select t_ok(t_falla($q$select email_set_reminders(auth.uid(), false)$q$), 'un cliente no usa la funcion de baja del servidor');
+select t_ok((select count(*) = 0 from email_outbox), 'un cliente no lee la cola');
+reset role;
+
+select set_config('request.jwt.claims', '{"role":"service_role"}', false);
+-- tope diario y prioridades
+create temp table lote as select * from claim_email_batch(10, 2, 0);
+select t_ok((select count(*) = 2 and bool_and(priority = 1) from lote), 'el tope se respeta y salen primero los urgentes');
+select t_ok((select count(*) = 0 from claim_email_batch(10, 2, 0)), 'con el tope agotado no se reclama nada mas');
+select email_mark((select id from lote order by id limit 1), 'sent', null);
+select email_release((select id from lote order by id desc limit 1), now() + interval '6 hours');
+select t_ok((select count(*) = 1 from email_outbox where status = 'queued' and attempts = 0 and not_before > now() + interval '5 hours'), 'liberar devuelve a la cola sin gastar intento');
+create temp table lote2 as select * from claim_email_batch(10, 100, 0);
+select t_ok((select count(*) = 1 from lote2), 'lo aplazado no sale antes de tiempo');
+select email_mark((select id from lote2), 'retry', 'fallo');
+select t_ok((select status = 'queued' and not_before > now() and error = 'fallo' from email_outbox where id = (select id from lote2)), 'el reintento espera');
+update email_outbox set not_before = now() where status = 'queued';
+select count(*) from claim_email_batch(10, 100, 0);
+update email_outbox set claimed_at = now() - interval '20 minutes' where status = 'sending';
+select t_ok(email_requeue_stuck() = 2, 'recupera los envios atascados');
+delete from email_outbox;
+
+-- recordatorios
+update enrollments set status = 'cancelled' where user_id <> '00000000-0000-0000-0000-0000000000d1';
+update enrollments set last_activity_at = now() - interval '11 days' where id = '60000000-0000-0000-0000-000000000002';
+select t_ok(enqueue_inactivity_reminders(10, 3) = 1, 'genera el recordatorio por inactividad');
+select t_ok(enqueue_inactivity_reminders(10, 3) = 0, 'no lo duplica');
+insert into email_outbox (user_id, template, priority, status, sent_at) values ('00000000-0000-0000-0000-0000000000d1', 'certificado', 1, 'sent', now());
+select t_ok((select count(*) = 0 from claim_email_batch(10, 2, 1)), 'los recordatorios respetan la reserva para urgentes');
+delete from email_outbox where template = 'certificado';
+update email_outbox set status = 'sent', sent_at = now() - interval '11 days';
+-- vuelve a entrar y se queda inactiva otra vez: debe poder avisarse de nuevo
+update enrollments set reminders_sent = 0, last_reminder_at = null, last_activity_at = now() - interval '10 days 1 hour' where id = '60000000-0000-0000-0000-000000000002';
+select t_ok(enqueue_inactivity_reminders(10, 3) = 1, 'tras volver a entrar, una nueva inactividad genera otro aviso');
+select email_set_reminders('00000000-0000-0000-0000-0000000000d1', false);
+select t_ok((select count(*) = 0 from claim_email_batch(10, 100, 0)), 'tras darse de baja no sale el recordatorio que estaba en cola');
+select t_ok((select count(*) = 1 from email_outbox where status = 'cancelled'), 'queda cancelado');
+select email_set_reminders('00000000-0000-0000-0000-0000000000d1', true);
+update enrollments set reminders_sent = 0, last_reminder_at = null, last_activity_at = now() - interval '12 days' where id = '60000000-0000-0000-0000-000000000002';
+select t_ok(enqueue_inactivity_reminders(10, 3) = 1, 'al reactivarlos vuelve a avisar');
+update enrollments set last_activity_at = now() where id = '60000000-0000-0000-0000-000000000002';
+select t_ok((select count(*) = 0 from claim_email_batch(10, 100, 0)), 'si ha vuelto a entrar, el aviso pendiente no sale');

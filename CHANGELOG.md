@@ -2,6 +2,11 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+### Correo (Gmail)
+- `npm run gmail:conectar` y `npm run gmail:probar` para conectar la cuenta y enviar correos de ejemplo.
+- Pruebas de la cola de punta a punta en la base de datos.
+- Corregido: un problema de permisos descartaba los correos; un fallo al anotar marcaba como fallido un correo enviado; un fallo al leer el logo no se reintentaba; sin límite de tiempo por ejecución.
+- `0010_correo.sql` (propuesta, sin aprobar): los recordatorios vuelven a generarse tras una nueva inactividad, se cancelan si ya no proceden y el tope diario resiste ejecuciones simultáneas.
 ### Placeta Joven
 - Componente `<placeta-cursos>`, especificación OpenAPI, página de ejemplo y `npm run serve` para probar la API en local.
 ### Campus autenticado

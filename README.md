@@ -70,3 +70,6 @@ Google y PlacetaID (acceso), Cisco Networking Academy (matrícula y certificados
 Contacto: malegre@laplaceta.org. Este repositorio debe ser **privado**: si se hace público, sustituir el DIP por un contacto institucional (Art. 38).
 
 Para notificar una vulnerabilidad, consulta [SECURITY.md](SECURITY.md).
+
+## Correo
+Conexión y prueba de Gmail: `npm run gmail:conectar` y `npm run gmail:probar` (ver `docs/EMAIL.md`).

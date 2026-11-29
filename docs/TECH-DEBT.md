@@ -16,7 +16,7 @@
 | TECH-018 | Límite de peticiones (rate limiting) para `/pathways` y para el canje de códigos en el borde de Vercel. | Alta | Art. 19 |
 | TECH-019 | Roles de equipo con mínimo privilegio y doble aprobación para conceder `admin`. | Media | Art. 55 |
 | TECH-021 | Entregabilidad del correo: SPF, DKIM y DMARC del dominio emisor, y alias de envío en Gmail. | Alta | Art. 26 |
-| TECH-022 | Probar el envío con credenciales reales de Gmail (certificado con PDF, alta Cisco, notas, recordatorio) y revisar cómo se ve en Gmail, Outlook y móvil. | Alta | Art. 57 |
+| TECH-022 | Probar el envío con credenciales reales de Gmail (`npm run gmail:conectar` y `gmail:probar`) (certificado con PDF, alta Cisco, notas, recordatorio) y revisar cómo se ve en Gmail, Outlook y móvil. | Alta | Art. 57 |
 | TECH-023 | Pantalla de consentimiento interna de Google (el token de refresco no debe caducar) y rotación de credenciales. | Media | Art. 21 |
 | TECH-024 | Subida real de logos de centros a Supabase Storage desde el panel (hoy solo en memoria en la demostración) y pruebas de las políticas de `center-logos`. | Media | Art. 22 |
 | TECH-011 | Integrar PlacetaID (plid26, `id.laplaceta.org`): alta como solicitante, `client_id`, `redirect_uri` y uso del DIP como identidad. | Alta | Art. 14 |
@@ -25,6 +25,7 @@
 | TECH-013 | Recompensas en Pz y becas sobre la matrícula: dependen de Banco de La Placeta y RSP. Al activarlas, reevaluar a nivel 3 (ADR 0002). | Alta | Art. 6 |
 | TECH-014 | Alinear los textos legales (UE y España) con los vigentes del Grupo en el BOLP, preferiblemente consumiéndolos desde su fuente en el build. Falta la dirección o el formato del BOLP. Ver `docs/LEGAL-SOURCES.md`. | Alta (bloquea publicar) | Art. 26 |
 | TECH-025 | Los códigos de certificado tienen 24 bits y `verify_certificate` es anónima y devuelve el nombre: limitar peticiones y valorar códigos más largos antes de publicar. | Alta | Art. 19 |
-| TECH-027 | Un instructor puede publicar cursos de cualquier modalidad y audiencia: decidir si requiere aprobación. Tope de correo sin bloqueo ante ejecuciones simultáneas de `claim_email_batch`. | Media | Art. 55 |
+| TECH-027 | Un instructor puede publicar cursos de cualquier modalidad y audiencia: decidir si requiere aprobación. El bloqueo del tope de correo está en `0010` (propuesta, sin prueba de concurrencia). | Media | Art. 55 |
 | TECH-028 | Campus: faltan entrega de laboratorios, administración, creación de cursos y contenidos por el instructor, edición de un examen ya guardado (se reescribe entero) y bancos de preguntas reales. | Alta | Art. 13 |
 | TECH-029 | Contenidos: los cursos abiertos y por convenio (incluidos los de Placeta Joven) tienen borrador, sin revisión pedagógica, imágenes ni vídeos. Los cursos Cisco no tienen contenido. | Alta (bloquea publicar) | Art. 13 |
+| TECH-031 | Nada emite certificados desde la web (`issue_certificate` sin llamadas): falta el botón de administración o la emisión automática. | Alta | Art. 13 |
