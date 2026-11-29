@@ -77,3 +77,9 @@ test('firma HS256 y ES256 verificables', () => {
   assert.ok(verify('sha256', Buffer.from(`${x}.${y}`), { key: k.publicKey, dsaEncoding: 'ieee-p1363' }, Buffer.from(z, 'base64url'))); assert.equal(parte(e, 0).kid, 'k1');
   assert.throws(() => firmaToken(UID, {}));
 });
+
+test('las claves nuevas de Supabase no se envian como token', async () => {
+  let h; const f = async (u, i) => { h = i.headers; return json([]); };
+  await sesion(pet('/api/auth/sesion', { headers: { cookie: `__Host-pe_sesion=${'a'.repeat(43)}` } }), { ...ENV, SUPABASE_SERVICE_ROLE_KEY: 'sb_secret_ficticia' }, f);
+  assert.equal(h.apikey, 'sb_secret_ficticia'); assert.equal(h.Authorization, undefined);
+});

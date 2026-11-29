@@ -12,7 +12,7 @@ Puede registrarse cualquier cuenta de Google con correo verificado. Menores de 1
 ## Configuración
 - Google Cloud: cliente OAuth de tipo **Aplicación web**; redirección `PUBLIC_SITE_URL/api/auth/callback` (en local, `http://localhost:3000/api/auth/callback`).
 - Variables (`.env.example`): `PUBLIC_SITE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` y la clave de firma.
-- Clave de firma: `SUPABASE_JWT_SECRET` (secreto heredado, HS256) o `SUPABASE_JWT_PRIVATE_JWK` (clave P-256 con `kid`, importada en las claves de firma de Supabase). El secreto heredado está en retirada: preferir la segunda. **Sin verificar contra un proyecto real.** La clave permite suplantar a cualquiera: solo en el servidor.
+- Clave de firma: `SUPABASE_JWT_SECRET` (secreto heredado, HS256) o `SUPABASE_JWT_PRIVATE_JWK` (clave P-256 con `kid`, importada en las claves de firma de Supabase). Supabase retirará las claves heredadas: preferir la segunda. `PUBLIC_SUPABASE_ANON_KEY` admite la clave `sb_publishable_…` y `SUPABASE_SERVICE_ROLE_KEY` la clave `sb_secret_…`. **Sin verificar contra un proyecto real.** La clave permite suplantar a cualquiera: solo en el servidor.
 - Aplicar `0001`–`0011` en orden.
 - Local: `npm run build:local && npm run serve`, y abrir `http://localhost:3000/campus.html`.
 

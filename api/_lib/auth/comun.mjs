@@ -1,4 +1,5 @@
 // Acceso propio: cookies, token corto para la base de datos y llamadas de servidor. Secretos solo desde el entorno.
+import { cabecerasSupabase } from '../supabase.mjs';
 import { createHash, createHmac, createPrivateKey, randomBytes, sign } from 'node:crypto';
 
 export const HORAS_SESION = 168;           // 7 dias
@@ -51,7 +52,7 @@ export const configurado = (env) => !!(sitio(env) && env.GOOGLE_CLIENT_ID && env
 export async function rpc(env, nombre, args, fetchImpl) {
   const key = env.SUPABASE_SERVICE_ROLE_KEY;
   const r = await fetchImpl(`${env.PUBLIC_SUPABASE_URL.replace(/\/$/, '')}/rest/v1/rpc/${nombre}`, { method: 'POST', signal: AbortSignal.timeout(8000),
-    headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+    headers: cabecerasSupabase(key, { 'Content-Type': 'application/json' }), body: JSON.stringify(args) });
   if (!r.ok) throw new Error(`RPC ${nombre}: ${r.status}`);
   const t = await r.text(); return t ? JSON.parse(t) : null;
 }

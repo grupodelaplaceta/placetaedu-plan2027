@@ -1,5 +1,6 @@
 // Proceso de envio de la cola de correos. Prioridad 1 y 2 primero; los recordatorios (prioridad 3, aplazables) solo usan lo que sobra
 // del tope diario menos una reserva para urgentes. Lo que no cabe se queda en cola para otro dia.
+import { cabecerasSupabase } from '../supabase.mjs';
 import { buildMime, rawGmail } from './mime.mjs';
 import { createGmail, QuotaError, AuthError, SendError } from './gmail.mjs';
 import { render } from './templates.mjs';
@@ -16,10 +17,10 @@ export function config(env) {
 function supabase(env, fetchImpl) {
   const base = String(env.PUBLIC_SUPABASE_URL || '').replace(/\/$/, ''), key = env.SUPABASE_SERVICE_ROLE_KEY;
   if (!/^https:\/\//.test(base) || !key) throw new AuthError('Falta la configuracion de Supabase en el entorno');
-  const h = { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' };
+  const h = cabecerasSupabase(key, { 'Content-Type': 'application/json' });
   return {
     async rpc(nombre, args = {}) { const r = await fetchImpl(`${base}/rest/v1/rpc/${nombre}`, { method: 'POST', headers: h, body: JSON.stringify(args) }); const t = await r.text(); if (!r.ok) throw new Error(`RPC ${nombre}: ${r.status}`); return t ? JSON.parse(t) : null; },
-    async logo(path) { if (!LOGO.test(path || '')) return null; const r = await fetchImpl(`${base}/storage/v1/object/center-logos/${path}`, { headers: { apikey: key, Authorization: `Bearer ${key}` } }); if (r.status >= 500 || r.status === 429) throw new SendError('No se pudo leer el logo del centro', { status: r.status, retry: true }); return r.ok ? Buffer.from(await r.arrayBuffer()) : null; }
+    async logo(path) { if (!LOGO.test(path || '')) return null; const r = await fetchImpl(`${base}/storage/v1/object/center-logos/${path}`, { headers: cabecerasSupabase(key) }); if (r.status >= 500 || r.status === 429) throw new SendError('No se pudo leer el logo del centro', { status: r.status, retry: true }); return r.ok ? Buffer.from(await r.arrayBuffer()) : null; }
   };
 }
 
