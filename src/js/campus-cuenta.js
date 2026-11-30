@@ -10,7 +10,7 @@ export async function vistaCuenta(caja, { client, el, p, boton, aviso, repinta }
     boton(e?.vinculado ? 'Actualizar PlacetaID' : 'Vincular PlacetaID', ir, 'btn main sm')));
   if (!e?.vinculado) return;
   caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Cuenta para mi PostBeca' }), p(e.cuenta ? `Cuenta elegida: ${e.cuenta}` : 'Todavía no has elegido cuenta.'),
-    p('La PostBeca la asigna la administración según presupuesto: superar un curso no garantiza su importe.', 'mut'),
+    p('La PostBeca la asigna la administración según presupuesto: solo cuenta lo aprobado (módulos y examen final; hasta 300 Pz por curso, 200 Pz los de Cisco). Aprobar no garantiza el abono.', 'mut'),
     boton(e.cuenta ? 'Cambiar de cuenta' : 'Elegir cuenta', async () => {
       const ventana = window.open('about:blank', 'placeta-cuentas', 'width=440,height=700');   // dentro del clic, para que no se bloquee
       if (!ventana) { aviso('Permite las ventanas emergentes para elegir tu cuenta.', true); return; }

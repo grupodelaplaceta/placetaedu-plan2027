@@ -48,5 +48,5 @@ test('el token solo lleva aal2 si la base lo confirma; sin la actualizacion se e
 });
 test('la actualizacion compartida esta al dia', () => {
   assert.equal(readFileSync(new URL('../supabase/compartida/actualizar-todo.sql', import.meta.url), 'utf8'), completa());
-  for (const n of ['0012', '0013', '0014', '0015']) assert.equal(readFileSync(new URL(`../supabase/compartida/actualizar-${n}.sql`, import.meta.url), 'utf8'), actualizacion(n));
+  for (const n of ['0012', '0013', '0014', '0015', '0016']) assert.equal(readFileSync(new URL(`../supabase/compartida/actualizar-${n}.sql`, import.meta.url), 'utf8'), actualizacion(n));
 });

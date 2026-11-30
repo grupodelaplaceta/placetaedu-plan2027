@@ -41,7 +41,7 @@ function ajusta(nombre, sql) {
 
 const FUNCIONES_SERVIDOR = ['auth_session_aal(text)', 'auth_mfa_start(text, text)', 'auth_mfa_attempt(text)', 'auth_mfa_success(text, bigint)'];
 const SERVIDOR_0014 = ['auth_placetaid_link(text, text, text, timestamptz)', 'auth_placetaid_login(text, text, timestamptz, text, int)', 'auth_account_context(text)', 'auth_selector_set(text, text)', 'auth_account_save(text, text, text, text)', 'postbeca_admin(text)', 'postbeca_list(text)', 'postbeca_claim(text, uuid, uuid, numeric)', 'postbeca_update(text, uuid, text, numeric, uuid, text)'];
-const servidor = { '0012': FUNCIONES_SERVIDOR, '0014': SERVIDOR_0014, '0015': ['postbeca_list(text)'] };
+const servidor = { '0012': FUNCIONES_SERVIDOR, '0014': SERVIDOR_0014, '0015': ['postbeca_list(text)'], '0016': ['postbeca_list(text)'] };
 const ajustaPermisos = (n) => (servidor[n] ? `revoke execute on function ${servidor[n].map((f) => 'placetaedu.' + f).join(', ')} from edu_user;\n` : '');
 // Un solo archivo que aplica las actualizaciones que falten, sin tocar las ya aplicadas.
 export function completa() {
@@ -69,7 +69,8 @@ const ACTUALIZACIONES = {
   '0012': ['0012_admin_mfa.sql', 'segundo factor y panel', 'sessions', 'mfa'],
   '0013': ['0013_centros.sql', 'centros e instructores', 'mfa', 'centers'],
   '0014': ['0014_postbecas.sql', 'PlacetaID y PostBecas', 'centers', 'postbecas'],
-  '0015': ['0015_fondos_curso.sql', 'fondo de cada curso', 'postbecas', 'course_funds']
+  '0015': ['0015_fondos_curso.sql', 'fondo de cada curso', 'postbecas', 'course_funds'],
+  '0016': ['0016_postbeca_modulos.sql', 'PostBeca por modulos', 'course_funds', 'postbecas_matricula_estado']
 };
 export function actualizacion(n) {
   const [archivo, que, previa, nueva] = ACTUALIZACIONES[n];

@@ -2,6 +2,7 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+- La PostBeca se paga por módulos y examen final aprobados (máximo 300 Pz por curso) y 200 Pz por curso Cisco confirmado. `0016_postbeca_modulos.sql` propuesta, sin aplicar.
 - Cada curso de Placeta Joven guarda su fondo PostBecas y un importe habitual; los pagos lo usan. `0015_fondos_curso.sql` propuesta, sin aplicar.
 - PlacetaID: vincular el DIP y entrar en la misma cuenta. Elección de cuenta con Placeta One. Pago de PostBecas desde el panel y marca manual de Placeta Joven. `0014_postbecas.sql` propuesta, sin aplicar; `actualizar-todo.sql` para instalaciones existentes. Ver `docs/POSTBECAS.md`.
 - Campus en móvil con aspecto de aplicación (barra inferior y hoja «Más») e instalable en la pantalla de inicio (manifiesto, sin modo sin conexión).
