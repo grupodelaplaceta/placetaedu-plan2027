@@ -107,6 +107,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/img/miniaturas/:archivo", "destination": "/img/miniaturas/generica.png" },
     {
       "source": "/pathways",
       "destination": "/api/pathways"

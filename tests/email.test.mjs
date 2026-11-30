@@ -52,7 +52,7 @@ const datos = {
   aviso: { ...base, titulo: 'Nueva convocatoria abierta', texto: 'Ya puedes apuntarte.\nDesde tu campus.' },
   matricula: { ...base, curso: 'Fundamentos de redes', horas: 20, fecha: '2026-11-30' },
   nota_final: { ...base, curso: 'Fundamentos de redes', nota: 82, minimo: 60, superado: true },
-  boletin: { ...base, comercial: true, urlBaja: '#baja', cursos: [{ titulo: 'Fundamentos de redes', resumen: 'Cómo se conectan los equipos.', slug: 'fundamentos-de-redes' }, { titulo: 'Seguridad digital', resumen: 'Protege tus cuentas.', slug: 'seguridad-digital' }, { titulo: 'Programación inicial', resumen: 'Tus primeros programas.', slug: 'programacion' }] },
+  boletin: { ...base, comercial: true, urlBaja: '#baja', cursos: [{ titulo: 'Fundamentos de redes', resumen: 'Cómo se conectan los equipos.', slug: 'fundamentos-de-redes' }, { titulo: 'Seguridad digital', resumen: 'Protege tus cuentas.', slug: 'seguridad-digital-basica' }, { titulo: 'Programación inicial', resumen: 'Tus primeros programas.', slug: 'introduccion-a-la-programacion' }] },
   mensaje: { ...base, asunto: 'Reunión de instructores', texto: 'Nos vemos el viernes.', comercial: false },
   cisco_alta: { ...base, curso: 'Fundamentos de redes', usuario: 'marta@example.org', clase: 'Redes · IES', fecha: '2026-11-18' },
   notas_modulo: { ...base, curso: 'Fundamentos de redes', modulo: 'Direccionamiento', nota: 80, minimo: 60, modo: 'auto', actividades: [{ titulo: 'Test', peso: 10, nota: 80 }, { titulo: 'Lab', peso: 20, nota: null }] }
@@ -143,4 +143,12 @@ test('promociones: identificadas, con baja de un clic; un mensaje de servicio no
   }
   const s = render('mensaje', datos.mensaje);
   assert.ok(!/Publicidad|Darme de baja/.test(s.subject + s.html)); assert.deepEqual(s.headers, {});
+});
+test('boletin: cada curso lleva su miniatura PNG y los publicados tienen archivo propio', async () => {
+  const { existsSync, readFileSync } = await import('node:fs');
+  const r = render('boletin', datos.boletin);
+  for (const c of datos.boletin.cursos) assert.ok(r.html.includes(`/img/miniaturas/${c.slug}.png`), c.slug);
+  const cursos = JSON.parse(readFileSync(new URL('../src/data/courses.json', import.meta.url)));
+  for (const c of [].concat(cursos.courses || cursos)) assert.ok(existsSync(new URL(`../src/img/miniaturas/${c.slug}.png`, import.meta.url)), `falta la miniatura de ${c.slug}: ejecuta scripts/miniaturas.py`);
+  assert.ok(existsSync(new URL('../src/img/miniaturas/generica.png', import.meta.url)));
 });

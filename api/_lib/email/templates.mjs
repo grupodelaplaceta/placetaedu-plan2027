@@ -155,7 +155,9 @@ export function notaFinal(d) {
 /* 8. Boletin de cursos nuevos (promocional) */
 export function boletin(d) {
   const cursos = (d.cursos || []).slice(0, 12), url = `${site(d)}/index.html`, baja = promocion(d);
-  const ficha = (c) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 12px"><tr><td class="soft" bgcolor="${C.soft}" style="border-radius:14px;padding:16px 18px"><a class="tx" href="${h(site(d))}/cursos/${h(encodeURIComponent(c.slug))}.html" style="font:700 17px ${DISP};color:${C.ink}">${h(c.titulo)}</a><div class="mu" style="margin-top:6px;font:400 14px/1.5 ${SANS};color:${C.mute}">${h(c.resumen)}</div></td></tr></table>`;
+  // Miniatura PNG del curso (si no tiene, el sitio sirve la generica).
+  const ficha = (c) => { const enlace = `${h(site(d))}/cursos/${h(encodeURIComponent(c.slug))}.html`;
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px"><tr><td style="font-size:0;line-height:0"><a href="${enlace}"><img src="${h(site(d))}/img/miniaturas/${h(encodeURIComponent(c.slug))}.png" width="536" alt="${h(c.titulo)}" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:14px 14px 0 0"></a></td></tr><tr><td class="soft" bgcolor="${C.soft}" style="border-radius:0 0 14px 14px;padding:16px 18px"><a class="tx" href="${enlace}" style="font:700 17px ${DISP};color:${C.ink}">${h(c.titulo)}</a><div class="mu" style="margin-top:6px;font:400 14px/1.5 ${SANS};color:${C.mute}">${h(c.resumen)}</div></td></tr></table>`; };
   const html = layout({ d, titulo: 'Cursos nuevos en PlacetaEDU', subtitulo: 'Comunicación promocional', preheader: cursos.map((c) => c.titulo).join(' · '), pieExtra: baja.pie,
     cuerpo: p(`Hola, ${h(nombre1(d.nombre))}:`) + p('Estas son las últimas incorporaciones al catálogo:') + cursos.map(ficha).join(''), cta: ['Ver el catálogo', url] });
   return { subject: `Publicidad · Cursos nuevos en PlacetaEDU (${cursos.length})`, html, headers: baja.headers,

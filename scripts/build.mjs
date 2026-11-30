@@ -134,7 +134,7 @@ export function build() {
     'aviso': ['aviso', { ...base, titulo: 'Nueva convocatoria abierta', texto: 'Ya puedes apuntarte desde tu campus.' }],
     'matricula': ['matricula', { ...base, curso: 'Fundamentos de redes', horas: 20, fecha: '2026-11-30' }],
     'nota-final': ['nota_final', { ...base, curso: 'Fundamentos de redes', nota: 82, minimo: 60, superado: true }],
-    'boletin': ['boletin', { ...base, comercial: true, urlBaja: '#baja', cursos: [{ titulo: 'Fundamentos de redes', resumen: 'Cómo se conectan los equipos.', slug: 'fundamentos-de-redes' }, { titulo: 'Seguridad digital', resumen: 'Protege tus cuentas.', slug: 'seguridad-digital' }, { titulo: 'Programación inicial', resumen: 'Tus primeros programas.', slug: 'programacion' }] }],
+    'boletin': ['boletin', { ...base, comercial: true, urlBaja: '#baja', cursos: [{ titulo: 'Fundamentos de redes', resumen: 'Cómo se conectan los equipos.', slug: 'fundamentos-de-redes' }, { titulo: 'Seguridad digital', resumen: 'Protege tus cuentas.', slug: 'seguridad-digital-basica' }, { titulo: 'Programación inicial', resumen: 'Tus primeros programas.', slug: 'introduccion-a-la-programacion' }] }],
     'mensaje': ['mensaje', { ...base, asunto: 'Reunión de instructores', texto: 'Nos vemos el viernes.' }],
     'notas-modulo': ['notas_modulo', { ...base, curso: 'Fundamentos de redes', modulo: 'Introducción a las redes', nota: 80, minimo: 60, modo: 'auto', actividades: [{ titulo: 'Cuestionario: conceptos básicos', peso: 10, nota: 80 }, { titulo: 'Cuestionario: topologías', peso: 10, nota: 80 }] }]
   };

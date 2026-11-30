@@ -19,7 +19,7 @@ export function ejemplo(plantilla, site) {
     aviso: { titulo: 'Aviso de ejemplo', texto: 'Este es un aviso de ejemplo.' },
     matricula: { curso: 'Fundamentos de redes', horas: 20, fecha: '2026-11-30' },
     nota_final: { curso: 'Fundamentos de redes', nota: 82, minimo: 60, superado: true },
-    boletin: { comercial: true, urlBaja: '#baja', cursos: [{ titulo: 'Fundamentos de redes', resumen: 'Cómo se conectan los equipos.', slug: 'fundamentos-de-redes' }, { titulo: 'Seguridad digital', resumen: 'Protege tus cuentas.', slug: 'seguridad-digital' }, { titulo: 'Programación inicial', resumen: 'Tus primeros programas.', slug: 'programacion' }] },
+    boletin: { comercial: true, urlBaja: '#baja', cursos: [{ titulo: 'Fundamentos de redes', resumen: 'Cómo se conectan los equipos.', slug: 'fundamentos-de-redes' }, { titulo: 'Seguridad digital', resumen: 'Protege tus cuentas.', slug: 'seguridad-digital-basica' }, { titulo: 'Programación inicial', resumen: 'Tus primeros programas.', slug: 'introduccion-a-la-programacion' }] },
     mensaje: { asunto: 'Reunión de instructores', texto: 'Nos vemos el viernes.', comercial: false },
     notas_modulo: { modulo: 'Modulo de ejemplo', nota: 75, minimo: 50, modo: 'auto', actividades: [{ titulo: 'Actividad de ejemplo', peso: 100, nota: 75 }] }
   }[plantilla];
