@@ -37,5 +37,5 @@ test('app: version publicada, huella del APK y enlaces verificados coherentes', 
   const v = JSON.parse(readFileSync('src/app/version.json'));
   assert.equal(v.sha256, createHash('sha256').update(readFileSync('src/app/PlacetaEDU.apk')).digest('hex'));
   assert.match(readFileSync('android/version.properties', 'utf8'), new RegExp(`^VERSION_CODE=${v.versionCode}$`, 'm'));
-  assert.equal(JSON.parse(readFileSync('src/.well-known/assetlinks.json'))[0].target.package_name, 'org.laplaceta.edu');
+  assert.equal(JSON.parse(readFileSync('src/.well-known/assetlinks.json'))[0].target.package_name, 'org.laplaceta.org');
 });

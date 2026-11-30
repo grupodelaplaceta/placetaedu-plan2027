@@ -1,6 +1,6 @@
 # Ficha de Google Play · PlacetaEDU 26.27.1
 
-Paquete `org.laplaceta.edu` · versionCode 262701 · idioma: español (España) · categoría propuesta: Educación.
+Paquete `org.laplaceta.org` · versionCode 262701 · idioma: español (España) · categoría propuesta: Educación.
 
 ## Nombre (máx. 30)
 PlacetaEDU

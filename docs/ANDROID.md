@@ -1,4 +1,6 @@
-# App Android (org.laplaceta.edu)
+# App Android (org.laplaceta.org)
+
+El identificador de la app es `org.laplaceta.org` (el registrado en Play Console). Las clases Java y el esquema `org.laplaceta.edu://` de vuelta del acceso conservan ese nombre; no afectan a Play.
 
 WebView nativo sin dependencias que muestra https://edu.laplaceta.org. Android 7 o posterior.
 

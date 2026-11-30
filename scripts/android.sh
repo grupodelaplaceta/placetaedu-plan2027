@@ -16,7 +16,7 @@ aapt2 compile --dir "$R/android/res" -o "$T/res.zip"
 
 compila() {   # canal manifiesto salida_aapt [--proto-format]
   mkdir -p "$T/$1/gen" "$T/$1/clases"
-  aapt2 link ${4:-} -o "$3" -I "$ANDROID_JAR" --manifest "$2" --java "$T/$1/gen" "$T/res.zip" \
+  aapt2 link ${4:-} --custom-package org.laplaceta.edu -o "$3" -I "$ANDROID_JAR" --manifest "$2" --java "$T/$1/gen" "$T/res.zip" \
     --min-sdk-version 24 --target-sdk-version "$TARGET" --version-code "$(v VERSION_CODE)" --version-name "$(v VERSION_NAME)"
   javac -nowarn -encoding UTF-8 -source 8 -target 8 -bootclasspath "$ANDROID_JAR" -d "$T/$1/clases" \
     "$T/$1/gen/org/laplaceta/edu/R.java" "$R"/android/java/org/laplaceta/edu/*.java "$R/android/$1/org/laplaceta/edu"/*.java
