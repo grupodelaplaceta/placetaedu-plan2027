@@ -14,12 +14,21 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
   const [estado, modo] = leeCookie(request, site, 'pe_pid').split('.');
   const vuelve = (resultado, extra = []) => redirige(`${site}/campus.html?placetaid=${resultado}${modo === 'vincular' ? '#cuenta' : ''}`, [borra, ...extra]);
   const token = q.get('placetaid_token') || q.get('token') || '';
-  if (!estado || q.get('state') !== estado || !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token) || token.length > 4000) return vuelve('fallo');
+  const motivo = !estado ? 'sin_cookie' : !q.get('state') ? 'sin_state' : q.get('state') !== estado ? 'otro_state'
+    : !token ? 'sin_token' : !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token) || token.length > 4000 ? 'token_raro' : '';
+  if (motivo) {
+    // Solo los nombres de los parametros: nunca sus valores.
+    const nombres = [...q.keys()].map((k) => k.replace(/[^\w-]/g, '').slice(0, 30)).slice(0, 12).join(',');
+    console.error(`placetaid: retorno no valido (${motivo}); parametros: ${nombres || 'ninguno'}`);
+    return vuelve(motivo);
+  }
+  let paso = 'comprobar';
   try {
     const r = await llama(fetchImpl, `${urlPlacetaId(env)}/api/auth/session`, { headers: { Authorization: `Bearer ${token}` } });
     const p = r.datos?.registro, dip = String(p?.dip || '').toUpperCase();
     if (!r.ok || !p || p.banned || p.accesoComo === 'empresa') return vuelve('rechazado');
     if (!DIP.test(dip)) return vuelve('sin_dip');
+    paso = 'guardar';
     const caduca = caducidad(token, ahora());
     // Se cifra ligado al DIP: sirve igual al vincular y al entrar.
     const cifrado = guarda(token, dip, 'placetaid', env);
@@ -33,8 +42,8 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
     const entra = await rpc(env, 'auth_placetaid_login', { quien: dip, token: cifrado, caduca, nuevo_hash: sha256(nueva), horas: HORAS_SESION }, fetchImpl);
     return entra === true ? vuelve('dentro', [cookie(site, 'pe_sesion', nueva, HORAS_SESION * 3600)]) : vuelve('sin_vincular');
   } catch (e) {
-    console.error(`placetaid: ${String(e.message).slice(0, 200)}`);   // los mensajes no incluyen el token
-    return vuelve('fallo');
+    console.error(`placetaid (${paso}): ${String(e.message).slice(0, 200)}`);   // los mensajes no incluyen el token
+    return vuelve(paso === 'comprobar' ? 'sin_comprobar' : 'sin_guardar');
   }
 }
 export const GET = (r) => handle(r);

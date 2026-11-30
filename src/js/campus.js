@@ -200,7 +200,11 @@ async function cuestionario(caja, a, d) {
 
 const PLACETAID = { ok: ['PlacetaID vinculado.'], sin_vincular: ['Ese PlacetaID aún no está vinculado: entra con Google y vincúlalo en «PostBeca».', true], sin_dip: ['Tu PlacetaID no tiene DIP.', true],
   otro_dip: ['Esta cuenta ya está vinculada a otro DIP.', true], dip_en_uso: ['Ese DIP ya está vinculado a otra cuenta.', true], sin_sesion: ['Entra primero con Google para vincular PlacetaID.', true],
-  rechazado: ['PlacetaID no ha admitido este acceso.', true], no_configurado: ['PlacetaID aún no está configurado.', true], fallo: ['No se pudo completar el acceso con PlacetaID.', true] };
+  rechazado: ['PlacetaID no ha admitido este acceso.', true], no_configurado: ['PlacetaID aún no está configurado.', true], fallo: ['No se pudo completar el acceso con PlacetaID.', true],
+  ...Object.fromEntries(Object.entries({ sin_cookie: 'este navegador no conserva el inicio (empieza desde edu.laplaceta.org y termina en 10 minutos)', sin_state: 'PlacetaID no ha devuelto el código «state»',
+    otro_state: 'el código «state» devuelto no coincide', sin_token: 'PlacetaID no ha devuelto el acceso', token_raro: 'PlacetaID ha devuelto un acceso con un formato inesperado',
+    sin_comprobar: 'no se ha podido comprobar el acceso con el servidor de PlacetaID', sin_guardar: 'no se ha podido guardar el vínculo' })
+    .map(([k, t]) => [k, [`No se pudo completar el acceso con PlacetaID: ${t}.`, true]])) };
 function avisaPlacetaId() {
   const m = PLACETAID[new URLSearchParams(location.search).get('placetaid')];
   if (m) aviso(...m);

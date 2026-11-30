@@ -56,7 +56,7 @@ test('PlacetaID: entra solo si el DIP esta vinculado', async () => {
 test('PlacetaID: state ajeno, bloqueado, empresa o sin DIP no tocan la base', async () => {
   const i = await ida();
   const malo = await vuelta(pet(`/api/auth/placetaid/callback?state=otro&token=${TOKEN}`, { cookie: i.cookie }), ENV, red().fetchImpl);
-  assert.match(malo.headers.get('location'), /=fallo/);
+  assert.match(malo.headers.get('location'), /=otro_state/);
   for (const p of [{ banned: true }, { accesoComo: 'empresa' }, { dip: 'x' }]) {
     const n = red(['/api/auth/session', 'GET', registro(p)]);
     const r = await vuelta(pet(`/api/auth/placetaid/callback?state=${i.estado}&token=${TOKEN}`, { cookie: i.cookie }), ENV, n.fetchImpl);
