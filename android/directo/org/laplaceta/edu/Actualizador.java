@@ -29,6 +29,7 @@ import java.security.MessageDigest;
  */
 final class Actualizador {
     static final String ACCION = "org.laplaceta.edu.INSTALACION";
+    static final String CANAL = "directo";
     private static final long CADA = 6 * 60 * 60 * 1000L;
     private static final int MAXIMO = 60 * 1024 * 1024;
 

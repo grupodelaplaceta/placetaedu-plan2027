@@ -9,6 +9,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Build;
@@ -20,6 +21,7 @@ import android.util.Base64;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
 import android.webkit.URLUtil;
@@ -76,6 +78,17 @@ public class MainActivity extends Activity {
         raiz.addView(sinRed, lleno());
         splash = pantallaInicio();
         raiz.addView(splash, lleno());
+        // Android 15+ dibuja bajo las barras del sistema: se reserva su espacio (y el del teclado) con el color de la marca.
+        raiz.setBackgroundColor(getResources().getColor(R.color.marca));
+        if (Build.VERSION.SDK_INT >= 30) {
+            raiz.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
+                public WindowInsets onApplyWindowInsets(View v, WindowInsets w) {
+                    Insets i = w.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                    v.setPadding(i.left, i.top, i.right, i.bottom);
+                    return WindowInsets.CONSUMED;
+                }
+            });
+        }
         setContentView(raiz);
 
         String destino = enlace(getIntent());
@@ -175,10 +188,11 @@ public class MainActivity extends Activity {
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         s.setMediaPlaybackRequiresUserGesture(true);
-        s.setUserAgentString(s.getUserAgentString() + " PlacetaEDUApp/" + version());
+        // La web reconoce la app, su version y su canal por aqui: PlacetaEDUApp/1.1.0 (2; tienda)
+        s.setUserAgentString(s.getUserAgentString() + " PlacetaEDUApp/" + version() + " (" + codigo() + "; " + Actualizador.CANAL + ")");
         CookieManager.getInstance().setAcceptCookie(true);
         w.setWebViewClient(new WebViewClient() {
-            // Sin @Override: es de Android 7 (API 24, el minimo) y se compila contra la API 23.
+            @Override
             public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return navega(r.getUrl()); }
 
             @Override
@@ -376,6 +390,15 @@ public class MainActivity extends Activity {
     private static FrameLayout.LayoutParams lleno() { return new FrameLayout.LayoutParams(-1, -1); }
 
     private int px(int dp) { return Math.round(dp * getResources().getDisplayMetrics().density); }
+
+    @SuppressWarnings("deprecation")
+    private int codigo() {
+        try {
+            return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
 
     private String version() {
         try {

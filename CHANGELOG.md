@@ -3,6 +3,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 
+- App 26.27.1 (antes 1.1.0, sin publicar): API 36, AAB para Google Play sin autoactualización, control de versión en la web, acceso con aspecto de app, página de eliminación de cuenta y textos legales ampliados.
 - App Android `org.laplaceta.edu` 1.0.0: icono, pantalla de inicio, modo sin conexión, actualizaciones verificadas y acceso con Google por el navegador (`docs/ANDROID.md`).
 - Correos con modo oscuro y tipografías de marca; matrícula, calificación final, boletín mensual con consentimiento (registro, campus y avisos) y envío manual desde administración. El boletín muestra las miniaturas de los cursos. `0025_correos.sql` propuesta, sin aplicar.
 - PlacetaID v27: el retorno trae un código que el servidor canjea (nueva variable `PLACETAID_CLIENT_SECRET`). La elección de cuenta usa el comprobante de identidad de PlacetaID en el selector de Placeta One.

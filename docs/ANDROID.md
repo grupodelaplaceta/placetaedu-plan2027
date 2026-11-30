@@ -9,7 +9,8 @@ WebView nativo sin dependencias que muestra https://edu.laplaceta.org. Android 7
 
 ## Publicar una versión
 1. Subir `VERSION_CODE` y `VERSION_NAME` en `android/version.properties` (`MIN_CODE` para obligar).
-2. `PLACETAEDU_KEYSTORE=… PLACETAEDU_CLAVE=… scripts/android.sh` (genera `src/app/PlacetaEDU.apk` y `version.json`).
+2. `ANDROID_JAR=…/android-34.jar PLACETAEDU_KEYSTORE=… PLACETAEDU_CLAVE=… SALIDA=… scripts/android.sh`: genera el APK directo, `version.json` y el AAB de Google Play.
+   Si la versión va a Play, desplegar `version.json` (y sobre todo subir `MIN_CODE`) solo cuando Google la haya publicado.
 3. `npm run check`, confirmar y desplegar.
 
 La app comprueba `version.json` al abrirse (como mucho cada 6 h) y desde «Actualizar app». Verifica la huella SHA-256 y Android exige la misma firma.
@@ -17,6 +18,16 @@ La app comprueba `version.json` al abrirse (como mucho cada 6 h) y desde «Actua
 ## Firma
 El almacén `placetaedu.jks` y su contraseña **no están en el repositorio**. Guardarlos con copia de seguridad: sin ellos no se puede actualizar la app instalada. Huella publicada en `src/.well-known/assetlinks.json`.
 
+## Dos variantes
+- Directa (`android/directo`): se actualiza sola.
+- Google Play (`android/tienda`): sin `REQUEST_INSTALL_PACKAGES`; «Actualizar» abre la tienda.
+
+La web detecta la app por el agente `PlacetaEDUApp/<versión> (<código>; <canal>)`, bloquea si el código es menor que `minimo` y avisa si es menor que `versionCode` (`src/js/app.js`). Es una ayuda a la persona usuaria, no un control de seguridad.
+
 ## Pendiente
 - Probar en dispositivos reales.
-- Para Google Play: formato AAB, API de destino exigida y sin `REQUEST_INSTALL_PACKAGES` (actualiza la tienda).
+- El AAB se arma sin bundletool: Play Console lo valida al subirlo.
+- Con Play App Signing, añadir en `assetlinks.json` la huella del certificado de firma de Play.
+- `android.jar` de compilación: API 34 (stubs de Google, desde github.com/Sable/android-platforms; no se incluye en la app).
+
+Ficha de Play: `docs/PLAY_FICHA.md`; gráficos: `python3 scripts/play-graficos.py <salida>`.

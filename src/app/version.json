@@ -1,8 +1,8 @@
 {
-  "versionCode": 1,
-  "versionName": "1.0.0",
+  "versionCode": 262701,
+  "versionName": "26.27.1",
   "minimo": 1,
-  "notas": "Primera version de la app.",
+  "notas": "Acceso mas rapido, control de version y compatibilidad con Android 16.",
   "url": "https://edu.laplaceta.org/app/PlacetaEDU.apk",
-  "sha256": "969aba944aa544d3aac156f388eea710c54fb45670b101c517a94d72a34e6c11"
+  "sha256": "87f9780b37e0222fd12602c99d9e2c5b3a651e396a3e710330507ffd286bcab3"
 }
