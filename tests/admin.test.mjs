@@ -47,5 +47,5 @@ test('el token solo lleva aal2 si la base lo confirma; sin la actualizacion se e
   const sin = base(); assert.equal(await aal(async (u, i) => (String(u).endsWith('auth_session_aal') ? new Response('{}', { status: 404 }) : sin.f(u, i))), undefined);
 });
 test('la actualizacion compartida esta al dia', () => {
-  assert.equal(readFileSync(new URL('../supabase/compartida/actualizar-0012.sql', import.meta.url), 'utf8'), actualizacion());
+  for (const n of ['0012', '0013']) assert.equal(readFileSync(new URL(`../supabase/compartida/actualizar-${n}.sql`, import.meta.url), 'utf8'), actualizacion(n));
 });

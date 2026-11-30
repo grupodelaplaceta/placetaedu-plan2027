@@ -41,19 +41,23 @@ function ajusta(nombre, sql) {
 
 const FUNCIONES_SERVIDOR = ['auth_session_aal(text)', 'auth_mfa_start(text, text)', 'auth_mfa_attempt(text)', 'auth_mfa_success(text, bigint)'];
 // Actualizacion de una instalacion compartida ya hecha con 0001-0011.
-export function actualizacion() {
-  const sql = traslada(lee('supabase/migrations/0012_admin_mfa.sql'));
+const ACTUALIZACIONES = {
+  '0012': ['0012_admin_mfa.sql', 'segundo factor y panel', 'sessions', 'mfa'],
+  '0013': ['0013_centros.sql', 'centros e instructores', 'mfa', 'centers']
+};
+export function actualizacion(n) {
+  const [archivo, que, previa, nueva] = ACTUALIZACIONES[n];
+  const sql = traslada(lee(`supabase/migrations/${archivo}`));
   return revisa(`-- GENERADO por scripts/gen-compartida.mjs. No editar a mano.
--- Actualizacion 0012 (segundo factor y panel) del esquema "placetaedu". ESTADO: propuesta. Todo o nada.
+-- Actualizacion ${n} (${que}) del esquema "placetaedu". ESTADO: propuesta. Todo o nada.
 begin;
 do $$ begin
-  if to_regclass('placetaedu.sessions') is null then raise exception 'PlacetaEDU no esta instalado'; end if;
-  if to_regclass('placetaedu.mfa') is not null then raise exception 'La actualizacion 0012 ya esta aplicada'; end if;
+  if to_regclass('placetaedu.${previa}') is null then raise exception 'Falta la instalacion o la actualizacion anterior'; end if;
+  if to_regclass('placetaedu.${nueva}') is not null then raise exception 'La actualizacion ${n} ya esta aplicada'; end if;
 end $$;
 set local search_path = placetaedu, extensions;
 ${sql}
-revoke execute on function ${FUNCIONES_SERVIDOR.map((f) => 'placetaedu.' + f).join(', ')} from edu_user;
-commit;
+${n === '0012' ? `revoke execute on function ${FUNCIONES_SERVIDOR.map((f) => 'placetaedu.' + f).join(', ')} from edu_user;\n` : ''}commit;
 `);
 }
 function revisa(salida) {
@@ -112,5 +116,5 @@ commit;
 }
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   writeFileSync(join(ROOT, 'supabase/compartida/instalar.sql'), genera());
-  writeFileSync(join(ROOT, 'supabase/compartida/actualizar-0012.sql'), actualizacion());
+  for (const n of Object.keys(ACTUALIZACIONES)) writeFileSync(join(ROOT, `supabase/compartida/actualizar-${n}.sql`), actualizacion(n));
 }

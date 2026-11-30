@@ -2,7 +2,7 @@
 -- Actualizacion 0012 (segundo factor y panel) del esquema "placetaedu". ESTADO: propuesta. Todo o nada.
 begin;
 do $$ begin
-  if to_regclass('placetaedu.sessions') is null then raise exception 'PlacetaEDU no esta instalado'; end if;
+  if to_regclass('placetaedu.sessions') is null then raise exception 'Falta la instalacion o la actualizacion anterior'; end if;
   if to_regclass('placetaedu.mfa') is not null then raise exception 'La actualizacion 0012 ya esta aplicada'; end if;
 end $$;
 set local search_path = placetaedu, extensions;

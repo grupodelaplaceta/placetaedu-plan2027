@@ -2,7 +2,7 @@
 import { num, leePreguntas } from './campus-core.js';
 
 export async function vistaInstructor(caja, { client, yo, el, p, boton, aviso, repinta }) {
-  const [alumnado, cursos] = await Promise.all([client.rpc('instructor_roster'), client.select('courses', `owner_id=eq.${yo.id}&select=id,title&order=title`)]);
+  const [alumnado, cursos, imparte] = await Promise.all([client.rpc('instructor_roster'), client.select('courses', `owner_id=eq.${yo.id}&select=id,title&order=title`), client.rpc('my_teaching')]);
   caja.append(el('h2', { text: 'Mi alumnado' }));
   if (!alumnado.length) caja.append(p('Todavía no hay estudiantes en tus grupos o cursos.'));
   else caja.append(el('div', { class: 'tabla-wrap' }, el('table', { class: 't' },
@@ -10,8 +10,8 @@ export async function vistaInstructor(caja, { client, yo, el, p, boton, aviso, r
     ...alumnado.map((a) => el('tr', {}, ...[a.student, a.course_title, a.center_name || '—', `${a.units_done} de ${a.units_total}`, num(a.average ?? 0), a.passed ? 'Aprobado' : 'En curso'].map((t) => el('td', { text: t })))))));
 
   const calificables = alumnado.filter((a) => a.can_grade);
-  if (cursos.length) {
-    const ids = cursos.map((c) => c.id).join(',');
+  if (cursos.length || calificables.length) {
+    const ids = [...new Set([...cursos.map((c) => c.id), ...calificables.map((a) => a.course_id)])].join(',');
     const [actividades, examenes] = await Promise.all([
       client.select('activities', `course_id=in.(${ids})&graded=is.true&kind=neq.quiz&select=id,course_id,title&order=position`),
       client.select('exams', `course_id=in.(${ids})&select=id,course_id`)
@@ -48,12 +48,16 @@ export async function vistaInstructor(caja, { client, yo, el, p, boton, aviso, r
   if (cursos.length) editorExamen(caja, cursos, { client, el, p, boton, aviso });
 
   caja.append(el('h2', { text: 'Crear un grupo' }));
-  if (!cursos.length) { caja.append(p('Para crear grupos necesitas ser responsable de algún curso. Pídelo al equipo de PlacetaEDU.', 'mut')); return; }
-  const curso = el('select', { id: 'g-curso' }, ...cursos.map((c) => el('option', { value: c.id, text: c.title })));
+  if (!imparte.length) { caja.append(p('Todavía no tienes cursos asignados, ni propios ni de un centro adscrito. Pídelo al equipo de PlacetaEDU.', 'mut')); return; }
+  const curso = el('select', { id: 'g-curso' }, ...imparte.map((o, i) => el('option', { value: i, text: `${o.course_title} · ${o.center_name || 'Plataforma'}` })));
   const centro = el('input', { id: 'g-centro', maxlength: 160 }), plazas = el('input', { id: 'g-plazas', type: 'number', min: 1, max: 1000 }), salida = el('p', { class: 'res ok', role: 'status' });
-  caja.append(el('label', { for: 'g-curso', text: 'Curso' }), curso, el('label', { for: 'g-centro', text: 'Centro' }), centro, el('label', { for: 'g-plazas', text: 'Plazas (opcional)' }), plazas,
+  const libre = el('div', {}, el('label', { for: 'g-centro', text: 'Nombre del grupo o entidad' }), centro);
+  const ajusta = () => { libre.hidden = !!imparte[curso.value || 0].center_id; };
+  curso.addEventListener('change', ajusta); ajusta();
+  caja.append(el('label', { for: 'g-curso', text: 'Curso y centro' }), curso, libre, el('label', { for: 'g-plazas', text: 'Plazas (opcional)' }), plazas,
     el('p', {}, boton('Generar código', async () => {
-      const c = await client.rpc('create_group', { cid: curso.value, centro: centro.value, plazas: plazas.value ? Number(plazas.value) : null });
+      const o = imparte[curso.value || 0];
+      const c = await client.rpc('create_group', { cid: o.course_id, centro: o.center_name || centro.value, plazas: plazas.value ? Number(plazas.value) : null, centro_id: o.center_id });
       salida.textContent = `Código del grupo: ${c}. Cópialo ahora: no se puede volver a consultar.`;
     }, 'btn main sm')), salida);
 }

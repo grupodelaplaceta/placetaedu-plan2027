@@ -17,3 +17,9 @@ Resumen (indicadores y asuntos que requieren atención) · Usuarios y roles · C
 
 ## Pendiente
 Roles de equipo con menos privilegios (por ejemplo, solo Cisco o solo exámenes) para no repartir `admin` (TECH-019); doble aprobación para conceder `admin` (TECH-019); pruebas de autorización de todas las funciones con una base real (TECH-006).
+
+## Centros e instructores (`0013`, propuesta)
+- Instructor de centro: miembro de un centro activo; crea grupos de los cursos que el centro ofrece. El grupo lleva el nombre del centro.
+- Instructor de plataforma: asignado a cursos sueltos; crea grupos con un nombre libre (nunca el de un centro adscrito).
+- Cada instructor ve y califica actividades de sus grupos. Contenido y exámenes siguen siendo del responsable del curso o de administración.
+- Al quitar una asignación o desactivar un centro se pierde el acceso a esos grupos y sus códigos dejan de admitir altas; las matrículas se conservan.

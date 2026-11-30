@@ -290,3 +290,51 @@ select t_ok((select locked from auth_mfa_attempt(repeat('e', 64))), 'tras cinco 
 reset role;
 update public.sessions set mfa_until = now() - interval '1 second';
 select t_ok(not auth_session_aal(repeat('e', 64)), 'la elevacion caduca');
+
+-- Centros adscritos e instructores (0013). a: estudiante; se crean dos instructores nuevos.
+insert into public.users (id, google_sub, email, name) values
+  ('00000000-0000-0000-0000-000000000131', 'g131', 'c1@ejemplo.org', 'Instructor Centro'),
+  ('00000000-0000-0000-0000-000000000132', 'g132', 'c2@ejemplo.org', 'Instructora Plataforma'),
+  ('00000000-0000-0000-0000-000000000133', 'g133', 'c3@ejemplo.org', 'Alumno De Centro');
+insert into public.registrations (user_id, first_name, last_name, birth_date, terms_accepted_at)
+  select id, 'Nombre', 'Ficticio', date '2000-01-01', now() from public.users where id::text like '%-00000000013_';
+set role authenticated;
+select t_como('00000000-0000-0000-0000-0000000000e1', '{"aal":"aal2"}');
+select t_ok(t_falla($q$select admin_center_instructor(gen_random_uuid(), '00000000-0000-0000-0000-000000000131', true)$q$), 'solo instructores se asignan');
+select admin_grant_role('00000000-0000-0000-0000-000000000131', 'instructor');
+select admin_grant_role('00000000-0000-0000-0000-000000000132', 'instructor');
+select admin_create_center('Centro Adscrito Ficticio');
+create temp table z as select id from admin_centers() where name = 'Centro Adscrito Ficticio';
+grant select on z to authenticated;
+select admin_center_instructor((select id from z), '00000000-0000-0000-0000-000000000131', true);
+select admin_center_course((select id from z), (select id from courses where slug = 'introduccion-a-la-programacion'), true);
+select admin_course_instructor((select id from courses where slug = 'competencia-digital-para-el-empleo'), '00000000-0000-0000-0000-000000000132', true);
+select t_como('00000000-0000-0000-0000-000000000131');
+select t_ok(t_falla($q$select admin_create_center('Otro')$q$), 'un instructor no crea centros');
+select t_ok(t_falla('select * from center_instructors'), 'las asignaciones no se leen directamente');
+select t_ok((select count(*) = 1 and bool_and(center_name = 'Centro Adscrito Ficticio') from my_teaching()), 'el instructor de centro ve solo lo de su centro');
+select t_ok(t_falla($q$select create_group((select id from courses where slug = 'competencia-digital-para-el-empleo'), 'X centro', null, (select id from z))$q$), 'no crea grupos de cursos que el centro no ofrece');
+select t_ok(t_falla($q$select create_group((select id from courses where slug = 'introduccion-a-la-programacion'), 'X centro')$q$), 'ni fuera de su centro');
+create temp table cz as select create_group((select id from courses where slug = 'introduccion-a-la-programacion'), 'ignorado', 5, (select id from z)) c;
+grant select on cz to authenticated;
+select t_ok((select center_name = 'Centro Adscrito Ficticio' from groups where center_id = (select id from z)), 'el grupo lleva el nombre del centro');
+select t_como('00000000-0000-0000-0000-000000000132');
+select t_ok(t_falla($q$select create_group((select id from courses where slug = 'competencia-digital-para-el-empleo'), 'centro adscrito ficticio')$q$), 'nadie usa el nombre de un centro adscrito');
+select t_ok(create_group((select id from courses where slug = 'competencia-digital-para-el-empleo'), 'Grupo de plataforma') like 'PE-%', 'la instructora asignada crea grupos de su curso');
+select t_ok(t_falla($q$select create_group((select id from courses where slug = 'introduccion-a-la-programacion'), 'Otro', null, (select id from z))$q$), 'no usa un centro ajeno');
+select t_como('00000000-0000-0000-0000-000000000133');
+select redeem_enrollment_code((select c from cz));
+select t_como('00000000-0000-0000-0000-000000000131');
+select t_ok((select count(*) = 1 and bool_and(can_grade) from instructor_roster()), 've y califica al alumnado de su grupo');
+select t_como('00000000-0000-0000-0000-0000000000e1', '{"aal":"aal2"}');
+select admin_set_center_active((select id from z), false);
+select t_como('00000000-0000-0000-0000-000000000131');
+select t_ok((select count(*) = 0 from instructor_roster()) and (select count(*) = 0 from my_teaching()), 'con el centro desactivado pierde el acceso');
+select t_ok((select count(*) = 0 from enrollments where user_id = '00000000-0000-0000-0000-000000000133'), 'y deja de ver sus matriculas');
+select t_como('00000000-0000-0000-0000-00000000000a');
+select t_ok(t_falla($q$select redeem_enrollment_code((select c from cz))$q$), 'el codigo deja de admitir altas');
+select t_como('00000000-0000-0000-0000-0000000000e1', '{"aal":"aal2"}');
+select admin_set_center_active((select id from z), true);
+select t_como('00000000-0000-0000-0000-00000000000a');
+select t_ok(redeem_enrollment_code((select c from cz)) is not null, 'al reactivar el centro vuelve a admitirlas');
+reset role;

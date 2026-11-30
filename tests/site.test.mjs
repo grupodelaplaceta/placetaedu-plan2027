@@ -262,10 +262,10 @@ test('los cursos exclusivos de Placeta Joven no salen en el sitio publico', () =
   }
 });
 
-test('las miniaturas de Placeta Joven llevan su logotipo y las demas no', () => {
-  const logo = readFileSync(join(ROOT, 'src/img/placeta-joven.png')).toString('base64');
+test('las miniaturas de Placeta Joven usan sus colores y las demas no', () => {
   for (const c of JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8'))) {
-    assert.equal(readFileSync(join(DIST, 'covers', c.slug + '.svg'), 'utf8').includes(logo), c.audience === 'placeta_joven', c.slug);
+    const s = readFileSync(join(DIST, 'covers', c.slug + '.svg'), 'utf8'), joven = c.audience === 'placeta_joven';
+    assert.equal(s.includes('#00c164'), joven, c.slug); assert.equal(s.includes('<image'), !joven, c.slug);
   }
 });
 

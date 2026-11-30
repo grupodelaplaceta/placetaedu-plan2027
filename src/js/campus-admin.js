@@ -1,7 +1,7 @@
 // Panel de administracion. El servidor exige rol de administracion y segundo factor en cada cambio; aqui solo se pinta.
 const MFA = { codigo_incorrecto: 'Código incorrecto o ya usado.', bloqueado: 'Demasiados intentos. Espera 15 minutos.', not_configured: 'Falta MFA_SECRET_KEY en el servidor.',
   sin_configurar: 'Primero genera la clave.', forbidden: 'Tu cuenta no puede administrar.' };
-const SECCIONES = { resumen: 'Resumen', usuarios: 'Usuarios', cursos: 'Cursos', matriculas: 'Matrículas y certificados', cisco: 'Altas Cisco', avisos: 'Enviar aviso', auditoria: 'Registro' };
+const SECCIONES = { resumen: 'Resumen', usuarios: 'Usuarios', cursos: 'Cursos', centros: 'Centros', instructores: 'Instructores', matriculas: 'Matrículas y certificados', cisco: 'Altas Cisco', avisos: 'Enviar aviso', auditoria: 'Registro' };
 let seccion = 'resumen';
 
 export async function vistaAdmin(caja, ay) {
@@ -47,6 +47,17 @@ const conMotivo = ({ client, repinta, aviso }, fn, args, pregunta) => async () =
   await client.rpc(fn, { ...args, motivo }); await repinta(); aviso('Hecho.');
 };
 
+// Lista de asignados con «Quitar» y un desplegable para añadir. Con `persona`, lo elegido es el curso (destino) y la persona el elemento.
+function asignaciones(ay, titulo, fn, destino, opciones, asignados, id, persona) {
+  const { client, el, boton, aviso, repinta } = ay;
+  const args = (v, asignar) => (persona ? { destino: v, elemento: persona, asignar } : { destino, elemento: v, asignar });
+  const libres = opciones.filter(([v]) => !asignados.includes(v));
+  const sel = el('select', { id }, ...libres.map(([v, t]) => el('option', { value: v, text: t })));
+  return [el('h4', { text: titulo }),
+    el('ul', {}, ...opciones.filter(([v]) => asignados.includes(v)).map(([v, t]) => el('li', {}, el('span', { text: `${t} ` }), boton('Quitar', hacer(ay, fn, args(v, false), `¿Quitar «${t}»?`))))),
+    ...(libres.length ? [el('label', { for: id, class: 'vh', text: `Añadir a ${titulo.toLowerCase()}` }), sel, boton('Añadir', async () => { await client.rpc(fn, args(sel.value || libres[0][0], true)); await repinta(); aviso('Hecho.'); })] : [])];
+}
+
 const VISTAS = {
   async resumen(caja, { client, el }) {
     const [s] = await client.select('admin_stats');
@@ -66,6 +77,32 @@ const VISTAS = {
     const E = { draft: 'Borrador', published: 'Publicado', archived: 'Archivado' };
     caja.append(tabla(el, ['Curso', 'Modalidad', 'Estado', 'Cambiar a'], cs.map((c) => [c.title, c.modality, E[c.status],
       Object.keys(E).filter((k) => k !== c.status).map((st) => boton(E[st], hacer(ay, 'admin_set_course_status', { cid: c.id, st }, `¿Cambiar «${c.title}» a ${E[st]}?`)))])));
+  },
+  async centros(caja, ay) {
+    const { client, el, p, boton, aviso, repinta } = ay;
+    const [centros, us, cs] = await Promise.all([client.rpc('admin_centers'), client.rpc('admin_users'), client.select('courses', 'select=id,title&order=title')]);
+    const nombre = el('input', { id: 'ce-nombre', maxlength: '160' });
+    caja.append(el('div', { class: 'panel' }, el('label', { for: 'ce-nombre', text: 'Nuevo centro adscrito' }), nombre, boton('Dar de alta', async () => {
+      if (nombre.value.trim().length < 2) { aviso('Escribe el nombre del centro.', true); return; }
+      await client.rpc('admin_create_center', { nombre: nombre.value.trim() }); await repinta(); aviso('Centro creado.');
+    }, 'btn main sm')));
+    if (!centros.length) caja.append(p('Todavía no hay centros adscritos.', 'mut'));
+    const profes = us.filter((u) => u.roles.includes('instructor'));
+    for (const c of centros) {
+      caja.append(el('section', { class: 'panel' }, el('h3', { text: `${c.name}${c.active ? '' : ' (desactivado)'}` }),
+        boton(c.active ? 'Desactivar centro' : 'Reactivar centro', hacer(ay, 'admin_set_center_active', { centro: c.id, activo: !c.active }, c.active ? `¿Desactivar «${c.name}»? Sus instructores perderán el acceso a los grupos.` : null)),
+        ...asignaciones(ay, 'Instructores del centro', 'admin_center_instructor', c.id, profes.map((u) => [u.id, `${u.name} (${u.email || 'sin correo'})`]), c.instructors, `ce-i-${c.id}`),
+        ...asignaciones(ay, 'Cursos que puede impartir', 'admin_center_course', c.id, cs.map((x) => [x.id, x.title]), c.courses, `ce-c-${c.id}`)));
+    }
+  },
+  async instructores(caja, ay) {
+    const { client, el, p } = ay;
+    const [asig, us, cs] = await Promise.all([client.rpc('admin_course_instructors'), client.rpc('admin_users'), client.select('courses', 'select=id,title&order=title')]);
+    const profes = us.filter((u) => u.roles.includes('instructor'));
+    caja.append(p('Instructores de la plataforma asignados a cursos sueltos. Para añadir a alguien, dale antes el rol de instructor en «Usuarios».', 'mut'));
+    if (!profes.length) caja.append(p('Todavía no hay instructores.'));
+    for (const u of profes) caja.append(el('section', { class: 'panel' }, el('h3', { text: u.name }),
+      ...asignaciones(ay, 'Cursos asignados', 'admin_course_instructor', null, cs.map((x) => [x.id, x.title]), asig.filter((a) => a.user_id === u.id).map((a) => a.course_id), `in-${u.id}`, u.id)));
   },
   async matriculas(caja, ay) {
     const { client, el, p, boton } = ay, ms = await client.rpc('admin_enrollments');
