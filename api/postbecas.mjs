@@ -1,7 +1,8 @@
 // PostBecas (solo administracion con segundo factor y PlacetaID vinculado). Reglas de dinero: las aplica Placeta One.
 //   GET  /api/postbecas  fondos abiertos y matriculas superadas de Placeta Joven
 //   POST /api/postbecas  { accion: 'asignar', matricula }       inscribe o amplia a la persona en el fondo del curso (no paga)
-//   POST /api/postbecas  { matricula, fondo, importe }          emite ese importe a quien ya lo tiene asignado
+//   POST /api/postbecas  { matricula, fondo, importe }          emite ese importe a quien ya lo tiene asignado (fondos de pago manual;
+//                                                               los de «al asignar» pagan en el primer paso)
 import { configurado, json, rpc, sitio } from './_lib/auth/comun.mjs';
 import { mfaConfigurado } from './_lib/auth/totp.mjs';
 import { UUID, abre, clavePostbecas, llama, sesionDe, urlOne } from './_lib/placeta/comun.mjs';
@@ -38,9 +39,14 @@ async function conBanco(marca, dudoso, tarea) {
 // Paso 1: asignar. Se pide siempre el total que debe tener en el fondo, asi repetir no suma.
 async function asigna(env, fetchImpl, hash, eid) {
   const [p] = (await rpc(env, 'postbeca_assign', { hash, eid }, fetchImpl)) || [];
-  const marca = (nuevo_estado, nuevo_beneficiario, texto) => rpc(env, 'postbeca_assigned_result', { hash, eid, nuevo_estado, nuevo_beneficiario, texto }, fetchImpl);
+  let modoFondo = 'manual';
+  const marca = (nuevo_estado, nuevo_beneficiario, texto) => rpc(env, 'postbeca_assigned_result', { hash, eid, nuevo_estado, nuevo_beneficiario, texto, modo: modoFondo }, fetchImpl);
   return conBanco(marca, 'pendiente', async () => {
     const total = Number(p.total);
+    // Como paga el fondo: si no se puede saber, no se asigna (podria pagar sin quedar anotado).
+    const fondo = ((await banco(env, fetchImpl, '')).fondos || []).find((f) => f.id === p.fondo);
+    if (!fondo) throw new Rechazo('El fondo no está disponible en Placeta One');
+    modoFondo = ['al_asignar', 'en_fecha'].includes(fondo.pago) ? fondo.pago : 'manual';
     let ben = await buscaBeneficiario(env, fetchImpl, p.fondo, p.dip);
     if (ben?.estado !== 'inscrito') {
       ben = (await banco(env, fetchImpl, `/${p.fondo}/beneficiarios`, { method: 'POST', body: { dip: p.dip, iban: abre(p.iban_enc, p.user_id, 'iban', env), importe: total, referencia: 'PlacetaEDU', dip_actor: p.actor_dip } })).beneficiario;
@@ -62,7 +68,7 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
     if (request.method === 'GET') {
       const pendientes = await rpc(env, 'postbeca_list', { hash }, fetchImpl);   // exige administracion antes de consultar el banco
       const fondos = ((await banco(env, fetchImpl, '')).fondos || []).filter((f) => f.estado === 'abierto')
-        .map(({ id, nombre, curso, administracion, minimo, maximo, disponible_para_asignar }) => ({ id, nombre, curso, administracion, minimo, maximo, disponible: disponible_para_asignar }));
+        .map(({ id, nombre, curso, administracion, minimo, maximo, pago, disponible_para_asignar }) => ({ id, nombre, curso, administracion, minimo, maximo, pago: pago || 'manual', disponible: disponible_para_asignar }));
       return json({ fondos, pendientes });
     }
     const d = await request.json().catch(() => null), importe = d?.importe;

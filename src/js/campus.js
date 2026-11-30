@@ -187,12 +187,13 @@ async function cuestionario(caja, a, d) {
   caja.append(form);
 }
 
-const PLACETAID = { ok: ['PlacetaID vinculado.'], dentro: [''], sin_vincular: ['Ese PlacetaID aún no está vinculado: entra con Google y vincúlalo en «PostBeca».', true], sin_dip: ['Tu PlacetaID no tiene DIP.', true],
+const PLACETAID = { ok: ['PlacetaID vinculado.'], sin_vincular: ['Ese PlacetaID aún no está vinculado: entra con Google y vincúlalo en «PostBeca».', true], sin_dip: ['Tu PlacetaID no tiene DIP.', true],
   otro_dip: ['Esta cuenta ya está vinculada a otro DIP.', true], dip_en_uso: ['Ese DIP ya está vinculado a otra cuenta.', true], sin_sesion: ['Entra primero con Google para vincular PlacetaID.', true],
   rechazado: ['PlacetaID no ha admitido este acceso.', true], no_configurado: ['PlacetaID aún no está configurado.', true], fallo: ['No se pudo completar el acceso con PlacetaID.', true] };
 function avisaPlacetaId() {
   const m = PLACETAID[new URLSearchParams(location.search).get('placetaid')];
   if (m) aviso(...m);
+  if (location.search.includes('placetaid=')) history.replaceState(null, '', location.pathname + location.hash);   // no repetir el aviso al recargar
 }
 async function pinta() {
   salirDelExamen();

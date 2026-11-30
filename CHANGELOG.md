@@ -2,6 +2,7 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+- Corregido: se asignaba el curso entero aunque el fondo pagara al asignar; ahora solo lo aprobado y se anota el autopago (`0019_autopago_postbeca.sql`, propuesta). Acceso por la pasarela de PlacetaID v27; el selector admite la dirección por defecto de Placeta One; el aviso de PlacetaID no se repite al recargar.
 - Voucher de 30 días para reclamar la PostBeca si no hay DIP vinculado. `0018_vouchers_postbeca.sql` propuesta, sin aplicar.
 - PostBecas en dos pasos (asignar y pagar) y tipo de curso: Microcurso, Curso o Programa. `0017_asignacion_postbeca.sql` propuesta, sin aplicar.
 - La PostBeca se paga por módulos y examen final aprobados (máximo 300 Pz por curso) y 200 Pz por curso Cisco confirmado. `0016_postbeca_modulos.sql` propuesta, sin aplicar.

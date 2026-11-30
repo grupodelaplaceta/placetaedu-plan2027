@@ -38,7 +38,7 @@ function tabla(el, cabeceras, filas) {
     ...filas.map((f) => el('tr', {}, ...f.map((c) => (typeof c === 'object' && c !== null ? el('td', {}, ...[].concat(c)) : el('td', { text: c ?? '—' })))))));
 }
 const TIPOS = { microcurso: 'Microcurso', curso: 'Curso', programa: 'Programa' };
-const nombreFondo = (f) => `${f.nombre} ${f.curso} · ${f.minimo}-${f.maximo} Pz · disponible ${f.disponible} Pz`;
+const nombreFondo = (f) => `${f.nombre} ${f.curso} · ${f.minimo}-${f.maximo} Pz · disponible ${f.disponible} Pz${f.pago === 'al_asignar' ? ' · paga al asignar' : f.pago === 'en_fecha' ? ' · pago en fecha' : ''}`;
 // Accion con confirmacion y, si hace falta, motivo. Devuelve la funcion del boton.
 const hacer = ({ client, repinta, aviso }, fn, args, pregunta) => async () => {
   if (pregunta && !window.confirm(pregunta)) return;
@@ -71,25 +71,31 @@ const VISTAS = {
     let d;
     try { d = await client.api('postbecas'); } catch (e) { caja.append(p(e.message === 'not_configured' ? 'Falta la clave de PostBecas en el servidor.' : `No se pudo consultar: ${e.detalle || e.message}`, 'aviso')); return; }
     const vales = await client.rpc('admin_vouchers').catch(() => []);
-    caja.append(p('Dos pasos: primero «Asignar» (reserva el total del curso en el fondo, no paga) y luego «Pagar» lo aprobado: módulos y examen final a partes iguales (máximo 300 Pz por curso). Cisco: 200 Pz al confirmar que se ha superado. Cada pago se confirma a mano; para pagar necesitas tu propio PlacetaID vinculado.', 'mut'));
+    caja.append(p('Se asigna solo lo aprobado: módulos y examen final a partes iguales (máximo 300 Pz por curso); Cisco, 200 Pz al confirmarlo. Si el fondo paga al asignar, «Asignar» paga en ese momento. Necesitas tu propio PlacetaID vinculado.', 'mut'));
     if (!d.fondos.length) caja.append(p('No hay fondos PostBecas abiertos. Créalos en Placeta One.', 'aviso'));
     if (!d.pendientes.length) { caja.append(p('Todavía no hay nada que pagar.')); return; }
-    caja.append(tabla(el, ['Persona', 'Curso', 'Partes aprobadas', 'Fondo', 'Asignado (Pz)', 'Pagado (Pz)', 'Pendiente (Pz)', 'Estado', 'Acción'], d.pendientes.map((m) => {
+    caja.append(tabla(el, ['Persona', 'Curso', 'Partes aprobadas', 'Fondo', 'Pagado / asignado (Pz)', 'Estado', 'Acción'], d.pendientes.map((m) => {
       // Un pago sin confirmar conserva su fondo e importe; uno nuevo usa el fondo del curso y lo pendiente.
       const vale = vales.find((v) => v.enrollment_id === m.enrollment_id), fijo = m.estado === 'procesando', asignado = Number(m.asignado), cual = fijo ? m.fondo : m.curso_fondo, f = d.fondos.find((x) => x.id === cual);
       const n = Number(fijo ? m.importe : m.pendiente);
       const nombre = f ? nombreFondo(f) : cual ? 'No disponible ahora' : 'Sin fondo: asígnalo en «Cursos»';
+      const modo = f?.pago || 'manual', tope = Math.min(Number(m.curso_importe) || 0, m.cisco ? 200 : 300);
+      const ganado = m.modulos ? Math.floor(Math.round(tope * 100) * m.aprobados / m.modulos) / 100 : 0, completo = m.aprobados === m.modulos;
       const estado = fijo ? `Sin confirmar${m.detalle ? `: ${m.detalle}` : ''}` : m.estado === 'rechazada' ? `Rechazada: ${m.detalle || ''}` : !m.curso_importe ? 'Falta el importe del curso'
-        : vale?.estado === 'caducado' && !asignado ? 'Voucher caducado' : !m.listo ? `Falta PlacetaID o cuenta${vale?.estado === 'pendiente' ? ` (voucher hasta el ${new Date(vale.caduca).toLocaleDateString('es-ES')})` : ''}` : !asignado ? (m.asignacion ? `Sin asignar: ${m.aviso || 'sin confirmar'}` : 'Sin asignar') : n <= 0 ? 'Asignada, al día' : 'Asignada, por pagar';
-      const puede = m.listo && n > 0 && (asignado > 0 || fijo) && cual && (f || fijo);
-      const porAsignar = !(vale?.estado === 'caducado') && m.listo && f && !fijo && Number(m.curso_importe) > 0 && (!asignado || Math.min(Number(m.curso_importe), m.cisco ? 200 : 300) > asignado);
-      const asigna = porAsignar ? boton(asignado ? 'Ampliar asignación' : 'Asignar', async () => {
-        if (!window.confirm(`¿Asignar a ${m.student} la PostBeca de «${m.course}»? No se paga todavía.`)) return;
-        try { await client.api('postbecas', { accion: 'asignar', matricula: m.enrollment_id }); await repinta(); aviso('PostBeca asignada.'); }
-        catch (e) { await repinta(); aviso(e.message === 'sin_confirmar' ? 'No hay confirmación del banco. Vuelve a pulsar «Asignar»: no se duplica.' : `No se ha asignado: ${e.detalle || e.message}`, true); }
-      }) : null;
+        : vale?.estado === 'caducado' && !asignado ? 'Voucher caducado' : !m.listo ? `Falta PlacetaID o cuenta${vale?.estado === 'pendiente' ? ` (voucher hasta el ${new Date(vale.caduca).toLocaleDateString('es-ES')})` : ''}`
+          : m.asignacion && m.asignacion !== 'asignada' ? `Asignación sin completar: ${m.aviso || 'sin confirmar'}` : ganado > asignado ? (completo ? 'Curso acabado: por asignar' : 'Curso sin acabar')
+            : !asignado ? 'Nada aprobado' : n <= 0 ? 'Pagada' : modo === 'en_fecha' ? 'Pago programado en Placeta One' : modo === 'al_asignar' ? 'Asignada: revisa el pago en Placeta One' : 'Asignada, por pagar';
+      const puede = m.listo && n > 0 && (asignado > 0 || fijo) && cual && (fijo || (f && modo === 'manual'));
+      const porAsignar = !(vale?.estado === 'caducado') && m.listo && f && !fijo && ganado > 0 && (ganado > asignado || (m.asignacion && m.asignacion !== 'asignada'));
+      const paga = modo === 'al_asignar';
+      const asigna = porAsignar ? boton(paga ? `Asignar y pagar ${Math.round((ganado - asignado) * 100) / 100} Pz` : `Asignar ${ganado} Pz`, async () => {
+        const aviso1 = completo ? '' : ' El curso NO está acabado: solo se cuenta lo aprobado hasta ahora.';
+        if (!window.confirm(paga ? `Este fondo PAGA AL ASIGNAR. ¿Pagar ahora ${Math.round((ganado - asignado) * 100) / 100} Pz a ${m.student}? No se puede recuperar.${aviso1}` : `¿Asignar ${ganado} Pz a ${m.student} por «${m.course}»?${aviso1}`)) return;
+        try { await client.api('postbecas', { accion: 'asignar', matricula: m.enrollment_id }); await repinta(); aviso(paga ? 'PostBeca asignada y pagada.' : 'PostBeca asignada.'); }
+        catch (e) { await repinta(); aviso(e.message === 'sin_confirmar' ? 'No hay confirmación del banco. Vuelve a pulsar el botón: no se duplica.' : `No se ha asignado: ${e.detalle || e.message}`, true); }
+      }, completo ? 'btn main sm' : 'btn sm') : null;
       const confirmar = m.cisco && !m.aprobados ? boton('Confirmar Cisco superado', hacer(ay, 'admin_cisco_passed', { eid: m.enrollment_id }, `¿Confirmas que ${m.student} ha superado «${m.course}» en Cisco? Compruébalo antes en Cisco.`)) : null;
-      return [m.student, `${m.course} (${TIPOS[m.tipo] || 'Curso'})`, `${m.aprobados} de ${m.modulos}`, nombre, String(asignado), String(m.pagado), String(n), estado, [confirmar, asigna, puede ? boton(fijo ? 'Repetir pago' : 'Pagar', async () => {
+      return [m.student, `${m.course} (${TIPOS[m.tipo] || 'Curso'})`, `${m.aprobados} de ${m.modulos}`, f ? `${f.nombre}${f.pago === 'al_asignar' ? ' (paga al asignar)' : ''}` : nombre, `${m.pagado} / ${asignado}`, estado, [confirmar, asigna, puede ? boton(fijo ? 'Repetir pago' : 'Pagar', async () => {
         if (!window.confirm(`¿Emitir ${n} Pz a ${m.student}? El dinero no se puede recuperar.`)) return;
         try { await client.api('postbecas', { matricula: m.enrollment_id, fondo: cual, importe: n }); await repinta(); aviso('PostBeca emitida.'); }
         catch (e) { await repinta(); aviso(e.message === 'sin_confirmar' ? 'No hay confirmación del banco. Usa «Repetir pago»: no se duplica.' : `No se ha pagado: ${e.detalle || e.message}`, true); }

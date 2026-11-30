@@ -28,7 +28,7 @@
 | TECH-027 | Un instructor puede publicar cursos de cualquier modalidad y audiencia: decidir si requiere aprobación. El bloqueo del tope de correo está en `0010` (propuesta, sin prueba de concurrencia). | Media | Art. 55 |
 | TECH-028 | Campus: faltan entrega de laboratorios, administración, creación de cursos y contenidos por el instructor, edición de un examen ya guardado (se reescribe entero) y bancos de preguntas reales. | Alta | Art. 13 |
 | TECH-029 | Contenidos: los cursos abiertos y por convenio (incluidos los de Placeta Joven) tienen borrador, sin revisión pedagógica, imágenes ni vídeos. Los cursos Cisco no tienen contenido. | Alta (bloquea publicar) | Art. 13 |
-| TECH-031 | Nada emite certificados desde la web (`issue_certificate` sin llamadas): falta el botón de administración o la emisión automática. | Alta | Art. 13 |
+| TECH-031 | Certificados: solo emisión manual desde administración; sin emisión automática. | Media | Art. 13 |
 | TECH-032 | Segundo factor propio (`0012`, propuesta): falta probarlo en real, códigos de recuperación y revisión de seguridad. | Alta | Art. 23 |
 | TECH-033 | Registro: revisión legal de la fecha de nacimiento y la edad mínima, consentimiento para menores de 14, registrar la versión de condiciones aceptada y borrado de cuenta. | Alta (bloquea publicar) | Art. 21 |
 | TECH-034 | Base compartida: la clave de firma JWT en el servidor permite suplantar cualquier rol de todas las aplicaciones. Migrar a conexión restringida o a un proyecto propio. | Alta (bloquea publicar) | Art. 21 |

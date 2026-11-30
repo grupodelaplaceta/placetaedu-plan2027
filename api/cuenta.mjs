@@ -19,7 +19,7 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
       const r = await llama(fetchImpl, base, { method: 'POST', headers: { 'x-api-key': claveSelector(env) },
         body: { placetaid_token: abre(yo.token_enc, yo.dip, 'placetaid', env), dip: yo.dip, origen: site, finalidad: 'Cobrar la PostBeca', tipos: ['personal', 'joven'] } });
       const s = r.datos;
-      if (!r.ok || typeof s?.id !== 'string' || !/^[\w-]{1,100}$/.test(s.id) || !String(s.url).startsWith(`${urlOne(env)}/`)) {
+      if (!r.ok || typeof s?.id !== 'string' || !/^[\w-]{1,100}$/.test(s.id) || ![urlOne(env), 'https://placetaone.vercel.app'].some((o) => String(s.url).startsWith(`${o}/`))) {
         console.error(`selector: ${r.status} ${String(s?.error || '').slice(0, 120)}`); return json({ error: 'selector_no_disponible' }, 502);
       }
       await rpc(env, 'auth_selector_set', { hash, solicitud: s.id }, fetchImpl);

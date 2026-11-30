@@ -31,7 +31,7 @@ async function ida(modo) {
 
 test('PlacetaID: envia con retorno fijo y state; sin configurar no sale del sitio', async () => {
   const { u } = await ida('vincular');
-  assert.equal(u.origin, 'https://id.laplaceta.org');
+  assert.equal(u.origin, 'https://placetaid-web-plan2027.vercel.app'); assert.equal(u.searchParams.get('service'), 'general');
   assert.equal(u.searchParams.get('redirect_uri'), `${SITE}/api/auth/placetaid/callback`);
   const r = await inicio(pet('/api/auth/placetaid'), { ...ENV, PLACETAID_CLIENT_ID: '' });
   assert.equal(r.headers.get('location'), `${SITE}/campus.html?placetaid=no_configurado`);
@@ -89,9 +89,10 @@ const pagar = (n) => postbecas(pet('/api/postbecas', { method: 'POST', body: { m
 const asignar = (n) => postbecas(pet('/api/postbecas', { method: 'POST', body: { accion: 'asignar', matricula: M } }), ENV, n.fetchImpl);
 const inscrito = (asignado) => ['/beneficiarios?', 'GET', { beneficiarios: [{ id: B, dip: DIP, estado: 'inscrito', asignado, emitido: 0 }] }];
 const asignacion = ['postbeca_assign', 'POST', reserva({ total: 30 })];
+const fondos = (pago = 'manual') => ['/postbecas', 'GET', { fondos: [{ id: F, pago }] }];
 
 test('asignar: inscribe con el total y no paga', async () => {
-  const n = red(['postbeca_assigned_result', 'POST', null], asignacion, ['/beneficiarios?', 'GET', { beneficiarios: [] }], ['/beneficiarios', 'POST', { beneficiario: { id: B } }]);
+  const n = red(['postbeca_assigned_result', 'POST', null], asignacion, ['/beneficiarios?', 'GET', { beneficiarios: [] }], ['/beneficiarios', 'POST', { beneficiario: { id: B } }], fondos());
   assert.equal((await asignar(n)).status, 200);
   const alta = n.llamadas.find((c) => c.url.endsWith('/beneficiarios') && c.method === 'POST');
   assert.equal(alta.body.importe, 30); assert.equal(alta.body.dip_actor, '11111111H'); assert.equal(alta.body.iban, 'PL00TEST12345678');
@@ -99,10 +100,16 @@ test('asignar: inscribe con el total y no paga', async () => {
 });
 test('asignar: amplia solo si falta; repetido no cambia nada', async () => {
   for (const [ya, parches] of [[20, 1], [30, 0]]) {
-    const n = red(['postbeca_assigned_result', 'POST', null], asignacion, inscrito(ya), [`/beneficiarios/${B}`, 'PATCH', {}]);
+    const n = red(['postbeca_assigned_result', 'POST', null], asignacion, inscrito(ya), [`/beneficiarios/${B}`, 'PATCH', {}], fondos());
     assert.equal((await asignar(n)).status, 200);
     assert.equal(n.llamadas.filter((c) => c.method === 'PATCH').length, parches);
   }
+});
+test('asignar: con un fondo que paga al asignar lo anota; sin saber como paga, no asigna', async () => {
+  const n = red(['postbeca_assigned_result', 'POST', null], asignacion, inscrito(0), [`/beneficiarios/${B}`, 'PATCH', {}], fondos('al_asignar'));
+  assert.equal((await asignar(n)).status, 200); assert.equal(n.llamadas.at(-1).body.modo, 'al_asignar');
+  const m = red(['postbeca_assigned_result', 'POST', null], asignacion, ['/postbecas', 'GET', { fondos: [] }]);
+  assert.equal((await asignar(m)).status, 422); assert.ok(!m.llamadas.some((c) => c.method === 'PATCH' || c.url.includes('/beneficiarios')));
 });
 test('pagar: solo emite, con clave de idempotencia; sin inscripcion se rechaza', async () => {
   const n = red(['postbeca_claim', 'POST', reserva()], inscrito(30), ['/emitir', 'POST', { emision: {} }], ['postbeca_update', 'POST', null]);

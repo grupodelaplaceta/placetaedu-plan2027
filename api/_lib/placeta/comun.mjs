@@ -5,7 +5,9 @@ import { cifra, descifra, mfaConfigurado } from '../auth/totp.mjs';
 const origen = (v, def) => { const u = String(v || def).replace(/\/$/, ''); return /^https:\/\/[a-z0-9.-]+$/i.test(u) ? u : null; };
 export const urlPlacetaId = (env) => origen(env.PLACETAID_URL, 'https://id.laplaceta.org');
 export const urlOne = (env) => origen(env.PLACETAONE_URL, 'https://one.laplaceta.org');
-export const hayPlacetaId = (env) => !!(configurado(env) && mfaConfigurado(env) && env.PLACETAID_CLIENT_ID && urlPlacetaId(env));
+// Pasarela de acceso de PlacetaID v27 (la comprobacion del token sigue en PLACETAID_URL).
+export const urlAcceso = (env) => origen(env.PLACETAID_LOGIN_URL, 'https://placetaid-web-plan2027.vercel.app');
+export const hayPlacetaId = (env) => !!(configurado(env) && mfaConfigurado(env) && env.PLACETAID_CLIENT_ID && urlPlacetaId(env) && urlAcceso(env));
 export const claveSelector = (env) => env.PLACETAONE_API_KEY || '';
 export const clavePostbecas = (env) => env.POSTBECAS_API_KEY || env.PLACETAONE_API_KEY || '';
 export const DIP = /^[0-9]{8}[A-Z]$/;
