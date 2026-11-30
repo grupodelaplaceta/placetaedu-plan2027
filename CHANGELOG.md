@@ -2,6 +2,8 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+- Voucher de 30 días para reclamar la PostBeca si no hay DIP vinculado. `0018_vouchers_postbeca.sql` propuesta, sin aplicar.
+- PostBecas en dos pasos (asignar y pagar) y tipo de curso: Microcurso, Curso o Programa. `0017_asignacion_postbeca.sql` propuesta, sin aplicar.
 - La PostBeca se paga por módulos y examen final aprobados (máximo 300 Pz por curso) y 200 Pz por curso Cisco confirmado. `0016_postbeca_modulos.sql` propuesta, sin aplicar.
 - Cada curso de Placeta Joven guarda su fondo PostBecas y un importe habitual; los pagos lo usan. `0015_fondos_curso.sql` propuesta, sin aplicar.
 - PlacetaID: vincular el DIP y entrar en la misma cuenta. Elección de cuenta con Placeta One. Pago de PostBecas desde el panel y marca manual de Placeta Joven. `0014_postbecas.sql` propuesta, sin aplicar; `actualizar-todo.sql` para instalaciones existentes. Ver `docs/POSTBECAS.md`.

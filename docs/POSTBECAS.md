@@ -14,11 +14,17 @@ Estado: **propuesta** (`0014_postbecas.sql`). Probado con PostgreSQL desechable 
 - Calcula el servidor, redondeando a la baja. Un módulo solo de teoría se aprueba al marcarlo como hecho.
 - El mínimo o máximo por persona del fondo en Placeta One puede rechazar un pago.
 
-## Pagos sin duplicados
-El total asignado se guarda antes de pedirlo y la emisión lleva `Idempotency-Key: pedu-<matrícula>-<intento>`. Si no hay respuesta o hay un error 429/5xx, queda «Sin confirmar» y se repite con el mismo fondo e importe. Un rechazo del banco permite corregir. Placeta One aplica mínimos, máximos, titularidad de la cuenta y prohibición de autoconcesión.
+## Vouchers y mínimo del fondo (`0018`)
+Quien aprueba una parte de un curso con fondo sin DIP vinculado recibe un voucher (código, aviso e instrucciones en «PostBeca») válido 30 días. Vincular PlacetaID a tiempo lo reclama; la cuenta puede elegirse después. Caducado sin vincular, esa matrícula ya no se puede asignar. Los fondos de PlacetaEDU llevan **mínimo 0** (quien suspende cobra 0); si un fondo exige un mínimo obligatorio, lo aplica Placeta One al asignar.
+
+## Asignar y pagar (`0017`)
+1. **Asignar**: inscribe a la persona en el fondo del curso (`postbecas:beneficiarios`; su `dip_actor` necesita *presupuestar*). Se pide el total de sus cursos en ese fondo, porque figura una sola vez en cada uno. No paga. Solo amplía; bajar o cambiar de fondo se hace en Placeta One.
+2. **Pagar**: emite lo aprobado y no cobrado (`postbecas:emitir`; *ejecutar*), con `Idempotency-Key: pedu-<matrícula>-<intento>`.
+
+Sin respuesta o con error 429/5xx queda sin confirmar y repetir no duplica. La clave necesita además `postbecas:leer` y pertenecer al banco de la administración que paga. El tipo de curso (Microcurso, Curso, Programa; Cisco es Programa por defecto) sirve para distinguirlos; el fondo se elige curso a curso por su identificador.
 
 ## Puesta en marcha
-1. Copia de seguridad y ejecutar `supabase/compartida/actualizar-todo.sql` (aplica lo que falte de `0012`–`0016`; se puede repetir; solo en el esquema `placetaedu`).
+1. Copia de seguridad y ejecutar `supabase/compartida/actualizar-todo.sql` (aplica lo que falte de `0012`–`0018`; se puede repetir; solo en el esquema `placetaedu`).
 2. Variables: `MFA_SECRET_KEY`, `PLACETAID_CLIENT_ID`, `PLACETAONE_API_KEY` (`cuentas:solicitar`), `POSTBECAS_API_KEY` (`postbecas:leer`, `postbecas:beneficiarios`, `postbecas:emitir`), `PLACETAONE_URL` si no es `https://one.laplaceta.org`. Nombres exactos de permisos: los de Placeta One.
 3. PlacetaID: registrar el retorno `https://edu.laplaceta.org/api/auth/placetaid/callback`.
 4. Placeta One: autorizar el portal `https://edu.laplaceta.org` en el selector.

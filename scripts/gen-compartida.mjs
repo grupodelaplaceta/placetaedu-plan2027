@@ -41,7 +41,8 @@ function ajusta(nombre, sql) {
 
 const FUNCIONES_SERVIDOR = ['auth_session_aal(text)', 'auth_mfa_start(text, text)', 'auth_mfa_attempt(text)', 'auth_mfa_success(text, bigint)'];
 const SERVIDOR_0014 = ['auth_placetaid_link(text, text, text, timestamptz)', 'auth_placetaid_login(text, text, timestamptz, text, int)', 'auth_account_context(text)', 'auth_selector_set(text, text)', 'auth_account_save(text, text, text, text)', 'postbeca_admin(text)', 'postbeca_list(text)', 'postbeca_claim(text, uuid, uuid, numeric)', 'postbeca_update(text, uuid, text, numeric, uuid, text)'];
-const servidor = { '0012': FUNCIONES_SERVIDOR, '0014': SERVIDOR_0014, '0015': ['postbeca_list(text)'], '0016': ['postbeca_list(text)'] };
+const SERVIDOR_0017 = ['postbeca_list(text)', 'postbeca_assign(text, uuid)', 'postbeca_assigned_result(text, uuid, text, uuid, text)'];
+const servidor = { '0012': FUNCIONES_SERVIDOR, '0014': SERVIDOR_0014, '0015': ['postbeca_list(text)'], '0016': ['postbeca_list(text)'], '0017': SERVIDOR_0017 };
 const ajustaPermisos = (n) => (servidor[n] ? `revoke execute on function ${servidor[n].map((f) => 'placetaedu.' + f).join(', ')} from edu_user;\n` : '');
 // Un solo archivo que aplica las actualizaciones que falten, sin tocar las ya aplicadas.
 export function completa() {
@@ -70,7 +71,9 @@ const ACTUALIZACIONES = {
   '0013': ['0013_centros.sql', 'centros e instructores', 'mfa', 'centers'],
   '0014': ['0014_postbecas.sql', 'PlacetaID y PostBecas', 'centers', 'postbecas'],
   '0015': ['0015_fondos_curso.sql', 'fondo de cada curso', 'postbecas', 'course_funds'],
-  '0016': ['0016_postbeca_modulos.sql', 'PostBeca por modulos', 'course_funds', 'postbecas_matricula_estado']
+  '0016': ['0016_postbeca_modulos.sql', 'PostBeca por modulos', 'course_funds', 'postbecas_matricula_estado'],
+  '0017': ['0017_asignacion_postbeca.sql', 'asignar y pagar, tipos de curso', 'postbecas_matricula_estado', 'postbeca_assigned'],
+  '0018': ['0018_vouchers_postbeca.sql', 'vouchers de 30 dias', 'postbeca_assigned', 'postbeca_vouchers']
 };
 export function actualizacion(n) {
   const [archivo, que, previa, nueva] = ACTUALIZACIONES[n];
@@ -136,6 +139,8 @@ ${hasta >= '0012' ? `grant execute on function ${FUNCIONES_SERVIDOR.map((f) => '
 revoke execute on function ${FUNCIONES_SERVIDOR.map((f) => 'placetaedu.' + f).join(', ')} from edu_user;` : ''}
 ${hasta >= '0014' ? `grant execute on function ${SERVIDOR_0014.map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
 ${ajustaPermisos('0014')}` : ''}
+${hasta >= '0017' ? `grant execute on function ${SERVIDOR_0017.map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
+${ajustaPermisos('0017')}` : ''}
 revoke execute on function placetaedu.auth_google_login(text, text, text, text, int), placetaedu.auth_session(text), placetaedu.auth_logout(text),
   placetaedu.enqueue_inactivity_reminders(int, int), placetaedu.claim_email_batch(int, int, int), placetaedu.email_requeue_stuck(),
   placetaedu.email_mark(uuid, text, text), placetaedu.email_release(uuid, timestamptz), placetaedu.email_set_reminders(uuid, boolean) from edu_user;

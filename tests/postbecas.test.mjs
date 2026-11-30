@@ -86,27 +86,32 @@ test('cuenta: otro origen, otro DIP o una direccion ajena se rechazan', async ()
 const reserva = (mas = {}) => [{ actor_dip: '11111111H', dip: DIP, iban_enc: guarda('PL00TEST12345678', UID, 'iban', ENV), user_id: UID, fondo: F, importe: 10, objetivo: null, intento: 1, ...mas }];
 const pagar = (n) => postbecas(pet('/api/postbecas', { method: 'POST', body: { matricula: M, fondo: F, importe: 10 } }), ENV, n.fetchImpl);
 
-test('PostBeca nueva: guarda el total, inscribe y emite con clave de idempotencia', async () => {
-  const n = red(['postbeca_claim', 'POST', reserva()], ['/beneficiarios?', 'GET', { beneficiarios: [] }], ['postbeca_update', 'POST', null],
-    ['/emitir', 'POST', { emision: {} }], ['/beneficiarios', 'POST', { beneficiario: { id: B } }]);
-  assert.equal((await pagar(n)).status, 200);
-  const [alta] = n.llamadas.filter((c) => c.url.endsWith('/beneficiarios') && c.method === 'POST'), emision = n.llamadas.find((c) => c.url.endsWith('/emitir'));
-  assert.equal(alta.body.importe, 10); assert.equal(alta.body.dip_actor, '11111111H'); assert.equal(alta.body.iban, 'PL00TEST12345678');
-  assert.equal(emision.headers['Idempotency-Key'], `pedu-${M}-1`); assert.equal(emision.headers['x-api-key'], 'clave-becas');
-  assert.ok(n.llamadas.findIndex((c) => c.url.includes('postbeca_update')) < n.llamadas.indexOf(alta));
-  assert.equal(n.llamadas.at(-1).body.nuevo_estado, 'emitida');
+const asignar = (n) => postbecas(pet('/api/postbecas', { method: 'POST', body: { accion: 'asignar', matricula: M } }), ENV, n.fetchImpl);
+const inscrito = (asignado) => ['/beneficiarios?', 'GET', { beneficiarios: [{ id: B, dip: DIP, estado: 'inscrito', asignado, emitido: 0 }] }];
+const asignacion = ['postbeca_assign', 'POST', reserva({ total: 30 })];
+
+test('asignar: inscribe con el total y no paga', async () => {
+  const n = red(['postbeca_assigned_result', 'POST', null], asignacion, ['/beneficiarios?', 'GET', { beneficiarios: [] }], ['/beneficiarios', 'POST', { beneficiario: { id: B } }]);
+  assert.equal((await asignar(n)).status, 200);
+  const alta = n.llamadas.find((c) => c.url.endsWith('/beneficiarios') && c.method === 'POST');
+  assert.equal(alta.body.importe, 30); assert.equal(alta.body.dip_actor, '11111111H'); assert.equal(alta.body.iban, 'PL00TEST12345678');
+  assert.ok(!n.llamadas.some((c) => c.url.endsWith('/emitir'))); assert.equal(n.llamadas.at(-1).body.nuevo_estado, 'asignada');
 });
-test('PostBeca repetida: no vuelve a sumar al total asignado', async () => {
-  const n = red(['postbeca_claim', 'POST', reserva({ objetivo: 30, intento: 2 })], ['/beneficiarios?', 'GET', { beneficiarios: [{ id: B, dip: DIP, estado: 'inscrito', asignado: 30, emitido: 30 }] }],
-    ['/emitir', 'POST', { emision: {} }], ['postbeca_update', 'POST', null]);
-  assert.equal((await pagar(n)).status, 200);
-  assert.ok(!n.llamadas.some((c) => c.method === 'PATCH'));
+test('asignar: amplia solo si falta; repetido no cambia nada', async () => {
+  for (const [ya, parches] of [[20, 1], [30, 0]]) {
+    const n = red(['postbeca_assigned_result', 'POST', null], asignacion, inscrito(ya), [`/beneficiarios/${B}`, 'PATCH', {}]);
+    assert.equal((await asignar(n)).status, 200);
+    assert.equal(n.llamadas.filter((c) => c.method === 'PATCH').length, parches);
+  }
 });
-test('PostBeca con total ya asignado: lo amplia antes de emitir', async () => {
-  const n = red(['postbeca_claim', 'POST', reserva()], ['/beneficiarios?', 'GET', { beneficiarios: [{ id: B, dip: DIP, estado: 'inscrito', asignado: 20, emitido: 20 }] }],
-    ['/emitir', 'POST', { emision: {} }], [`/beneficiarios/${B}`, 'PATCH', {}], ['postbeca_update', 'POST', null]);
+test('pagar: solo emite, con clave de idempotencia; sin inscripcion se rechaza', async () => {
+  const n = red(['postbeca_claim', 'POST', reserva()], inscrito(30), ['/emitir', 'POST', { emision: {} }], ['postbeca_update', 'POST', null]);
   assert.equal((await pagar(n)).status, 200);
-  assert.equal(n.llamadas.find((c) => c.method === 'PATCH').body.importe, 30);
+  const e = n.llamadas.find((c) => c.url.endsWith('/emitir'));
+  assert.equal(e.headers['Idempotency-Key'], `pedu-${M}-1`); assert.equal(e.headers['x-api-key'], 'clave-becas');
+  assert.equal(n.llamadas.filter((c) => c.method !== 'GET' && c.url.includes('/beneficiarios')).length, 1);
+  const m = red(['postbeca_claim', 'POST', reserva()], ['/beneficiarios?', 'GET', { beneficiarios: [] }], ['postbeca_update', 'POST', null]);
+  assert.equal((await pagar(m)).status, 422); assert.equal(m.llamadas.at(-1).body.nuevo_estado, 'rechazada');
 });
 test('PostBeca: rechazo del banco queda rechazada; fallo dudoso sigue en curso', async () => {
   for (const [estadoBanco, http, estado] of [[422, 422, 'rechazada'], [500, 502, 'procesando'], [429, 502, 'procesando']]) {

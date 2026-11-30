@@ -1,6 +1,7 @@
 // PostBecas (solo administracion con segundo factor y PlacetaID vinculado). Reglas de dinero: las aplica Placeta One.
 //   GET  /api/postbecas  fondos abiertos y matriculas superadas de Placeta Joven
-//   POST /api/postbecas  { matricula, fondo, importe }: inscribe o amplia a la persona y emite ese importe
+//   POST /api/postbecas  { accion: 'asignar', matricula }       inscribe o amplia a la persona en el fondo del curso (no paga)
+//   POST /api/postbecas  { matricula, fondo, importe }          emite ese importe a quien ya lo tiene asignado
 import { configurado, json, rpc, sitio } from './_lib/auth/comun.mjs';
 import { mfaConfigurado } from './_lib/auth/totp.mjs';
 import { UUID, abre, clavePostbecas, llama, sesionDe, urlOne } from './_lib/placeta/comun.mjs';
@@ -25,6 +26,32 @@ async function buscaBeneficiario(env, fetchImpl, fondo, dip) {
   throw new Error('Demasiados beneficiarios');
 }
 
+// Si el banco rechaza queda «rechazada»; si la respuesta es dudosa queda como estaba para repetir.
+async function conBanco(marca, dudoso, tarea) {
+  try { await tarea(); return json({ ok: true }); } catch (e) {
+    const seguro = e instanceof Rechazo;
+    await marca(seguro ? 'rechazada' : dudoso, null, e.message).catch(() => {});
+    console.error(`postbecas: ${String(e.message).slice(0, 200)}`);
+    return json(seguro ? { error: 'rechazada', detalle: e.message } : { error: 'sin_confirmar' }, seguro ? 422 : 502);
+  }
+}
+// Paso 1: asignar. Se pide siempre el total que debe tener en el fondo, asi repetir no suma.
+async function asigna(env, fetchImpl, hash, eid) {
+  const [p] = (await rpc(env, 'postbeca_assign', { hash, eid }, fetchImpl)) || [];
+  const marca = (nuevo_estado, nuevo_beneficiario, texto) => rpc(env, 'postbeca_assigned_result', { hash, eid, nuevo_estado, nuevo_beneficiario, texto }, fetchImpl);
+  return conBanco(marca, 'pendiente', async () => {
+    const total = Number(p.total);
+    let ben = await buscaBeneficiario(env, fetchImpl, p.fondo, p.dip);
+    if (ben?.estado !== 'inscrito') {
+      ben = (await banco(env, fetchImpl, `/${p.fondo}/beneficiarios`, { method: 'POST', body: { dip: p.dip, iban: abre(p.iban_enc, p.user_id, 'iban', env), importe: total, referencia: 'PlacetaEDU', dip_actor: p.actor_dip } })).beneficiario;
+    } else if (Number(ben.asignado) < total) {
+      await banco(env, fetchImpl, `/${p.fondo}/beneficiarios/${ben.id}`, { method: 'PATCH', body: { importe: total, motivo: 'Cursos en PlacetaEDU', dip_actor: p.actor_dip } });
+    }
+    if (!UUID.test(ben?.id)) throw new Error('Respuesta sin beneficiario');
+    await marca('asignada', ben.id, null);
+  });
+}
+
 export async function handle(request, env = process.env, fetchImpl = globalThis.fetch) {
   if (!['GET', 'POST'].includes(request.method)) return json({ error: 'method_not_allowed' }, 405);
   if (!configurado(env) || !mfaConfigurado(env) || !clavePostbecas(env) || !urlOne(env)) return json({ error: 'not_configured' }, 503);
@@ -39,30 +66,16 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
       return json({ fondos, pendientes });
     }
     const d = await request.json().catch(() => null), importe = d?.importe;
+    if (d?.accion === 'asignar') return UUID.test(d.matricula) ? await asigna(env, fetchImpl, hash, d.matricula) : json({ error: 'peticion_no_valida' }, 400);
     if (!UUID.test(d?.matricula) || !UUID.test(d?.fondo) || typeof importe !== 'number' || !(importe > 0 && importe < 1e9) || dosDecimales(importe) !== importe) return json({ error: 'peticion_no_valida' }, 400);
     const [p] = (await rpc(env, 'postbeca_claim', { hash, eid: d.matricula, nuevo_fondo: d.fondo, nuevo_importe: importe }, fetchImpl)) || [];
-    const marca = (nuevo_estado, objetivo, beneficiario, texto) => rpc(env, 'postbeca_update', { hash, eid: d.matricula, nuevo_estado, nuevo_objetivo: objetivo, nuevo_beneficiario: beneficiario, texto }, fetchImpl);
-    try {
-      let ben = await buscaBeneficiario(env, fetchImpl, d.fondo, p.dip);
-      // El total asignado se fija y se guarda ANTES de pedirlo: repetir nunca suma dos veces.
-      const objetivo = p.objetivo != null ? Number(p.objetivo)
-        : dosDecimales(Math.max(ben?.estado === 'inscrito' ? Number(ben.asignado) : 0, Number(ben?.emitido || 0) + importe));
-      if (p.objetivo == null) await marca('procesando', objetivo, ben?.id || null, null);
-      if (!ben || ben.estado !== 'inscrito') {
-        ben = (await banco(env, fetchImpl, `/${d.fondo}/beneficiarios`, { method: 'POST', body: { dip: p.dip, iban: abre(p.iban_enc, p.user_id, 'iban', env), importe: objetivo, referencia: 'PlacetaEDU', dip_actor: p.actor_dip } })).beneficiario;
-      } else if (Number(ben.asignado) < objetivo) {
-        await banco(env, fetchImpl, `/${d.fondo}/beneficiarios/${ben.id}`, { method: 'PATCH', body: { importe: objetivo, motivo: 'Curso superado en PlacetaEDU', dip_actor: p.actor_dip } });
-      }
-      if (!UUID.test(ben?.id)) throw new Error('Respuesta sin beneficiario');
+    const marca = (nuevo_estado, beneficiario, texto) => rpc(env, 'postbeca_update', { hash, eid: d.matricula, nuevo_estado, nuevo_objetivo: null, nuevo_beneficiario: beneficiario, texto }, fetchImpl);
+    return await conBanco(marca, 'procesando', async () => {
+      const ben = await buscaBeneficiario(env, fetchImpl, d.fondo, p.dip);
+      if (ben?.estado !== 'inscrito' || !UUID.test(ben.id)) throw new Rechazo('La persona no está inscrita en el fondo: asígnala antes');
       await banco(env, fetchImpl, `/${d.fondo}/beneficiarios/${ben.id}/emitir`, { method: 'POST', headers: { 'Idempotency-Key': `pedu-${d.matricula}-${p.intento}` }, body: { importe, dip_actor: p.actor_dip } });
-      await marca('emitida', objetivo, ben.id, null);
-      return json({ ok: true });
-    } catch (e) {
-      const seguro = e instanceof Rechazo;
-      await marca(seguro ? 'rechazada' : 'procesando', null, null, e.message).catch(() => {});
-      console.error(`postbecas: ${String(e.message).slice(0, 200)}`);
-      return json(seguro ? { error: 'rechazada', detalle: e.message } : { error: 'sin_confirmar' }, seguro ? 422 : 502);
-    }
+      await marca('emitida', ben.id, null);
+    });
   } catch (e) {
     const m = String(e.message);
     console.error(`postbecas: ${m.slice(0, 200)}`);
