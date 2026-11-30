@@ -2,6 +2,7 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+- Iconos redibujados (un icono distinto por curso, relleno suave) e iconos en el menú del campus.
 - Centros adscritos e instructores por centro o por curso, gestionados desde el panel. `0013_centros.sql` propuesta, sin aplicar.
 - Cursos exclusivos de Placeta Joven con miniaturas en sus colores y su logotipo como marca en el campus, marcados como gratuitos con Postbeca. El abono de Placetas no está implementado.
 - Panel de administración en el campus con verificación en dos pasos propia (TOTP). `0012_admin_mfa.sql` propuesta, sin aplicar.

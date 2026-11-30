@@ -109,7 +109,7 @@ details.faq p{margin-top:10px;color:var(--mute);max-width:70ch}
 
 /* Portadas de curso: color plano + icono + roseta original del logo (sin modificar) */
 .cover{position:relative;aspect-ratio:8/5;display:flex;align-items:center;padding:0 0 0 8%;border-bottom:2px solid var(--ink)}
-.cover .glyph{fill:none;stroke:#1b0a5e;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;width:34%;height:auto}
+.cover .glyph{color:#1b0a5e;fill:none;stroke:#1b0a5e;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;width:34%;height:auto}
 .cover .rosette{position:absolute;right:6%;top:50%;height:74%;aspect-ratio:1;transform:translateY(-50%);background:url("../img/rosette-edu.png") center/contain no-repeat}
 .k-a{background:#6c75ff}.k-b{background:#b9bdff}.k-c{background:#00a6d6}.k-d{background:#e4e5ff}
 .pila .cover{border-top-left-radius:24px;border-top-right-radius:24px}
@@ -378,3 +378,4 @@ tr.nuevo td{background:#fff1c4}code{background:var(--soft);padding:1px 6px;borde
 .campus-real input#mfa-codigo,.campus-real input#av-titulo,.campus-real input#ce-nombre{display:block;width:100%;max-width:420px;box-sizing:border-box;margin:4px 0 12px;padding:11px 14px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font:500 15px var(--sans)}
 .campus-real input#mfa-codigo{max-width:180px;letter-spacing:.2em}.campus-real code{font:700 1.1rem monospace;overflow-wrap:anywhere}.campus-real td .btn{margin:2px}
 .campus-real .marca-pj{display:inline-flex;align-items:center;gap:10px;align-self:flex-start;margin:0 0 8px;padding:6px 14px 6px 8px;border-radius:12px;background:#0b0714;color:#fff;font:700 13px var(--sans)}.campus-real .marca-pj img{width:84px;height:40px;object-fit:contain}
+.side nav a .glyph{width:20px;height:20px;flex:0 0 20px;margin-right:10px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}

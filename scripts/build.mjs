@@ -25,11 +25,11 @@ export function coverSvg(c, rosetaB64) {
   if (c.audience === 'placeta_joven') {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="${esc(c.title)} · Placeta Joven">` +
       `<rect width="480" height="300" fill="#0b0714"/><rect x="0" y="276" width="480" height="24" fill="#00c164"/><circle cx="240" cy="138" r="96" fill="#00c164"/>` +
-      `<g transform="translate(158 56) scale(1.63)" fill="none" stroke="#f5f3fb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${glyphInner(c.glyph)}</g></svg>`;
+      `<g transform="translate(158 56) scale(1.63)" color="#f5f3fb" fill="none" stroke="#f5f3fb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${glyphInner(c.glyph)}</g></svg>`;
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="${esc(c.title)}">` +
     `<rect width="480" height="300" fill="${TONOS[c.tone]}"/>` +
-    `<g transform="translate(38 68) scale(1.63)" fill="none" stroke="#1b0a5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${glyphInner(c.glyph)}</g>` +
+    `<g transform="translate(38 68) scale(1.63)" color="#1b0a5e" fill="none" stroke="#1b0a5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${glyphInner(c.glyph)}</g>` +
     `<image x="229" y="39" width="222" height="222" href="data:image/png;base64,${rosetaB64}"/></svg>`;
 }
 
