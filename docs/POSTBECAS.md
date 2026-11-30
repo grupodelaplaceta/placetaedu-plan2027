@@ -21,12 +21,13 @@ Quien aprueba una parte de un curso con fondo sin DIP vinculado recibe un vouche
 - Se asigna **solo lo aprobado** (normalmente al acabar el curso; antes, con confirmación expresa). El total en el fondo es la suma de las matrículas de la persona; solo se amplía.
 - Fondo con pago **al asignar** (recomendado): Placeta One paga en la misma operación y PlacetaEDU lo anota como pagado. Configurar ese modo en el fondo exige `ejecutar`/`postbecas:emitir`.
 - Fondo **manual**: tras asignar se paga con «Pagar» (`Idempotency-Key: pedu-<matrícula>-<intento>`). Fondo **en fecha**: paga Placeta One ese día.
-- Asignar lo hace una persona con segundo factor y PlacetaID (`dip_actor`); no hay asignación automática sin ella.
+- **Liquidación de los viernes** (`0020`): un administrador la activa en **PostBecas**; cada viernes a las 09:00 UTC el cron `/api/cron/postbecas` (`CRON_SECRET`) asigna lo aprobado y pendiente en fondos «al asignar», con su `dip_actor`. Se detiene si deja de ser administrador o pierde el DIP. No se paga a sí mismo. Hasta 200 matrículas y 45 s por ejecución; lo que no quepa queda para el viernes siguiente. La persona recibe un aviso con lo recibido y el máximo.
+- Sin activar, asignar lo hace a mano una persona con segundo factor y PlacetaID.
 - La clave necesita `postbecas:leer` y `postbecas:beneficiarios` (y `postbecas:emitir` para pagos manuales). Sin respuesta o con 429/5xx queda sin confirmar y repetir no duplica.
 - Tipo de curso: Microcurso, Curso o Programa (Cisco).
 
 ## Puesta en marcha
-1. Copia de seguridad y ejecutar `supabase/compartida/actualizar-todo.sql` (aplica lo que falte de `0012`–`0019`; se puede repetir; solo en el esquema `placetaedu`).
+1. Copia de seguridad y ejecutar `supabase/compartida/actualizar-todo.sql` (aplica lo que falte de `0012`–`0020`; se puede repetir; solo en el esquema `placetaedu`).
 2. Variables: `MFA_SECRET_KEY`, `PLACETAID_CLIENT_ID`, `PLACETAONE_API_KEY` (`cuentas:solicitar`), `POSTBECAS_API_KEY` (`postbecas:leer`, `postbecas:beneficiarios`, `postbecas:emitir`), `PLACETAONE_URL` si no es `https://one.laplaceta.org`. Nombres exactos de permisos: los de Placeta One.
 3. PlacetaID: registrar el retorno `https://edu.laplaceta.org/api/auth/placetaid/callback`.
 4. Placeta One: autorizar el portal `https://edu.laplaceta.org` en el selector.

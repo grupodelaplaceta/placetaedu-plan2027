@@ -37,16 +37,17 @@ async function conBanco(marca, dudoso, tarea) {
   }
 }
 // Paso 1: asignar. Se pide siempre el total que debe tener en el fondo, asi repetir no suma.
-async function asigna(env, fetchImpl, hash, eid) {
-  const [p] = (await rpc(env, 'postbeca_assign', { hash, eid }, fetchImpl)) || [];
-  let modoFondo = 'manual';
-  const marca = (nuevo_estado, nuevo_beneficiario, texto) => rpc(env, 'postbeca_assigned_result', { hash, eid, nuevo_estado, nuevo_beneficiario, texto, modo: modoFondo }, fetchImpl);
+// `quien` elige las funciones de la base: la sesion de administracion o la liquidacion de los viernes.
+export async function asigna(env, fetchImpl, eid, quien) {
+  const [p] = (await quien.reserva()) || [];
+  let modo = 'manual';
+  const marca = (nuevo_estado, nuevo_beneficiario, texto) => quien.marca({ eid, nuevo_estado, nuevo_beneficiario, texto, modo });
   return conBanco(marca, 'pendiente', async () => {
     const total = Number(p.total);
     // Como paga el fondo: si no se puede saber, no se asigna (podria pagar sin quedar anotado).
-    const fondo = ((await banco(env, fetchImpl, '')).fondos || []).find((f) => f.id === p.fondo);
+    const fondo = (await fondos(env, fetchImpl)).find((f) => f.id === p.fondo);
     if (!fondo) throw new Rechazo('El fondo no está disponible en Placeta One');
-    modoFondo = ['al_asignar', 'en_fecha'].includes(fondo.pago) ? fondo.pago : 'manual';
+    modo = ['al_asignar', 'en_fecha'].includes(fondo.pago) ? fondo.pago : 'manual';
     let ben = await buscaBeneficiario(env, fetchImpl, p.fondo, p.dip);
     if (ben?.estado !== 'inscrito') {
       ben = (await banco(env, fetchImpl, `/${p.fondo}/beneficiarios`, { method: 'POST', body: { dip: p.dip, iban: abre(p.iban_enc, p.user_id, 'iban', env), importe: total, referencia: 'PlacetaEDU', dip_actor: p.actor_dip } })).beneficiario;
@@ -57,6 +58,7 @@ async function asigna(env, fetchImpl, hash, eid) {
     await marca('asignada', ben.id, null);
   });
 }
+export const fondos = async (env, fetchImpl) => (await banco(env, fetchImpl, '')).fondos || [];
 
 export async function handle(request, env = process.env, fetchImpl = globalThis.fetch) {
   if (!['GET', 'POST'].includes(request.method)) return json({ error: 'method_not_allowed' }, 405);
@@ -67,12 +69,22 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
   try {
     if (request.method === 'GET') {
       const pendientes = await rpc(env, 'postbeca_list', { hash }, fetchImpl);   // exige administracion antes de consultar el banco
-      const fondos = ((await banco(env, fetchImpl, '')).fondos || []).filter((f) => f.estado === 'abierto')
+      const [auto] = (await rpc(env, 'postbeca_auto_state', { hash }, fetchImpl).catch(() => null)) || [];
+      const abiertos = (await fondos(env, fetchImpl)).filter((f) => f.estado === 'abierto')
         .map(({ id, nombre, curso, administracion, minimo, maximo, pago, disponible_para_asignar }) => ({ id, nombre, curso, administracion, minimo, maximo, pago: pago || 'manual', disponible: disponible_para_asignar }));
-      return json({ fondos, pendientes });
+      return json({ fondos: abiertos, pendientes, auto: auto || null });
     }
     const d = await request.json().catch(() => null), importe = d?.importe;
-    if (d?.accion === 'asignar') return UUID.test(d.matricula) ? await asigna(env, fetchImpl, hash, d.matricula) : json({ error: 'peticion_no_valida' }, 400);
+    if (d?.accion === 'asignar') {
+      if (!UUID.test(d.matricula)) return json({ error: 'peticion_no_valida' }, 400);
+      return await asigna(env, fetchImpl, d.matricula, { reserva: () => rpc(env, 'postbeca_assign', { hash, eid: d.matricula }, fetchImpl),
+        marca: (m) => rpc(env, 'postbeca_assigned_result', { hash, ...m }, fetchImpl) });
+    }
+    if (d?.accion === 'auto') {
+      if (typeof d.activo !== 'boolean') return json({ error: 'peticion_no_valida' }, 400);
+      await rpc(env, 'postbeca_auto_set', { hash, activo: d.activo }, fetchImpl);
+      return json({ ok: true });
+    }
     if (!UUID.test(d?.matricula) || !UUID.test(d?.fondo) || typeof importe !== 'number' || !(importe > 0 && importe < 1e9) || dosDecimales(importe) !== importe) return json({ error: 'peticion_no_valida' }, 400);
     const [p] = (await rpc(env, 'postbeca_claim', { hash, eid: d.matricula, nuevo_fondo: d.fondo, nuevo_importe: importe }, fetchImpl)) || [];
     const marca = (nuevo_estado, beneficiario, texto) => rpc(env, 'postbeca_update', { hash, eid: d.matricula, nuevo_estado, nuevo_objetivo: null, nuevo_beneficiario: beneficiario, texto }, fetchImpl);

@@ -4,7 +4,12 @@ const ERRORES = { sin_placetaid: 'Vincula antes tu PlacetaID.', placetaid_caduca
 
 export async function vistaCuenta(caja, { client, el, p, boton, aviso, repinta }) {
   const [[e], vales] = await Promise.all([client.rpc('my_placetaid'), client.rpc('my_vouchers').catch(() => [])]);
+  const becas = await client.rpc('my_postbecas').catch(() => []);
   const E = { pendiente: 'Por reclamar', reclamado: 'Reclamado', caducado: 'Caducado' };
+  if (becas.length) caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Mis PostBecas' }),
+    p('Los viernes se envía lo que hayas aprobado y no hayas recibido. Al acabar el curso llega el resto.', 'mut'),
+    el('ul', {}, ...becas.map((b) => el('li', {}, el('b', { text: b.curso }),
+      el('span', { text: ` · máximo ${b.maximo} Pz · aprobado ${b.aprobado} Pz · recibido ${b.recibido} Pz${b.completo ? ' · curso acabado' : ''}` }))))));
   if (vales.length) caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Mis vouchers de PostBeca' }),
     p('Tienes 30 días desde que aprobaste: 1) vincula tu PlacetaID aquí abajo; 2) elige tu cuenta; 3) la administración asigna y paga la beca. Si caduca sin vincular, la beca de ese curso se pierde.'),
     el('ul', {}, ...vales.map((v) => el('li', {}, el('b', { text: v.codigo }), el('span', { text: ` · ${v.curso} · ${E[v.estado]}${v.estado === 'pendiente' ? ` hasta el ${new Date(v.caduca).toLocaleDateString('es-ES')}` : ''}` }))))));

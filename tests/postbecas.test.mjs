@@ -4,6 +4,7 @@ import { handle as inicio } from '../api/auth/placetaid.mjs';
 import { handle as vuelta } from '../api/auth/placetaid/callback.mjs';
 import { handle as cuenta } from '../api/cuenta.mjs';
 import { handle as postbecas } from '../api/postbecas.mjs';
+import { handle as viernes } from '../api/cron/postbecas.mjs';
 import { abre, guarda } from '../api/_lib/placeta/comun.mjs';
 
 const SITE = 'https://edu.example.org', UID = '123e4567-e89b-12d3-a456-426614174000', DIP = '00000000T';
@@ -134,4 +135,16 @@ test('PostBecas: sin permiso, con otro origen o con datos raros no se llama al b
   assert.equal(n.llamadas.length, 1);
   assert.equal((await postbecas(pet('/api/postbecas', { method: 'POST', origin: 'https://mal.example' }), ENV, red().fetchImpl)).status, 403);
   for (const importe of [0, -1, 1.001, '10']) assert.equal((await postbecas(pet('/api/postbecas', { method: 'POST', body: { matricula: M, fondo: F, importe } }), ENV, red().fetchImpl)).status, 400);
+});
+
+test('viernes: exige el secreto, solo ese dia y solo fondos que pagan al asignar', async () => {
+  const env = { ...ENV, CRON_SECRET: 'c'.repeat(20) }, viern = () => Date.parse('2026-12-04T09:00:00Z');
+  const cron = (auth = `Bearer ${env.CRON_SECRET}`) => new Request(`${SITE}/api/cron/postbecas`, { headers: { authorization: auth } });
+  assert.equal((await viernes(cron('Bearer mal'), env, red().fetchImpl, viern)).status, 401);
+  assert.equal((await (await viernes(cron(), env, red().fetchImpl, () => Date.parse('2026-12-03T09:00:00Z'))).json()).omitido, 'solo_viernes');
+  const otro = '30000000-0000-0000-0000-000000000002';
+  const n = red(['postbeca_cron_list', 'POST', [{ enrollment_id: M, fondo: F }, { enrollment_id: M, fondo: otro }]], ['postbeca_cron_assign', 'POST', reserva({ total: 30 })], ['postbeca_cron_result', 'POST', null],
+    ['/beneficiarios?', 'GET', { beneficiarios: [] }], ['/beneficiarios', 'POST', { beneficiario: { id: B } }], ['/postbecas', 'GET', { fondos: [{ id: F, estado: 'abierto', pago: 'al_asignar' }, { id: otro, estado: 'abierto', pago: 'manual' }] }]);
+  assert.deepEqual(await (await viernes(cron(), env, n.fetchImpl, viern)).json(), { pagadas: 1, fallidas: 0, sin_autopago: 1, aplazadas: 0 });
+  assert.equal(n.llamadas.at(-1).body.modo, 'al_asignar');
 });
