@@ -1,6 +1,6 @@
 // Comprueba la conexion con Gmail y, si se indica una direccion, envia correos de ejemplo (datos ficticios, certificado marcado como muestra).
 //   npm run gmail:probar                         solo comprueba las credenciales, no envia nada
-//   npm run gmail:probar -- --a tu@correo        envia los cuatro correos a esa direccion
+//   npm run gmail:probar -- --a tu@correo        envia los cinco correos a esa direccion
 //   ... --plantilla certificado                  solo uno: recordatorio, certificado, cisco_alta o notas_modulo
 // No usa la base de datos ni la cola.
 import { pathToFileURL } from 'node:url';
@@ -16,6 +16,7 @@ export function ejemplo(plantilla, site) {
     recordatorio: { dias: 10, hechas: 2, total: 8, siguiente: 'Unidad de ejemplo' },
     certificado: { codigo: 'PEDU-0000-MUESTRA', nota: 80, minimo: 50 },
     cisco_alta: { usuario: 'ejemplo@ejemplo.org', clase: 'Clase de ejemplo' },
+    aviso: { titulo: 'Aviso de ejemplo', texto: 'Este es un aviso de ejemplo.' },
     notas_modulo: { modulo: 'Modulo de ejemplo', nota: 75, minimo: 50, modo: 'auto', actividades: [{ titulo: 'Actividad de ejemplo', peso: 100, nota: 75 }] }
   }[plantilla];
   const d = { ...base, ...datos }, r = render(plantilla, d);

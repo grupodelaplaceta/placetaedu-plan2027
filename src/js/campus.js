@@ -38,7 +38,9 @@ const cargando = (v) => el('div', { class: 'cargando', role: 'status' }, el('p',
   ...[1, 2, 3].map(() => el('span', { class: 'hueco', 'aria-hidden': 'true' })));
 
 // Pone al dia la PostBeca tras avanzar; los importes los calcula el servidor. Si falla, lo repasa la tarea diaria.
-const liquida = () => client.api('postbecas', { accion: 'sincronizar' }).catch(() => {});
+// Envia los correos en cola (avisos, notas...). La tarea diaria recoge lo que falle.
+const correo = () => client.api('cron/email', {}).catch(() => {});
+const liquida = () => client.api('postbecas', { accion: 'sincronizar' }).catch(() => {}).then(correo);
 async function matriculas() {
   return client.select('enrollments', `user_id=eq.${yo.id}&status=in.(active,completed)&select=id,status,course_id,courses(id,slug,title,summary,modality,audience)&order=created_at.desc`);
 }
@@ -154,9 +156,15 @@ const VISTAS = {
   async avisos(caja) {
     const ns = await client.select('notifications', 'select=id,title,body,read_at,created_at&order=created_at.desc&limit=50');
     caja.append(el('h2', { text: 'Avisos' }));
+    const leidos = ns.filter((n) => n.read_at);
+    if (leidos.length) caja.append(boton('Quitar los leídos', async () => {
+      if (!window.confirm('¿Quitar del historial todos los avisos leídos? No se puede deshacer.')) return;
+      await client.delete('notifications', `user_id=eq.${yo.id}&read_at=not.is.null`); await pinta();
+    }));
     if (!ns.length) caja.append(p('No tienes avisos.'));
     if (ns.length) caja.append(el('ul', { class: 'notifs' }, ...ns.map((n) => el('li', { class: n.read_at ? 'notif' : 'notif nueva' }, el('div', {}, el('b', { text: n.title }), p(n.body), p(fecha(n.created_at), 'mut'),
-      n.read_at ? null : boton('Marcar como leído', async () => { await client.update('notifications', `id=eq.${n.id}`, { read_at: new Date().toISOString() }); await pinta(); }))))));
+      n.read_at ? null : boton('Marcar como leído', async () => { await client.update('notifications', `id=eq.${n.id}`, { read_at: new Date().toISOString() }); await pinta(); }),
+      boton('Quitar', async () => { await client.delete('notifications', `id=eq.${n.id}`); await pinta(); }))))));
   },
   async certificados(caja) {
     const cs = await client.select('certificates', `user_id=eq.${yo.id}&select=verification_code,issued_at,revoked_at,courses(title)&order=issued_at.desc`);
@@ -276,6 +284,7 @@ async function arranca() {
   if (roles.some((x) => x.role === 'admin')) { $('#nav-admin').hidden = false; $('#c-rol').textContent = 'Administración'; }
   await pinta();
   avisaPlacetaId();
+  correo();
 }
 if (config.supabaseUrl && config.anonKey) carga('Entrando en tu campus…');
 arranca().catch((e) => aviso(explica(e), true)).finally(() => { carga(); if ($('#c-app').hidden) avisaPlacetaId(); });

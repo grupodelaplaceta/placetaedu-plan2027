@@ -90,6 +90,23 @@ test('cron: exige el secreto, rechaza metodos y no filtra detalles internos', as
   const mal = await cron(req('GET', { authorization: 'Bearer cron-secreto' }), { ...ENV, GMAIL_REFRESH_TOKEN: '' }); assert.equal(mal.status, 500);
 });
 
+test('envio desde el campus: exige sesion y origen propio; solo administracion ve el resultado', async () => {
+  const sesion = `__Host-pe_sesion=${'s'.repeat(43)}`, env = { ...ENV, PUBLIC_SITE_URL: 'https://edu.example.org' };
+  const pide = (h) => new Request('https://edu.example.org/api/cron/email', { method: 'POST', headers: h });
+  assert.equal((await cron(pide({ origin: 'https://mal.example', cookie: sesion }), env)).status, 401);
+  assert.equal((await cron(pide({ origin: 'https://edu.example.org' }), env)).status, 401);
+  for (const [admin, claves] of [[false, ['ok']], [true, null]]) {
+    const base = entorno({ filas: [] });
+    const fetchImpl = async (u, i) => {
+      if (String(u).endsWith('/rpc/auth_session')) return new Response(JSON.stringify([{ user_id: UID }]));
+      if (String(u).endsWith('/rpc/postbeca_admin')) return new Response(admin ? '[]' : '{"code":"42501"}', { status: admin ? 200 : 403 });
+      return base.fetchImpl(u, i);
+    };
+    const j = await (await cron(pide({ origin: 'https://edu.example.org', cookie: sesion }), env, { fetchImpl, sleep: base.sleep })).json();
+    if (claves) assert.deepEqual(Object.keys(j), claves); else assert.equal(j.enviados, 0);
+  }
+});
+
 /* ---------- Baja de recordatorios ---------- */
 test('baja: GET solo confirma (los escaneres no dan de baja), POST aplica, enlaces falsos se rechazan', async () => {
   const t = firma(UID, 'enlace'), url = `https://edu.example.org/api/email/baja?u=${UID}&t=${t}`; let rpc = [];

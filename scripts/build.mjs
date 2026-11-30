@@ -131,6 +131,7 @@ export function build() {
     'recordatorio': ['recordatorio', { ...base, curso: 'Fundamentos de redes', dias: 10, hechas: 4, total: 10, siguiente: 'Tu primera red en Packet Tracer', plazo: { titulo: 'Entrega del laboratorio', fecha: '2026-11-24' }, urlBaja: '#baja' }],
     'certificado': ['certificado', { ...base, curso: 'Fundamentos de redes', nota: 81, minimo: 60, codigo: 'PEDU-2026-1D44A8', fecha: '2026-11-20', cisco: true, entidad: 'IES Can Rull' }],
     'cisco-alta': ['cisco_alta', { ...base, curso: 'Fundamentos de redes', usuario: 'marta.puig@ejemplo.org', clase: 'Fundamentos de redes · IES Can Rull', fecha: '2026-11-18' }],
+    'aviso': ['aviso', { ...base, titulo: 'Nueva convocatoria abierta', texto: 'Ya puedes apuntarte desde tu campus.' }],
     'notas-modulo': ['notas_modulo', { ...base, curso: 'Fundamentos de redes', modulo: 'Introducción a las redes', nota: 80, minimo: 60, modo: 'auto', actividades: [{ titulo: 'Cuestionario: conceptos básicos', peso: 10, nota: 80 }, { titulo: 'Cuestionario: topologías', peso: 10, nota: 80 }] }]
   };
   for (const [f, [tpl, datos]] of Object.entries(previas)) writeFileSync(join(DIST, 'ejemplo/correos', f + '.html'), render(tpl, datos).html);

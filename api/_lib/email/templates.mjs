@@ -90,7 +90,17 @@ export function notasModulo(d) {
     text: texto([`Hola, ${nombre1(d.nombre)}:`, '', `Nota del módulo «${d.modulo}» (${d.curso}): ${num(d.nota)} sobre 100.`, ok ? 'Módulo aprobado.' : `No alcanzas el mínimo (${num(d.minimo)}).`, modo, '', ...(d.actividades || []).map((a) => `- ${a.titulo}: ${a.nota == null ? '—' : num(a.nota)} (peso ${num(a.peso)} %)`), d.comentario ? `\nComentario: ${d.comentario}` : null, '', `Tus calificaciones: ${url}`, '', '--', 'PlacetaEDU · Departamento de Educación de Grupo de La Placeta']) };
 }
 
-export const PLANTILLAS = { recordatorio, certificado, cisco_alta: ciscoAlta, notas_modulo: notasModulo };
+/* 5. Cualquier aviso del campus (comunicados, PostBecas, matriculas...) */
+export function avisoCampus(d) {
+  const titulo = String(d.titulo || 'Tienes un aviso').replace(/\s+/g, ' ').trim(), url = `${site(d)}/campus.html#avisos`;
+  const parrafos = String(d.texto || '').split(/\r?\n+/).map((x) => x.trim()).filter(Boolean);
+  const html = layout({ d, titulo, subtitulo: 'Aviso de tu campus', preheader: parrafos[0] || titulo,
+    cuerpo: p(`Hola, ${h(nombre1(d.nombre))}:`) + parrafos.map((x) => p(h(x))).join(''), cta: ['Ver mis avisos', url] });
+  return { subject: `${titulo} · PlacetaEDU`, html,
+    text: texto([`Hola, ${nombre1(d.nombre)}:`, '', titulo, '', ...parrafos, '', `Tus avisos: ${url}`, '', '--', 'PlacetaEDU · Departamento de Educación de Grupo de La Placeta']) };
+}
+
+export const PLANTILLAS = { recordatorio, certificado, cisco_alta: ciscoAlta, notas_modulo: notasModulo, aviso: avisoCampus };
 export function render(plantilla, datos) {
   const f = PLANTILLAS[plantilla]; if (!f) throw new Error('Plantilla desconocida: ' + plantilla);
   return f(datos);

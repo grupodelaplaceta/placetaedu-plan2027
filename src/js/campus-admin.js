@@ -187,7 +187,15 @@ const VISTAS = {
         if (!window.confirm('¿Enviar este aviso a los destinatarios elegidos?')) return;
         const n = await client.rpc('admin_broadcast', { titulo: titulo.value.trim(), texto: texto.value.trim(), curso: destino.value || null, grupo: null });
         titulo.value = ''; texto.value = ''; aviso(`Aviso enviado a ${n} persona(s).`);
+        client.api('cron/email', {}).catch(() => {});
       }, 'btn main sm')));
+    caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Correos pendientes' }), el('p', { class: 'mut', text: 'Los avisos se envían también por correo. Aquí puedes forzar el envío y ver si falla.' }),
+      boton('Enviar correos pendientes', async () => {
+        try {
+          const r = await client.api('cron/email', {});
+          aviso(`Enviados: ${r.enviados}. Fallidos: ${r.fallidos}. Aplazados: ${r.aplazados}.${r.motivo ? ` Motivo: ${r.motivo}` : ''}`, Boolean(r.motivo || r.fallidos));
+        } catch (e) { aviso(`No se pueden enviar correos: ${e.detalle || e.message}`, true); }
+      })));
   },
   async auditoria(caja, { client, el, p }) {
     const [filas, us] = await Promise.all([client.select('audit_log', 'select=at,action,entity,entity_id,actor_id&order=at.desc&limit=100'), client.rpc('admin_users')]);

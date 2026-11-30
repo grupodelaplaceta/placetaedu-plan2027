@@ -62,6 +62,11 @@ export function createClient({ url, anonKey, schema, fetchImpl } = {}) {
       if (!filtro) throw new Error('Falta el filtro');
       return pide(`/rest/v1/${tabla}?${filtro}`, { method: 'PATCH', headers: cabeceras({ Prefer: 'return=minimal' }), body: JSON.stringify(cambios) });
     },
+    delete(tabla, filtro) {
+      if (!/^[a-z_][a-z0-9_]{0,62}$/.test(tabla)) throw new Error('Nombre de tabla no valido');
+      if (!filtro) throw new Error('Falta el filtro');
+      return pide(`/rest/v1/${tabla}?${filtro}`, { method: 'DELETE', headers: cabeceras({ Prefer: 'return=minimal' }) });
+    },
     select(tabla, consulta = '') {
       if (!/^[a-z_][a-z0-9_]{0,62}$/.test(tabla)) throw new Error('Nombre de tabla no valido');
       return pide(`/rest/v1/${tabla}${consulta ? '?' + consulta : ''}`, { headers: cabeceras() });

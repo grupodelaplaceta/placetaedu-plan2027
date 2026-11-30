@@ -498,3 +498,20 @@ select postbeca_auto_set(repeat('e', 64), false);
 set role service_role;
 select t_ok((select count(*) = 0 from postbeca_sync_cron()), 'desactivados no hay trabajo');
 reset role;
+
+-- 0024: avisos por correo y borrado del historial propio
+insert into notifications (user_id, kind, title, body) values ('00000000-0000-0000-0000-000000000133', 'system', 'Aviso de prueba 0024', 'Texto');
+select t_ok((select count(*) = 1 from email_outbox where template = 'aviso' and priority = 2 and payload ->> 'titulo' = 'Aviso de prueba 0024'), 'cada aviso entra en la cola de correo');
+insert into notifications (user_id, kind, title, body) values ('00000000-0000-0000-0000-000000000133', 'cisco_enrolled', 'Alta 0024', 'Texto');
+select t_ok(not exists (select 1 from email_outbox where payload ->> 'titulo' = 'Alta 0024'), 'el alta Cisco no se duplica');
+create temp table av as select id from notifications where title = 'Aviso de prueba 0024'; grant select on av to authenticated;
+set role authenticated;
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-00000000000a"}', false);
+delete from notifications where id = (select id from av);
+reset role;
+select t_ok(exists (select 1 from notifications where id = (select id from av)), 'nadie borra avisos ajenos');
+set role authenticated;
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-000000000133"}', false);
+delete from notifications where id = (select id from av);
+reset role;
+select t_ok(not exists (select 1 from notifications where id = (select id from av)), 'cada persona quita los suyos');

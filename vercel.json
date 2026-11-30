@@ -115,7 +115,7 @@
       "destination": "/api/pathways?slug=:slug"
     }
   ],
-  "crons": [{ "path": "/api/cron/postbecas", "schedule": "0 5 * * *" }],
+  "crons": [{ "path": "/api/cron/postbecas", "schedule": "0 5 * * *" }, { "path": "/api/cron/email", "schedule": "30 5 * * *" }],
   "functions": {
     "api/cron/postbecas.mjs": {
       "maxDuration": 60

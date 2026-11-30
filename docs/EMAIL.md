@@ -7,6 +7,7 @@ Estado: cola probada de punta a punta contra un PostgreSQL desechable y envío p
 | Certificado | Al emitirse (`issue_certificate`) | 1 · urgente | PDF firmado por Mikel Alegre Marcos, presidente de Grupo de La Placeta |
 | Alta en Cisco Networking Academy | Cuando un administrador la registra (`staff_cisco_update` con `active`) | 1 · urgente | — |
 | Notas finales de módulo | Automáticas al completar el módulo, o manuales cuando las publica el instructor (`set_module_grade`), según `courses.grading_mode` | 2 · normal | — |
+| Aviso del campus (`0024`) | Con cada aviso nuevo (comunicados, PostBecas, matrículas, certificado revocado, Cisco en trámite o con error) | 2 · normal | — |
 | Recordatorio de inactividad | Cada 10 días sin actividad en un curso activo, hasta 3 veces | 3 · aplazable | — |
 Todos llevan versión HTML de marca (colores planos, tablas, móvil, siempre modo claro) y versión de texto. Vista previa en el panel de administración (sección Correos) y en `dist/ejemplo/correos/`.
 
@@ -36,6 +37,11 @@ Las imágenes de los correos salen de `PUBLIC_SITE_URL`: hasta que el sitio est�
 - Si un correo sale pero no se puede anotar como enviado, se detiene; a los 15 minutos vuelve a la cola y **podría llegar repetido**. Lo mismo puede ocurrir si se corta la conexión después de que Gmail lo acepte.
 
 ## Cómo se ejecuta
+- Al entrar en el campus o avanzar, y al enviar un aviso desde administración: `POST /api/cron/email` con la sesión (solo desde el propio sitio).
+- Una vez al día por Vercel Cron (05:30 UTC).
+- Administración → «Enviar aviso» → **Enviar correos pendientes** muestra el resultado y el motivo del fallo.
+- En base compartida no hace falta `SUPABASE_SERVICE_ROLE_KEY`.
+
 `GET` o `POST /api/cron/email` con `Authorization: Bearer $CRON_SECRET`: genera los recordatorios pendientes, reserva un lote (40 por ejecución, con pausa entre envíos por el límite de ritmo de Gmail) y envía. Dos opciones para programarlo: Vercel Cron (Pro) o el workflow `.github/workflows/email-worker.yml` (cada 15 minutos; se activa con la variable `EMAIL_WORKER_ENABLED`). Con 40 por ejecución y 15 minutos de intervalo caben 3.840 al día: más que el tope.
 
 ## Recordatorios y baja

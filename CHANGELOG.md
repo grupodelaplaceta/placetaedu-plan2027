@@ -2,6 +2,7 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+- Los avisos del campus se envían también por correo (plantilla propia, envío al usar el campus y a diario) y cada persona puede quitarlos de su historial. `0024_avisos_correo.sql` propuesta, sin aplicar.
 - El retorno de PlacetaID indica por qué falla (y registra solo los nombres de los parámetros).
 - CSP: se permite el manifiesto propio (`manifest-src 'self'`).
 - PostBecas automáticas: reserva del máximo al empezar, pago de lo aprobado el viernes siguiente, resto al acabar y baja tras cancelación y 60 días sin actividad. Sustituye asignar y pagar a mano. `0023_pagos_automaticos.sql` propuesta, sin aplicar.

@@ -49,10 +49,11 @@ const base = { site: 'https://edu.example.org', nombre: 'Marta Puig Serra' };
 const datos = {
   recordatorio: { ...base, curso: 'Fundamentos de redes', slug: 'fundamentos-de-redes', dias: 10, hechas: 4, total: 10, siguiente: 'Tu primera red', plazo: { titulo: 'Entrega', fecha: '2026-11-24' }, urlBaja: 'https://edu.example.org/api/email/baja?u=1&t=2' },
   certificado: { ...base, curso: 'Python esencial', nota: 79.5, minimo: 60, codigo: 'PEDU-2026-AAAAAA', fecha: '2026-11-20', cisco: false, entidad: 'IES Can Rull' },
+  aviso: { ...base, titulo: 'Nueva convocatoria abierta', texto: 'Ya puedes apuntarte.\nDesde tu campus.' },
   cisco_alta: { ...base, curso: 'Fundamentos de redes', usuario: 'marta@example.org', clase: 'Redes · IES', fecha: '2026-11-18' },
   notas_modulo: { ...base, curso: 'Fundamentos de redes', modulo: 'Direccionamiento', nota: 80, minimo: 60, modo: 'auto', actividades: [{ titulo: 'Test', peso: 10, nota: 80 }, { titulo: 'Lab', peso: 20, nota: null }] }
 };
-test('las cuatro plantillas devuelven asunto, HTML de marca y version de texto', () => {
+test('las cinco plantillas devuelven asunto, HTML de marca y version de texto', () => {
   for (const [n, d] of Object.entries(datos)) {
     const r = render(n, d);
     assert.ok(r.subject.length > 10, n); assert.match(r.html, /<html lang="es">/); assert.match(r.html, /name="color-scheme" content="light"/);
@@ -65,7 +66,7 @@ test('las cuatro plantillas devuelven asunto, HTML de marca y version de texto',
 test('las plantillas escapan todo dato dinamico (XSS en nombre, curso o comentario)', () => {
   const mal = '<img src=x onerror=alert(1)>"\'';
   for (const [n, d] of Object.entries(datos)) {
-    const r = render(n, { ...d, nombre: mal, curso: mal, modulo: mal, usuario: mal, clase: mal, comentario: mal, entidad: mal, siguiente: mal, instructor: mal, modo: 'manual' });
+    const r = render(n, { ...d, nombre: mal, curso: mal, modulo: mal, usuario: mal, clase: mal, comentario: mal, entidad: mal, siguiente: mal, instructor: mal, titulo: mal, texto: mal, modo: 'manual' });
     assert.ok(!r.html.includes('<img src=x'), n); assert.ok(r.html.includes('&lt;img src=x onerror=alert(1)&gt;'), n);
   }
   assert.equal(h('<&>"\''), '&lt;&amp;&gt;&quot;&#39;');

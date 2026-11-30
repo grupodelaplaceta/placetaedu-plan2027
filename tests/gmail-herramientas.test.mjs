@@ -35,14 +35,14 @@ test('conectar: actualiza el token sin pisar otros valores', () => {
   const s = ponVariables('A=1\nGMAIL_REFRESH_TOKEN=viejo\nCRON_SECRET=mio\nEMAIL_LINK_SECRET=\n', { GMAIL_REFRESH_TOKEN: 'nuevo' }, { CRON_SECRET: 'x', EMAIL_LINK_SECRET: 'y' });
   assert.equal(s, 'A=1\nGMAIL_REFRESH_TOKEN=nuevo\nCRON_SECRET=mio\nEMAIL_LINK_SECRET=y\n');
 });
-test('probar: sin direccion no envia; con direccion envia los cuatro; argumentos erroneos no envian', async () => {
+test('probar: sin direccion no envia; con direccion envia los cinco; argumentos erroneos no envian', async () => {
   const n = red(), log = () => {};
   assert.equal(await prueba([], ENV, { fetchImpl: n.fetchImpl, log }), 0); assert.equal(n.envios, 0);
   await assert.rejects(prueba(['--a'], ENV, { fetchImpl: n.fetchImpl, log }), /Falta/);
   await assert.rejects(prueba(['--enviar', 'x'], ENV, { fetchImpl: n.fetchImpl, log }), /Uso/);
   await assert.rejects(prueba([], {}, { fetchImpl: n.fetchImpl, log }), /GMAIL_REFRESH_TOKEN/);
   assert.equal(n.envios, 0);
-  assert.equal(await prueba(['--a', 'a@example.org'], ENV, { fetchImpl: n.fetchImpl, log }), 4); assert.equal(n.envios, 4);
+  assert.equal(await prueba(['--a', 'a@example.org'], ENV, { fetchImpl: n.fetchImpl, log }), 5); assert.equal(n.envios, 5);
 });
 test('un 403 de permisos para el envio y devuelve la cola, sin descartar correos', async () => {
   const gmail = () => json({ error: { message: 'x', errors: [{ reason: 'insufficientPermissions' }] } }, 403);
