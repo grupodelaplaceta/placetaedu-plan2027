@@ -369,7 +369,11 @@ create temp table m as select e.id from enrollments e, pj where e.course_id = pj
 grant select on m to service_role;
 select t_ok((select passed from grade_of((select id from m))), 'matricula de prueba superada');
 set role service_role;
-select t_ok((select listo from postbeca_list(repeat('e', 64)) where enrollment_id = (select id from m)), 'aparece lista para pagar');
+select t_ok((select listo and curso_fondo is null from postbeca_list(repeat('e', 64)) where enrollment_id = (select id from m)), 'aparece lista para pagar');
+reset role;
+insert into course_funds (course_id, fondo, importe) select id, '40000000-0000-0000-0000-000000000001', 10 from pj;
+set role service_role;
+select t_ok((select curso_fondo = '40000000-0000-0000-0000-000000000001' and curso_importe = 10 from postbeca_list(repeat('e', 64)) where enrollment_id = (select id from m)), 'lista el fondo del curso');
 select t_ok((select importe = 10 and intento = 1 and dip = '12345678A' and actor_dip = '99999999E' from postbeca_claim(repeat('e', 64), (select id from m), '40000000-0000-0000-0000-000000000001', 10)), 'reserva el pago');
 select t_ok((select intento = 1 from postbeca_claim(repeat('e', 64), (select id from m), '40000000-0000-0000-0000-000000000001', 10)), 'repetir usa el mismo intento');
 select t_ok(t_falla($q$select * from postbeca_claim(repeat('e', 64), (select id from m), '40000000-0000-0000-0000-000000000001', 20)$q$), 'no cambia el importe de un pago sin confirmar');
@@ -377,4 +381,10 @@ select postbeca_update(repeat('e', 64), (select id from m), 'rechazada', null, n
 select t_ok((select intento = 2 and importe = 20 from postbeca_claim(repeat('e', 64), (select id from m), '40000000-0000-0000-0000-000000000001', 20)), 'tras un rechazo se puede corregir');
 select postbeca_update(repeat('e', 64), (select id from m), 'emitida', 20, gen_random_uuid(), null);
 select t_ok(t_falla($q$select * from postbeca_claim(repeat('e', 64), (select id from m), '40000000-0000-0000-0000-000000000001', 20)$q$), 'una PostBeca emitida no se repite');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-000000000133"}', false);
+select t_ok(t_falla($q$select admin_set_course_fund((select id from courses where slug = 'primer-empleo-digital'), gen_random_uuid(), 5)$q$), 'un alumno no asigna fondos');
+select t_ok(t_falla($q$select * from admin_course_funds()$q$), 'un alumno no ve los fondos asignados');
+select t_ok(t_falla($q$select * from course_funds$q$), 'la tabla de fondos no se lee');
 reset role;

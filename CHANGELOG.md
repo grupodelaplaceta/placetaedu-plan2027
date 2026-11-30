@@ -2,6 +2,7 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+- Cada curso de Placeta Joven guarda su fondo PostBecas y un importe habitual; los pagos lo usan. `0015_fondos_curso.sql` propuesta, sin aplicar.
 - PlacetaID: vincular el DIP y entrar en la misma cuenta. Elección de cuenta con Placeta One. Pago de PostBecas desde el panel y marca manual de Placeta Joven. `0014_postbecas.sql` propuesta, sin aplicar; `actualizar-todo.sql` para instalaciones existentes. Ver `docs/POSTBECAS.md`.
 - Campus en móvil con aspecto de aplicación (barra inferior y hoja «Más») e instalable en la pantalla de inicio (manifiesto, sin modo sin conexión).
 - Móvil: menú del campus compacto, tablas apiladas, controles táctiles mayores; corregidos los iconos gigantes del menú de la demo. Iconos de Placeta Joven en oscuro y etiqueta «Gratis con Placeta Joven y con PostBeca» con logotipo más pequeño.

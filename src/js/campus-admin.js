@@ -37,6 +37,7 @@ function tabla(el, cabeceras, filas) {
   return el('div', { class: 'panel' }, el('table', { class: 't' }, el('tr', {}, ...cabeceras.map((t) => el('th', { scope: 'col', text: t }))),
     ...filas.map((f) => el('tr', {}, ...f.map((c) => (typeof c === 'object' && c !== null ? el('td', {}, ...[].concat(c)) : el('td', { text: c ?? '—' })))))));
 }
+const nombreFondo = (f) => `${f.nombre} ${f.curso} · ${f.minimo}-${f.maximo} Pz · disponible ${f.disponible} Pz`;
 // Accion con confirmacion y, si hace falta, motivo. Devuelve la funcion del boton.
 const hacer = ({ client, repinta, aviso }, fn, args, pregunta) => async () => {
   if (pregunta && !window.confirm(pregunta)) return;
@@ -69,19 +70,19 @@ const VISTAS = {
     let d;
     try { d = await client.api('postbecas'); } catch (e) { caja.append(p(e.message === 'not_configured' ? 'Falta la clave de PostBecas en el servidor.' : `No se pudo consultar: ${e.detalle || e.message}`, 'aviso')); return; }
     caja.append(p('Cursos de Placeta Joven superados. Cada pago se confirma a mano; para pagar necesitas tu propio PlacetaID vinculado.', 'mut'));
-    if (!d.fondos.length) { caja.append(p('No hay fondos PostBecas abiertos. Créalos en Placeta One.', 'aviso')); return; }
-    const fondo = el('select', { id: 'pb-fondo' }, ...d.fondos.map((f) => el('option', { value: f.id, text: `${f.nombre} ${f.curso} · ${f.minimo}-${f.maximo} Pz · disponible ${f.disponible} Pz` })));
-    caja.append(el('div', { class: 'panel' }, el('label', { for: 'pb-fondo', text: 'Fondo' }), fondo));
+    if (!d.fondos.length) caja.append(p('No hay fondos PostBecas abiertos. Créalos en Placeta One.', 'aviso'));
     if (!d.pendientes.length) { caja.append(p('No hay cursos superados todavía.')); return; }
     const E = { emitida: 'Emitida', procesando: 'Sin confirmar', rechazada: 'Rechazada' };
-    caja.append(tabla(el, ['Persona', 'Curso', 'Estado', 'Importe (Pz)', 'Acción'], d.pendientes.map((m) => {
+    caja.append(tabla(el, ['Persona', 'Curso', 'Fondo', 'Estado', 'Importe (Pz)', 'Acción'], d.pendientes.map((m) => {
       const estado = m.estado ? `${E[m.estado]}${m.detalle ? `: ${m.detalle}` : ''}` : m.listo ? 'Pendiente' : 'Falta PlacetaID o cuenta';
-      if (m.estado === 'emitida' || !m.listo) return [m.student, m.course, estado, m.importe ?? '—', '—'];
-      const fijo = m.estado === 'procesando';
-      const importe = el('input', { type: 'number', min: '0.01', step: '0.01', 'aria-label': `Importe para ${m.student}`, value: m.importe ?? '' });
+      // Un pago ya intentado sin confirmar conserva su fondo; el resto usa el del curso.
+      const fijo = m.estado === 'procesando', cual = fijo || m.estado === 'emitida' ? m.fondo : m.curso_fondo, f = d.fondos.find((x) => x.id === cual);
+      const nombre = f ? nombreFondo(f) : cual ? 'No disponible ahora' : 'Sin fondo: asígnalo en «Cursos»';
+      if (m.estado === 'emitida' || !m.listo || !cual || (!f && !fijo)) return [m.student, m.course, nombre, estado, m.importe ?? '—', '—'];
+      const importe = el('input', { type: 'number', min: '0.01', step: '0.01', 'aria-label': `Importe para ${m.student}`, value: m.importe ?? m.curso_importe ?? '' });
       importe.readOnly = fijo;
-      return [m.student, m.course, estado, [importe], [boton(fijo ? 'Repetir pago' : 'Pagar', async () => {
-        const n = Number(importe.value), cual = fijo ? m.fondo : fondo.value || d.fondos[0].id;
+      return [m.student, m.course, nombre, estado, [importe], [boton(fijo ? 'Repetir pago' : 'Pagar', async () => {
+        const n = Number(importe.value);
         if (!(n > 0)) { aviso('Escribe el importe.', true); return; }
         if (!window.confirm(`¿Emitir ${n} Pz a ${m.student}? El dinero no se puede recuperar.`)) return;
         try { await client.api('postbecas', { matricula: m.enrollment_id, fondo: cual, importe: n }); await repinta(); aviso('PostBeca emitida.'); }
@@ -98,10 +99,33 @@ const VISTAS = {
     })));
   },
   async cursos(caja, ay) {
-    const { client, el, boton } = ay, cs = await client.select('courses', 'select=id,title,modality,status&order=title');
+    const { client, el, p, boton, aviso, repinta } = ay;
+    const [cs, asignados, banco] = await Promise.all([client.select('courses', 'select=id,title,modality,status,audience&order=title'),
+      client.rpc('admin_course_funds').catch(() => null), client.api('postbecas').catch(() => null)]);
     const E = { draft: 'Borrador', published: 'Publicado', archived: 'Archivado' };
     caja.append(tabla(el, ['Curso', 'Modalidad', 'Estado', 'Cambiar a'], cs.map((c) => [c.title, c.modality, E[c.status],
       Object.keys(E).filter((k) => k !== c.status).map((st) => boton(E[st], hacer(ay, 'admin_set_course_status', { cid: c.id, st }, `¿Cambiar «${c.title}» a ${E[st]}?`)))])));
+    const jovenes = cs.filter((c) => c.audience === 'placeta_joven');
+    if (!jovenes.length) return;
+    caja.append(el('h2', { text: 'Fondo PostBecas de cada curso' }));
+    if (!asignados) { caja.append(p('Falta actualizar la base de datos para guardar fondos.', 'aviso')); return; }
+    if (!banco) caja.append(p('No se pueden consultar los fondos de Placeta One: revisa la clave de PostBecas en el servidor.', 'aviso'));
+    for (const c of jovenes) {
+      const actual = asignados.find((a) => a.course_id === c.id), fondos = banco?.fondos || [];
+      const opciones = [['', 'Sin fondo'], ...fondos.map((f) => [f.id, nombreFondo(f)])];
+      if (actual && !fondos.some((f) => f.id === actual.fondo)) opciones.push([actual.fondo, `Fondo guardado, no disponible ahora (${actual.fondo.slice(0, 8)})`]);
+      const fondo = el('select', { id: `fo-${c.id}` }, ...opciones.map(([v, t]) => el('option', { value: v, text: t })));
+      fondo.value = actual?.fondo || '';
+      const importe = el('input', { id: `fi-${c.id}`, type: 'number', min: '0.01', step: '0.01', value: actual?.importe ?? '' });
+      caja.append(el('section', { class: 'panel' }, el('h3', { text: c.title }), el('label', { for: fondo.id, text: 'Fondo' }), fondo,
+        el('label', { for: importe.id, text: 'Importe por persona en Pz (opcional)' }), importe,
+        boton('Guardar fondo', async () => {
+          const n = importe.value ? Number(importe.value) : null, f = banco?.fondos.find((x) => x.id === fondo.value);
+          if (n !== null && f && (n < Number(f.minimo) || n > Number(f.maximo))) { aviso(`El importe debe estar entre ${f.minimo} y ${f.maximo} Pz.`, true); return; }
+          try { await client.rpc('admin_set_course_fund', { cid: c.id, nuevo_fondo: fondo.value || null, nuevo_importe: n }); } catch { aviso('No se pudo guardar. Revisa el importe.', true); return; }
+          await repinta(); aviso('Fondo del curso guardado.');
+        }, 'btn main sm')));
+    }
   },
   async centros(caja, ay) {
     const { client, el, p, boton, aviso, repinta } = ay;
