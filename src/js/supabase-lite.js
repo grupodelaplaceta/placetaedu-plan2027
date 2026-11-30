@@ -40,6 +40,13 @@ export function createClient({ url, anonKey, schema, fetchImpl } = {}) {
   return {
     get session() { return session; },
     sesion,
+    // Llamadas al propio servidor (cuenta y PostBecas); los errores llevan su codigo y detalle.
+    async api(ruta, cuerpo) {
+      const r = await f(`/api/${ruta}`, cuerpo === undefined ? { credentials: 'same-origin' } : { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(cuerpo) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(new Error(d.error || 'fallo'), { detalle: d.detalle });
+      return d;
+    },
     async mfa(accion, codigo) { return lee(await f('/api/auth/mfa', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion, codigo }) })); },
     async cierra() { try { await lee(await f('/api/auth/sesion', { method: 'POST', credentials: 'same-origin' })); } finally { session = null; } },
     rpc(nombre, args = {}) {

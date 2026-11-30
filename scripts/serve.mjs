@@ -8,8 +8,12 @@ import { handle as google } from '../api/auth/google.mjs';
 import { handle as callback } from '../api/auth/callback.mjs';
 import { handle as sesion } from '../api/auth/sesion.mjs';
 import { handle as mfa } from '../api/auth/mfa.mjs';
+import { handle as placetaid } from '../api/auth/placetaid.mjs';
+import { handle as placetaidVuelta } from '../api/auth/placetaid/callback.mjs';
+import { handle as cuenta } from '../api/cuenta.mjs';
+import { handle as postbecas } from '../api/postbecas.mjs';
 
-const AUTH = { google, callback, sesion, mfa };
+const AUTH = { 'auth/google': google, 'auth/callback': callback, 'auth/sesion': sesion, 'auth/mfa': mfa, 'auth/placetaid': placetaid, 'auth/placetaid/callback': placetaidVuelta, cuenta, postbecas };
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.pdf': 'application/pdf', '.txt': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
@@ -18,7 +22,7 @@ export function servidor(env = process.env) {
   return createServer(async (req, res) => {
     try {
       const origen = `http://${req.headers.host || 'localhost'}`, url = new URL(req.url, origen);
-      const a = /^\/api\/auth\/(google|callback|sesion|mfa)$/.exec(url.pathname);
+      const a = /^\/api\/(auth\/(?:google|callback|sesion|mfa|placetaid(?:\/callback)?)|cuenta|postbecas)$/.exec(url.pathname);
       if (a) {
         const r = await AUTH[a[1]](new Request(url, { method: req.method, headers: req.headers, ...(req.method === 'POST' ? { body: Buffer.concat(await req.toArray()).subarray(0, 4096) } : {}) }), env);
         const cookies = r.headers.getSetCookie();

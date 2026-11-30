@@ -15,7 +15,7 @@ foto() { pg_dump -d "$DB" --schema-only -n public -n auth -n storage | grep -v '
 foto > "$TMP/antes"
 if [ "${1:-}" = actualizacion ]; then   # instalacion anterior (0001-0011) mas la actualizacion
   node -e "import('./scripts/gen-compartida.mjs').then(m=>process.stdout.write(m.genera('0011')))" > "$TMP/anterior.sql"
-  q -d "$DB" -f "$TMP/anterior.sql" -f supabase/compartida/actualizar-0012.sql -f supabase/compartida/actualizar-0013.sql >/dev/null
+  q -d "$DB" -f "$TMP/anterior.sql" -f supabase/compartida/actualizar-0012.sql -f supabase/compartida/actualizar-todo.sql -f supabase/compartida/actualizar-todo.sql >/dev/null
 else q -d "$DB" -f supabase/compartida/instalar.sql >/dev/null; fi
 foto > "$TMP/despues"
 diff "$TMP/antes" "$TMP/despues" || { echo "FALLA: la instalacion ha modificado public, auth o storage" >&2; exit 1; }

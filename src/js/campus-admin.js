@@ -1,7 +1,7 @@
 // Panel de administracion. El servidor exige rol de administracion y segundo factor en cada cambio; aqui solo se pinta.
 const MFA = { codigo_incorrecto: 'Código incorrecto o ya usado.', bloqueado: 'Demasiados intentos. Espera 15 minutos.', not_configured: 'Falta MFA_SECRET_KEY en el servidor.',
   sin_configurar: 'Primero genera la clave.', forbidden: 'Tu cuenta no puede administrar.' };
-const SECCIONES = { resumen: 'Resumen', usuarios: 'Usuarios', cursos: 'Cursos', centros: 'Centros', instructores: 'Instructores', matriculas: 'Matrículas y certificados', cisco: 'Altas Cisco', avisos: 'Enviar aviso', auditoria: 'Registro' };
+const SECCIONES = { resumen: 'Resumen', usuarios: 'Usuarios', cursos: 'Cursos', centros: 'Centros', instructores: 'Instructores', matriculas: 'Matrículas y certificados', postbecas: 'PostBecas', cisco: 'Altas Cisco', avisos: 'Enviar aviso', auditoria: 'Registro' };
 let seccion = 'resumen';
 
 export async function vistaAdmin(caja, ay) {
@@ -64,12 +64,37 @@ const VISTAS = {
     const datos = [['users', 'Personas'], ['courses', 'Cursos publicados'], ['active_enrollments', 'Matrículas activas'], ['instructors', 'Instructores'], ['cisco_pending', 'Altas Cisco pendientes'], ['cisco_errors', 'Altas con error'], ['exams_to_review', 'Exámenes por revisar']];
     caja.append(el('div', { class: 'stats' }, ...datos.map(([k, t]) => el('div', { class: 'stat s1' }, el('b', { text: String(s?.[k] ?? 0) }), el('span', { text: t })))));
   },
+  async postbecas(caja, ay) {
+    const { client, el, p, boton, aviso, repinta } = ay;
+    let d;
+    try { d = await client.api('postbecas'); } catch (e) { caja.append(p(e.message === 'not_configured' ? 'Falta la clave de PostBecas en el servidor.' : `No se pudo consultar: ${e.detalle || e.message}`, 'aviso')); return; }
+    caja.append(p('Cursos de Placeta Joven superados. Cada pago se confirma a mano; para pagar necesitas tu propio PlacetaID vinculado.', 'mut'));
+    if (!d.fondos.length) { caja.append(p('No hay fondos PostBecas abiertos. Créalos en Placeta One.', 'aviso')); return; }
+    const fondo = el('select', { id: 'pb-fondo' }, ...d.fondos.map((f) => el('option', { value: f.id, text: `${f.nombre} ${f.curso} · ${f.minimo}-${f.maximo} Pz · disponible ${f.disponible} Pz` })));
+    caja.append(el('div', { class: 'panel' }, el('label', { for: 'pb-fondo', text: 'Fondo' }), fondo));
+    if (!d.pendientes.length) { caja.append(p('No hay cursos superados todavía.')); return; }
+    const E = { emitida: 'Emitida', procesando: 'Sin confirmar', rechazada: 'Rechazada' };
+    caja.append(tabla(el, ['Persona', 'Curso', 'Estado', 'Importe (Pz)', 'Acción'], d.pendientes.map((m) => {
+      const estado = m.estado ? `${E[m.estado]}${m.detalle ? `: ${m.detalle}` : ''}` : m.listo ? 'Pendiente' : 'Falta PlacetaID o cuenta';
+      if (m.estado === 'emitida' || !m.listo) return [m.student, m.course, estado, m.importe ?? '—', '—'];
+      const fijo = m.estado === 'procesando';
+      const importe = el('input', { type: 'number', min: '0.01', step: '0.01', 'aria-label': `Importe para ${m.student}`, value: m.importe ?? '' });
+      importe.readOnly = fijo;
+      return [m.student, m.course, estado, [importe], [boton(fijo ? 'Repetir pago' : 'Pagar', async () => {
+        const n = Number(importe.value), cual = fijo ? m.fondo : fondo.value || d.fondos[0].id;
+        if (!(n > 0)) { aviso('Escribe el importe.', true); return; }
+        if (!window.confirm(`¿Emitir ${n} Pz a ${m.student}? El dinero no se puede recuperar.`)) return;
+        try { await client.api('postbecas', { matricula: m.enrollment_id, fondo: cual, importe: n }); await repinta(); aviso('PostBeca emitida.'); }
+        catch (e) { await repinta(); aviso(e.message === 'sin_confirmar' ? 'No hay confirmación del banco. Usa «Repetir pago»: no se duplica.' : `No se ha pagado: ${e.detalle || e.message}`, true); }
+      }, 'btn main sm')]];
+    })));
+  },
   async usuarios(caja, ay) {
-    const { client, el, boton, yo } = ay, us = await client.rpc('admin_users');
+    const { client, el, boton, yo } = ay, [us, jovenes] = await Promise.all([client.rpc('admin_users'), client.rpc('admin_placeta_joven')]);
     caja.append(tabla(el, ['Nombre', 'Correo', 'Roles', 'Estado', 'Acciones'], us.map((u) => {
       const rol = (r, t) => (u.roles.includes(r) ? boton(`Quitar ${t}`, hacer(ay, 'admin_revoke_role', { uid: u.id, r }, `¿Quitar el rol de ${t} a ${u.name}?`)) : boton(`Hacer ${t}`, hacer(ay, 'admin_grant_role', { uid: u.id, r }, `¿Dar el rol de ${t} a ${u.name}?`)));
       const estado = u.id === yo.id ? null : u.status === 'active' ? boton('Suspender', conMotivo(ay, 'admin_set_user_status', { uid: u.id, st: 'suspended' }, `Motivo para suspender a ${u.name}:`)) : boton('Reactivar', hacer(ay, 'admin_set_user_status', { uid: u.id, st: 'active', motivo: null }));
-      return [u.name, u.email, u.roles.join(', '), u.status === 'active' ? 'Activa' : 'Suspendida', [rol('instructor', 'instructor'), u.id === yo.id ? null : rol('admin', 'administración'), estado].filter(Boolean)];
+      return [u.name, u.email, u.roles.join(', '), u.status === 'active' ? 'Activa' : 'Suspendida', [boton(jovenes.includes(u.id) ? 'Quitar Placeta Joven' : 'Marcar Placeta Joven', hacer(ay, 'admin_set_placeta_joven', { uid: u.id, activo: !jovenes.includes(u.id) })), rol('instructor', 'instructor'), u.id === yo.id ? null : rol('admin', 'administración'), estado].filter(Boolean)];
     })));
   },
   async cursos(caja, ay) {

@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { base32, codigo, comprueba, cifra, descifra } from '../api/_lib/auth/totp.mjs';
 import { handle as mfa } from '../api/auth/mfa.mjs';
 import { handle as sesion } from '../api/auth/sesion.mjs';
-import { actualizacion } from '../scripts/gen-compartida.mjs';
+import { actualizacion, completa } from '../scripts/gen-compartida.mjs';
 
 const SITE = 'https://edu.example.org', UID = '123e4567-e89b-12d3-a456-426614174000';
 const ENV = { PUBLIC_SITE_URL: SITE, GOOGLE_CLIENT_ID: 'c', GOOGLE_CLIENT_SECRET: 's', PUBLIC_SUPABASE_URL: 'https://abc.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'srv', SUPABASE_JWT_SECRET: 'x'.repeat(40), MFA_SECRET_KEY: 'm'.repeat(40) };
@@ -47,5 +47,6 @@ test('el token solo lleva aal2 si la base lo confirma; sin la actualizacion se e
   const sin = base(); assert.equal(await aal(async (u, i) => (String(u).endsWith('auth_session_aal') ? new Response('{}', { status: 404 }) : sin.f(u, i))), undefined);
 });
 test('la actualizacion compartida esta al dia', () => {
-  for (const n of ['0012', '0013']) assert.equal(readFileSync(new URL(`../supabase/compartida/actualizar-${n}.sql`, import.meta.url), 'utf8'), actualizacion(n));
+  assert.equal(readFileSync(new URL('../supabase/compartida/actualizar-todo.sql', import.meta.url), 'utf8'), completa());
+  for (const n of ['0012', '0013', '0014']) assert.equal(readFileSync(new URL(`../supabase/compartida/actualizar-${n}.sql`, import.meta.url), 'utf8'), actualizacion(n));
 });

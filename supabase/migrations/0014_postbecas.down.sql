@@ -1,0 +1,3 @@
+-- Reversion de 0014. Se pierden vinculos, cuentas y el registro de PostBecas (los pagos ya hechos siguen en el banco).
+drop function public.auth_placetaid_link(text, text, text, timestamptz), public.auth_placetaid_login(text, text, timestamptz, text, int), public.auth_account_context(text), public.auth_selector_set(text, text), public.auth_account_save(text, text, text, text), public.postbeca_admin(text), public.postbeca_list(text), public.postbeca_claim(text, uuid, uuid, numeric), public.postbeca_update(text, uuid, text, numeric, uuid, text), public.my_placetaid(), public.admin_set_placeta_joven(uuid, boolean), public.admin_placeta_joven(), public.session_user_id(text);
+drop table public.postbecas, public.bank_accounts, public.placetaid_links;

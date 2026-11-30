@@ -5,6 +5,7 @@ import { ruta, progreso, siguiente, num, resumenNota } from './campus-core.js';
 import { vistaExamen, salirDelExamen } from './campus-examen.js';
 import { vistaInstructor } from './campus-instructor.js';
 import { vistaAdmin } from './campus-admin.js';
+import { vistaCuenta } from './campus-cuenta.js';
 
 const $ = (s) => document.querySelector(s);
 function el(tag, props = {}, ...hijos) {
@@ -50,7 +51,7 @@ function tarjeta(c, ...cuerpo) {
   portada?.addEventListener('error', () => portada.remove());
   return el('article', { class: 'tarjeta' }, portada, el('div', { class: 'tb' }, joven ? marcaJoven() : el('span', { class: cls, text: texto }), el('h3', { text: c?.title || 'Curso' }), ...cuerpo));
 }
-const TITULOS = { catalogo: 'Añadir curso', calendario: 'Calendario', avisos: 'Avisos', certificados: 'Certificados', instructor: 'Instructor', admin: 'Administración', curso: 'Curso', examen: 'Examen final' };
+const TITULOS = { catalogo: 'Añadir curso', calendario: 'Calendario', avisos: 'Avisos', certificados: 'Certificados', instructor: 'Instructor', admin: 'Administración', cuenta: 'PlacetaID y PostBeca', curso: 'Curso', examen: 'Examen final' };
 // Titulo de la pagina y opcion activa del menu.
 function situa(v) {
   $('#c-titulo').textContent = TITULOS[v] || `Hola, ${String(yo.name || '').trim().split(/\s+/)[0] || 'de nuevo'}`;
@@ -69,6 +70,7 @@ const VISTAS = {
   examen: (caja, r) => vistaExamen(caja, r.curso, ayudas()),
   instructor: (caja) => vistaInstructor(caja, ayudas()),
   admin: (caja) => vistaAdmin(caja, ayudas()),
+  cuenta: (caja) => vistaCuenta(caja, ayudas()),
   async inicio(caja) {
     const ms = await matriculas(), carrusel = el('div', { class: 'carrusel', tabindex: '0', role: 'region', 'aria-label': 'Mis cursos' });
     caja.append(el('h2', { class: 'h2c', text: 'Mis cursos' }));
@@ -185,6 +187,13 @@ async function cuestionario(caja, a, d) {
   caja.append(form);
 }
 
+const PLACETAID = { ok: ['PlacetaID vinculado.'], dentro: [''], sin_vincular: ['Ese PlacetaID aún no está vinculado: entra con Google y vincúlalo en «PostBeca».', true], sin_dip: ['Tu PlacetaID no tiene DIP.', true],
+  otro_dip: ['Esta cuenta ya está vinculada a otro DIP.', true], dip_en_uso: ['Ese DIP ya está vinculado a otra cuenta.', true], sin_sesion: ['Entra primero con Google para vincular PlacetaID.', true],
+  rechazado: ['PlacetaID no ha admitido este acceso.', true], no_configurado: ['PlacetaID aún no está configurado.', true], fallo: ['No se pudo completar el acceso con PlacetaID.', true] };
+function avisaPlacetaId() {
+  const m = PLACETAID[new URLSearchParams(location.search).get('placetaid')];
+  if (m) aviso(...m);
+}
 async function pinta() {
   salirDelExamen();
   const r = ruta(location.hash), mio = ++turno, caja = el('div', { class: 'pm' });
@@ -218,7 +227,7 @@ async function arranca() {
   const q = new URLSearchParams(location.search), pedido = q.get('curso'), inicio = location.pathname;
   const curso = pedido && /^[a-z0-9-]{3,80}$/.test(pedido) ? pedido : null;
   $('#login-google').addEventListener('click', () => location.assign(`/api/auth/google${curso ? `?curso=${curso}` : ''}`));
-  const pid = $('#login-placetaid'); pid.disabled = true; pid.title = 'PlacetaID aún no está disponible';
+  $('#login-placetaid').addEventListener('click', () => location.assign('/api/auth/placetaid'));
   for (const b of [$('#cerrar-sesion'), $('#r-salir')]) b.addEventListener('click', () => accion(b, async () => { await client.cierra(); location.assign(inicio); }));
   const falloAcceso = q.get('error') === 'acceso', paso = q.get('paso');
   const codigo = ['inicio', 'google', 'identidad', 'base'].includes(paso) ? ` (código: ${paso})` : '';
@@ -248,5 +257,6 @@ async function arranca() {
   if (!$('#nav-instructor').hidden) $('#c-rol').textContent = 'Instructor';
   if (roles.some((x) => x.role === 'admin')) { $('#nav-admin').hidden = false; $('#c-rol').textContent = 'Administración'; }
   await pinta();
+  avisaPlacetaId();
 }
-arranca();
+arranca().then(() => { if ($('#c-app').hidden) avisaPlacetaId(); });

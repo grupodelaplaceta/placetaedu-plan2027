@@ -17,7 +17,7 @@ Puede registrarse cualquier cuenta de Google con correo verificado. Menores de 1
 - Local: `npm run build:local && npm run serve`, y abrir `http://localhost:3000/campus.html`.
 
 ## Pendiente
-- Vincular el DIP: debe verificarse con PlacetaID; nadie puede escribirlo por su cuenta. Hasta entonces no se asigna `placeta_joven`.
+- DIP: solo se vincula con PlacetaID (`0014`, [POSTBECAS.md](POSTBECAS.md)). `placeta_joven` lo marca administración.
 - Recuperar el segundo factor: borrar la fila de la persona en `mfa` desde el SQL Editor.
 - Límite de peticiones en `/api/auth/*`, borrado de cuenta y revisión legal de los datos de registro.
 

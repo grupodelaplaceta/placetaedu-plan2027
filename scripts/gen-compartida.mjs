@@ -40,10 +40,35 @@ function ajusta(nombre, sql) {
 }
 
 const FUNCIONES_SERVIDOR = ['auth_session_aal(text)', 'auth_mfa_start(text, text)', 'auth_mfa_attempt(text)', 'auth_mfa_success(text, bigint)'];
+const SERVIDOR_0014 = ['auth_placetaid_link(text, text, text, timestamptz)', 'auth_placetaid_login(text, text, timestamptz, text, int)', 'auth_account_context(text)', 'auth_selector_set(text, text)', 'auth_account_save(text, text, text, text)', 'postbeca_admin(text)', 'postbeca_list(text)', 'postbeca_claim(text, uuid, uuid, numeric)', 'postbeca_update(text, uuid, text, numeric, uuid, text)'];
+const servidor = { '0012': FUNCIONES_SERVIDOR, '0014': SERVIDOR_0014 };
+const ajustaPermisos = (n) => (servidor[n] ? `revoke execute on function ${servidor[n].map((f) => 'placetaedu.' + f).join(', ')} from edu_user;\n` : '');
+// Un solo archivo que aplica las actualizaciones que falten, sin tocar las ya aplicadas.
+export function completa() {
+  const bloques = Object.entries(ACTUALIZACIONES).map(([n, [archivo, que, , nueva]]) => `-- ===== ${n} (${que})
+do $m${n}$ begin
+  if to_regclass('placetaedu.${nueva}') is null then
+    execute $q${n}$
+set local search_path = placetaedu, extensions;
+${traslada(lee(`supabase/migrations/${archivo}`))}
+${ajustaPermisos(n)}$q${n}$;
+    raise notice 'Aplicada ${n}';
+  else raise notice '${n} ya estaba aplicada';
+  end if;
+end $m${n}$;`);
+  return revisa(`-- GENERADO por scripts/gen-compartida.mjs. No editar a mano.
+-- Actualizacion completa del esquema "placetaedu" (ya instalado). Solo crea lo que falte. Todo o nada. Se puede repetir.
+begin;
+do $$ begin if to_regclass('placetaedu.sessions') is null then raise exception 'PlacetaEDU no esta instalado: ejecuta instalar.sql'; end if; end $$;
+${bloques.join('\n')}
+commit;
+`);
+}
 // Actualizacion de una instalacion compartida ya hecha con 0001-0011.
 const ACTUALIZACIONES = {
   '0012': ['0012_admin_mfa.sql', 'segundo factor y panel', 'sessions', 'mfa'],
-  '0013': ['0013_centros.sql', 'centros e instructores', 'mfa', 'centers']
+  '0013': ['0013_centros.sql', 'centros e instructores', 'mfa', 'centers'],
+  '0014': ['0014_postbecas.sql', 'PlacetaID y PostBecas', 'centers', 'postbecas']
 };
 export function actualizacion(n) {
   const [archivo, que, previa, nueva] = ACTUALIZACIONES[n];
@@ -57,7 +82,7 @@ do $$ begin
 end $$;
 set local search_path = placetaedu, extensions;
 ${sql}
-${n === '0012' ? `revoke execute on function ${FUNCIONES_SERVIDOR.map((f) => 'placetaedu.' + f).join(', ')} from edu_user;\n` : ''}commit;
+${ajustaPermisos(n)}commit;
 `);
 }
 function revisa(salida) {
@@ -107,6 +132,8 @@ grant execute on function placetaedu.auth_google_login(text, text, text, text, i
   placetaedu.issue_certificate(uuid) to edu_server;
 ${hasta >= '0012' ? `grant execute on function ${FUNCIONES_SERVIDOR.map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
 revoke execute on function ${FUNCIONES_SERVIDOR.map((f) => 'placetaedu.' + f).join(', ')} from edu_user;` : ''}
+${hasta >= '0014' ? `grant execute on function ${SERVIDOR_0014.map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
+${ajustaPermisos('0014')}` : ''}
 revoke execute on function placetaedu.auth_google_login(text, text, text, text, int), placetaedu.auth_session(text), placetaedu.auth_logout(text),
   placetaedu.enqueue_inactivity_reminders(int, int), placetaedu.claim_email_batch(int, int, int), placetaedu.email_requeue_stuck(),
   placetaedu.email_mark(uuid, text, text), placetaedu.email_release(uuid, timestamptz), placetaedu.email_set_reminders(uuid, boolean) from edu_user;
@@ -116,5 +143,6 @@ commit;
 }
 if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   writeFileSync(join(ROOT, 'supabase/compartida/instalar.sql'), genera());
+  writeFileSync(join(ROOT, 'supabase/compartida/actualizar-todo.sql'), completa());
   for (const n of Object.keys(ACTUALIZACIONES)) writeFileSync(join(ROOT, `supabase/compartida/actualizar-${n}.sql`), actualizacion(n));
 }
