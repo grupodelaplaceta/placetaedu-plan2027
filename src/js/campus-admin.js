@@ -71,7 +71,7 @@ const VISTAS = {
     let d;
     try { d = await client.api('postbecas'); } catch (e) { caja.append(p(e.message === 'not_configured' ? 'Falta la clave de PostBecas en el servidor.' : `No se pudo consultar: ${e.detalle || e.message}`, 'aviso')); return; }
     const vales = await client.rpc('admin_vouchers').catch(() => []);
-    caja.append(p('Se asigna solo lo aprobado: módulos y examen final a partes iguales (máximo 300 Pz por curso); Cisco, 200 Pz al confirmarlo. Si el fondo paga al asignar, «Asignar» paga en ese momento. Necesitas tu propio PlacetaID vinculado.', 'mut'));
+    caja.append(p('Se asigna solo lo aprobado: módulos y examen final a partes iguales (hasta 300 Pz de la parte propia); si el curso incluye Cisco, 200 Pz más al confirmarlo (hasta 500 Pz). Si el fondo paga al asignar, «Asignar» paga en ese momento. Necesitas tu propio PlacetaID vinculado.', 'mut'));
     caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Liquidación de los viernes' }),
       p(d.auto ? `Activada por ${d.auto.nombre}: cada viernes se envía lo aprobado y pendiente en los fondos que pagan al asignar, a su nombre.` : 'Desactivada: nada se paga solo.'),
       boton(d.auto ? 'Desactivar' : 'Activar a mi nombre', async () => {
@@ -85,8 +85,8 @@ const VISTAS = {
       const vale = vales.find((v) => v.enrollment_id === m.enrollment_id), fijo = m.estado === 'procesando', asignado = Number(m.asignado), cual = fijo ? m.fondo : m.curso_fondo, f = d.fondos.find((x) => x.id === cual);
       const n = Number(fijo ? m.importe : m.pendiente);
       const nombre = f ? nombreFondo(f) : cual ? 'No disponible ahora' : 'Sin fondo: asígnalo en «Cursos»';
-      const modo = f?.pago || 'manual', tope = Math.min(Number(m.curso_importe) || 0, m.cisco ? 200 : 300);
-      const ganado = m.modulos ? Math.floor(Math.round(tope * 100) * m.aprobados / m.modulos) / 100 : 0, completo = m.aprobados === m.modulos;
+      const modo = f?.pago || 'manual';
+      const ganado = Number(m.ganado) || 0, completo = m.aprobados === m.modulos;
       const estado = fijo ? `Sin confirmar${m.detalle ? `: ${m.detalle}` : ''}` : m.estado === 'rechazada' ? `Rechazada: ${m.detalle || ''}` : !m.curso_importe ? 'Falta el importe del curso'
         : vale?.estado === 'caducado' && !asignado ? 'Voucher caducado' : !m.listo ? `Falta PlacetaID o cuenta${vale?.estado === 'pendiente' ? ` (voucher hasta el ${new Date(vale.caduca).toLocaleDateString('es-ES')})` : ''}`
           : m.asignacion && m.asignacion !== 'asignada' ? `Asignación sin completar: ${m.aviso || 'sin confirmar'}` : ganado > asignado ? (completo ? 'Curso acabado: por asignar' : 'Curso sin acabar')
@@ -100,7 +100,7 @@ const VISTAS = {
         try { await client.api('postbecas', { accion: 'asignar', matricula: m.enrollment_id }); await repinta(); aviso(paga ? 'PostBeca asignada y pagada.' : 'PostBeca asignada.'); }
         catch (e) { await repinta(); aviso(e.message === 'sin_confirmar' ? 'No hay confirmación del banco. Vuelve a pulsar el botón: no se duplica.' : `No se ha asignado: ${e.detalle || e.message}`, true); }
       }, completo ? 'btn main sm' : 'btn sm') : null;
-      const confirmar = m.cisco && !m.aprobados ? boton('Confirmar Cisco superado', hacer(ay, 'admin_cisco_passed', { eid: m.enrollment_id }, `¿Confirmas que ${m.student} ha superado «${m.course}» en Cisco? Compruébalo antes en Cisco.`)) : null;
+      const confirmar = m.cisco && !m.cisco_ok ? boton('Confirmar Cisco superado', hacer(ay, 'admin_cisco_passed', { eid: m.enrollment_id }, `¿Confirmas que ${m.student} ha superado «${m.course}» en Cisco? Compruébalo antes en Cisco.`)) : null;
       return [m.student, `${m.course} (${TIPOS[m.tipo] || 'Curso'})`, `${m.aprobados} de ${m.modulos}`, f ? `${f.nombre}${f.pago === 'al_asignar' ? ' (paga al asignar)' : ''}` : nombre, `${m.pagado} / ${asignado}`, estado, [confirmar, asigna, puede ? boton(fijo ? 'Repetir pago' : 'Pagar', async () => {
         if (!window.confirm(`¿Emitir ${n} Pz a ${m.student}? El dinero no se puede recuperar.`)) return;
         try { await client.api('postbecas', { matricula: m.enrollment_id, fondo: cual, importe: n }); await repinta(); aviso('PostBeca emitida.'); }
@@ -123,7 +123,7 @@ const VISTAS = {
     const E = { draft: 'Borrador', published: 'Publicado', archived: 'Archivado' };
     caja.append(tabla(el, ['Curso', 'Modalidad', 'Estado', 'Cambiar a'], cs.map((c) => [c.title, c.modality, E[c.status],
       Object.keys(E).filter((k) => k !== c.status).map((st) => boton(E[st], hacer(ay, 'admin_set_course_status', { cid: c.id, st }, `¿Cambiar «${c.title}» a ${E[st]}?`)))])));
-    caja.append(p('Solo dan PostBeca los cursos con fondo. Cisco: 200 Pz por curso. Cursos de PlacetaEDU: hasta 300 Pz, repartidos entre módulos y examen final.', 'mut'));
+    caja.append(p('Solo dan PostBeca los cursos con fondo. Parte propia: hasta 300 Pz, repartidos entre módulos y examen final. Si el curso incluye Cisco: 200 Pz más (hasta 500 Pz).', 'mut'));
     caja.append(el('h2', { text: 'Fondo PostBecas de cada curso' }));
     if (!asignados) { caja.append(p('Falta actualizar la base de datos para guardar fondos.', 'aviso')); return; }
     if (!banco) caja.append(p('No se pueden consultar los fondos de Placeta One: revisa la clave de PostBecas en el servidor.', 'aviso'));
@@ -133,18 +133,18 @@ const VISTAS = {
       if (actual && !fondos.some((f) => f.id === actual.fondo)) opciones.push([actual.fondo, `Fondo guardado, no disponible ahora (${actual.fondo.slice(0, 8)})`]);
       const fondo = el('select', { id: `fo-${c.id}` }, ...opciones.map(([v, t]) => el('option', { value: v, text: t })));
       fondo.value = actual?.fondo || '';
-      const cisco = c.modality === 'cisco', importe = el('input', { id: `fi-${c.id}`, type: 'number', min: '0.01', max: cisco ? '200' : '300', step: '0.01', value: cisco ? '200' : actual?.importe ?? '300' });
-      importe.readOnly = cisco;
+      const cisco = c.modality === 'cisco', importe = el('input', { id: `fi-${c.id}`, type: 'number', min: '0.01', max: '300', step: '0.01', value: actual?.importe ?? '300' });
       const tipo = el('select', { id: `ti-${c.id}` }, ...Object.entries(TIPOS).map(([v, t]) => el('option', { value: v, text: t })));
       tipo.value = tipos?.find((t) => t.course_id === c.id)?.tipo || 'curso';
       tipo.addEventListener('change', hacer(ay, 'admin_set_course_type', { cid: c.id, get nuevo() { return tipo.value; } }));
       caja.append(el('section', { class: 'panel' }, el('h3', { text: c.title }), ...(tipos ? [el('label', { for: tipo.id, text: 'Tipo' }), tipo] : []), el('label', { for: fondo.id, text: 'Fondo' }), fondo,
-        el('label', { for: importe.id, text: cisco ? 'PostBeca del curso Cisco en Pz' : 'PostBeca total del curso en Pz (máximo 300)' }), importe,
+        el('label', { for: importe.id, text: cisco ? 'Parte propia en Pz (máximo 300; Cisco suma 200 aparte)' : 'PostBeca total del curso en Pz (máximo 300)' }), importe,
         boton('Guardar fondo', async () => {
           const n = Number(importe.value) || null;
-          if (fondo.value && !(n > 0 && n <= (cisco ? 200 : 300))) { aviso('El importe debe estar entre 0 y 300 Pz.', true); return; }
+          if (fondo.value && !(n > 0 && n <= 300)) { aviso('El importe debe estar entre 0 y 300 Pz.', true); return; }
           const f = banco?.fondos.find((x) => x.id === fondo.value);
-          if (f && (n < Number(f.minimo) || n > Number(f.maximo))) { aviso(`Ese fondo admite entre ${f.minimo} y ${f.maximo} Pz por persona.`, true); return; }
+          const total = n + (cisco ? 200 : 0);
+          if (f && (total < Number(f.minimo) || total > Number(f.maximo))) { aviso(`Ese fondo admite entre ${f.minimo} y ${f.maximo} Pz por persona.`, true); return; }
           try { await client.rpc('admin_set_course_fund', { cid: c.id, nuevo_fondo: fondo.value || null, nuevo_importe: n }); } catch { aviso('No se pudo guardar. Revisa el importe.', true); return; }
           await repinta(); aviso('Fondo del curso guardado.');
         }, 'btn main sm')));

@@ -9,8 +9,8 @@ Estado: **propuesta** (`0014_postbecas.sql`). Probado con PostgreSQL desechable 
 
 ## Cuánto se paga (`0016`)
 - Solo dan PostBeca los cursos con fondo guardado (cualquier curso, lo decide administración).
-- **PlacetaEDU:** máximo 300 Pz por curso, a partes iguales entre sus módulos con actividades obligatorias o calificadas y su examen final. Solo se pagan las partes aprobadas; se puede pagar antes de terminar y después la diferencia.
-- **Cisco:** 200 Pz por curso. Administración comprueba en Cisco que se ha superado y lo confirma en **PostBecas** (nadie confirma el suyo).
+- **Parte propia:** máximo 300 Pz por curso, a partes iguales entre sus módulos con actividades obligatorias o calificadas y su examen final. Solo se pagan las partes aprobadas; se puede pagar antes de terminar y después la diferencia.
+- **Cisco** nunca va suelto: un curso que lo incluye suma 200 Pz a su parte propia (máximo 500 Pz, `0021`). Administración comprueba en Cisco que se ha superado y lo confirma en **PostBecas** (nadie confirma el suyo).
 - Calcula el servidor, redondeando a la baja. Un módulo solo de teoría se aprueba al marcarlo como hecho.
 - El mínimo o máximo por persona del fondo en Placeta One puede rechazar un pago.
 
@@ -27,7 +27,7 @@ Quien aprueba una parte de un curso con fondo sin DIP vinculado recibe un vouche
 - Tipo de curso: Microcurso, Curso o Programa (Cisco).
 
 ## Puesta en marcha
-1. Copia de seguridad y ejecutar `supabase/compartida/actualizar-todo.sql` (aplica lo que falte de `0012`–`0020`; se puede repetir; solo en el esquema `placetaedu`).
+1. Copia de seguridad y ejecutar `supabase/compartida/actualizar-todo.sql` (aplica lo que falte de `0012`–`0021`; se puede repetir; solo en el esquema `placetaedu`).
 2. Variables: `MFA_SECRET_KEY`, `PLACETAID_CLIENT_ID`, `PLACETAONE_API_KEY` (`cuentas:solicitar`), `POSTBECAS_API_KEY` (`postbecas:leer`, `postbecas:beneficiarios`, `postbecas:emitir`), `PLACETAONE_URL` si no es `https://one.laplaceta.org`. Nombres exactos de permisos: los de Placeta One.
 3. PlacetaID: registrar el retorno `https://edu.laplaceta.org/api/auth/placetaid/callback`.
 4. Placeta One: autorizar el portal `https://edu.laplaceta.org` en el selector.

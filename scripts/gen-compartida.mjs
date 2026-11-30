@@ -45,7 +45,8 @@ const SERVIDOR_0017 = ['postbeca_list(text)', 'postbeca_assign(text, uuid)', 'po
 const vigentes0017 = (hasta) => SERVIDOR_0017.filter((f) => hasta < '0019' || !f.startsWith('postbeca_assigned_result'));
 const SERVIDOR_0019 = ['postbeca_assigned_result(text, uuid, text, uuid, text, text)'];
 const SERVIDOR_0020 = ['postbeca_auto_set(text, boolean)', 'postbeca_auto_state(text)', 'postbeca_cron_list()', 'postbeca_cron_assign(uuid)', 'postbeca_cron_result(uuid, text, uuid, text, text)'];
-const servidor = { '0012': FUNCIONES_SERVIDOR, '0014': SERVIDOR_0014, '0015': ['postbeca_list(text)'], '0016': ['postbeca_list(text)'], '0017': SERVIDOR_0017, '0019': SERVIDOR_0019, '0020': SERVIDOR_0020 };
+const SERVIDOR_0021 = ['postbeca_list(text)'];
+const servidor = { '0012': FUNCIONES_SERVIDOR, '0014': SERVIDOR_0014, '0015': ['postbeca_list(text)'], '0016': ['postbeca_list(text)'], '0017': SERVIDOR_0017, '0019': SERVIDOR_0019, '0020': SERVIDOR_0020, '0021': SERVIDOR_0021 };
 const ajustaPermisos = (n) => (servidor[n] ? `revoke execute on function ${servidor[n].map((f) => 'placetaedu.' + f).join(', ')} from edu_user;\n` : '');
 // Un solo archivo que aplica las actualizaciones que falten, sin tocar las ya aplicadas.
 export function completa() {
@@ -78,7 +79,8 @@ const ACTUALIZACIONES = {
   '0017': ['0017_asignacion_postbeca.sql', 'asignar y pagar, tipos de curso', 'postbecas_matricula_estado', 'postbeca_assigned'],
   '0018': ['0018_vouchers_postbeca.sql', 'vouchers de 30 dias', 'postbeca_assigned', 'postbeca_vouchers'],
   '0019': ['0019_autopago_postbeca.sql', 'autopago al asignar', 'postbeca_vouchers', 'postbecas_autopago'],
-  '0020': ['0020_liquidacion_viernes.sql', 'liquidacion de los viernes', 'postbecas_autopago', 'postbeca_auto']
+  '0020': ['0020_liquidacion_viernes.sql', 'liquidacion de los viernes', 'postbecas_autopago', 'postbeca_auto'],
+  '0021': ['0021_cisco_incluido.sql', 'Cisco incluido en el curso', 'postbeca_auto', 'course_funds_fondo']
 };
 export function actualizacion(n) {
   const [archivo, que, previa, nueva] = ACTUALIZACIONES[n];
@@ -150,6 +152,8 @@ ${hasta >= '0019' ? `grant execute on function ${SERVIDOR_0019.map((f) => 'place
 ${ajustaPermisos('0019')}` : ''}
 ${hasta >= '0020' ? `grant execute on function ${SERVIDOR_0020.map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
 ${ajustaPermisos('0020')}` : ''}
+${hasta >= '0021' ? `grant execute on function ${SERVIDOR_0021.map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
+${ajustaPermisos('0021')}` : ''}
 revoke execute on function placetaedu.auth_google_login(text, text, text, text, int), placetaedu.auth_session(text), placetaedu.auth_logout(text),
   placetaedu.enqueue_inactivity_reminders(int, int), placetaedu.claim_email_batch(int, int, int), placetaedu.email_requeue_stuck(),
   placetaedu.email_mark(uuid, text, text), placetaedu.email_release(uuid, timestamptz), placetaedu.email_set_reminders(uuid, boolean) from edu_user;

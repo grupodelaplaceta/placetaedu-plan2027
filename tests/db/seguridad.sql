@@ -411,7 +411,13 @@ create temp table cm as select e.id from enrollments e, cc where e.course_id = c
 insert into course_funds (course_id, fondo) select id, '40000000-0000-0000-0000-000000000001' from cc;
 select t_ok(postbeca_due((select id from cm)) = 0, 'Cisco sin confirmar no suma');
 insert into cisco_passed (enrollment_id, confirmed_by) select id, '00000000-0000-0000-0000-000000000133' from cm;
-select t_ok((select aprobados = 1 and total = 1 from module_progress((select id from cm))) and postbeca_total((select id from cc)) = 200, 'Cisco superado suma 200');
+select t_ok((select aprobados = 1 from module_progress((select id from cm))) and postbeca_earned((select id from cm)) = 200 and postbeca_total((select id from cc)) = 500, 'Cisco superado suma 200 sobre un maximo de 500');
+update course_funds set importe = 120 where course_id = (select id from cc);
+select t_ok(postbeca_total((select id from cc)) = 320, 'la parte propia va aparte de Cisco');
+insert into exams (course_id, title, duration_minutes, question_count, weight) select id, 'Final propio', 10, 1, 10 from cc;
+select t_ok((select aprobados = 1 and total >= 2 from module_progress((select id from cm))) and postbeca_earned((select id from cm)) = 200, 'la parte propia sin aprobar no suma');
+insert into exam_attempts (exam_id, user_id, status, score, deadline_at, question_order) select x.id, '00000000-0000-0000-0000-000000000133', 'submitted', 100, now(), '{}' from exams x, cc where x.course_id = cc.id and x.title = 'Final propio';
+select t_ok((select postbeca_earned(cm.id) = 200 + trunc(120.0 * (m.aprobados - 1) / (m.total - 1), 2) and m.aprobados = 2 from cm, lateral module_progress(cm.id) m), 'y aprobada suma su parte');
 grant select on cm to authenticated;
 set role authenticated;
 select t_ok(t_falla($q$select admin_cisco_passed((select id from cm))$q$), 'un alumno no se confirma Cisco');
