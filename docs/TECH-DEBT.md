@@ -32,3 +32,5 @@
 | TECH-032 | Segundo factor propio (`0012`, propuesta): falta probarlo en real, códigos de recuperación y revisión de seguridad. | Alta | Art. 23 |
 | TECH-033 | Registro: revisión legal de la fecha de nacimiento y la edad mínima, consentimiento para menores de 14, registrar la versión de condiciones aceptada y borrado de cuenta. | Alta (bloquea publicar) | Art. 21 |
 | TECH-034 | Base compartida: la clave de firma JWT en el servidor permite suplantar cualquier rol de todas las aplicaciones. Migrar a conexión restringida o a un proyecto propio. | Alta (bloquea publicar) | Art. 21 |
+
+- PostBecas: las funciones de asignar y pagar de `0014`–`0020` quedan sin uso (retirarlas en una migración). Sin reclamación de lo pagado hasta que Placeta One tenga ruta. Antes de pagos reales: reevaluar nivel DEVAI y probar contra Placeta One real.

@@ -46,6 +46,7 @@ export async function vistaExamen(caja, cursoId, { client, yo, el, p, enlace, bo
       fin = true; clearInterval(reloj1);
       try {
         const nota = await client.rpc('exam_finish', { aid });
+        client.api('postbecas', { accion: 'sincronizar' }).catch(() => {});
         limpiar?.();
         zonaExamen.replaceChildren(el('h3', { text: 'Examen entregado' }), p(`Tu nota: ${num(nota)} sobre 100.`, 'res ok'), p('El instructor o el equipo puede revisar las incidencias registradas.', 'mut'), enlace('Volver al curso', `#curso/${cursoId}`));
       } catch {

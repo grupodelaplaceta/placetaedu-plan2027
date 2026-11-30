@@ -37,6 +37,8 @@ const LENTAS = { admin: 'Consultando…', cuenta: 'Consultando tu PostBeca…', 
 const cargando = (v) => el('div', { class: 'cargando', role: 'status' }, el('p', {}, el('span', { class: 'giro', 'aria-hidden': 'true' }), el('span', { text: LENTAS[v] || 'Cargando…' })),
   ...[1, 2, 3].map(() => el('span', { class: 'hueco', 'aria-hidden': 'true' })));
 
+// Pone al dia la PostBeca tras avanzar; los importes los calcula el servidor. Si falla, lo repasa la tarea diaria.
+const liquida = () => client.api('postbecas', { accion: 'sincronizar' }).catch(() => {});
 async function matriculas() {
   return client.select('enrollments', `user_id=eq.${yo.id}&status=in.(active,completed)&select=id,status,course_id,courses(id,slug,title,summary,modality,audience)&order=created_at.desc`);
 }
@@ -136,7 +138,7 @@ const VISTAS = {
       if (!a.content?.bloques?.length) cuerpo.append(p('El contenido de esta unidad todavía se está preparando.', 'aviso'));
       else if (d.hechas.has(a.id)) cuerpo.append(p('Unidad completada ✓', 'res ok'));
       else if (a.graded) cuerpo.append(p('Esta actividad la califica tu instructor.', 'mut'));
-      else cuerpo.append(boton('Marcar como hecha', async () => { await client.insert('activity_progress', { user_id: yo.id, activity_id: a.id }); await pinta(); }, 'btn main sm'));
+      else cuerpo.append(boton('Marcar como hecha', async () => { await client.insert('activity_progress', { user_id: yo.id, activity_id: a.id }); liquida(); await pinta(); }, 'btn main sm'));
     }
     if (sig) cuerpo.append(el('p', {}, enlace('Siguiente unidad →', `#curso/${r.curso}/${sig.id}`)));
   },
@@ -189,6 +191,7 @@ async function cuestionario(caja, a, d) {
       res.className = 'res ' + (r.passed ? 'ok' : 'falta');
       res.textContent = `Tu nota: ${num(r.score)} sobre 100 (mínimo ${num(r.minimum)}). ${r.passed ? 'Aprobado: unidad completada.' : `Te quedan ${r.attempts_left} intentos hoy.`}`;
       enviar.hidden = true;
+      if (r.passed) liquida();
       res.after(r.passed ? boton('Actualizar progreso', pinta) : boton('Repetir', pinta));
     });
   });

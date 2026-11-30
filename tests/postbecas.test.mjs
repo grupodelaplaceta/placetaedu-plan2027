@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { handle as inicio } from '../api/auth/placetaid.mjs';
 import { handle as vuelta } from '../api/auth/placetaid/callback.mjs';
 import { handle as cuenta } from '../api/cuenta.mjs';
-import { handle as postbecas } from '../api/postbecas.mjs';
-import { handle as viernes } from '../api/cron/postbecas.mjs';
+import { handle as postbecas, sincroniza, viernesSiguiente } from '../api/postbecas.mjs';
+import { handle as diario } from '../api/cron/postbecas.mjs';
 import { abre, guarda } from '../api/_lib/placeta/comun.mjs';
 
 const SITE = 'https://edu.example.org', UID = '123e4567-e89b-12d3-a456-426614174000', DIP = '00000000T';
@@ -84,75 +84,79 @@ test('cuenta: otro origen, otro DIP o una direccion ajena se rechazan', async ()
   assert.equal((await cuenta(pet('/api/cuenta', { method: 'POST' }), ENV, m.fetchImpl)).status, 502);
 });
 
-const reserva = (mas = {}) => [{ actor_dip: '11111111H', dip: DIP, iban_enc: guarda('PL00TEST12345678', UID, 'iban', ENV), user_id: UID, fondo: F, importe: 10, objetivo: null, intento: 1, ...mas }];
-const pagar = (n) => postbecas(pet('/api/postbecas', { method: 'POST', body: { matricula: M, fondo: F, importe: 10 } }), ENV, n.fetchImpl);
+const trabajo = (mas = {}) => ({ enrollment_id: M, user_id: UID, dip: DIP, iban_enc: guarda('PL00TEST12345678', UID, 'iban', ENV), fondo: F, maximo: 300, ganado: 100, completo: false, abandono: false, compartido: false, ...mas });
+const abierto = (mas = {}) => ['/postbecas', 'GET', { fondos: [{ id: F, estado: 'abierto', pago: 'manual', caduca: '2027-08-31', ...mas }] }];
+const inscrito = (asignado = 300) => ['/beneficiarios?', 'GET', { beneficiarios: [{ id: B, dip: DIP, estado: 'inscrito', asignado, emitido: 0 }] }];
+const ficha = (emitido = 0, programadas = []) => [`/beneficiarios/${B}`, 'GET', { beneficiario: { id: B, asignado: 300, emitido, programadas } }];
+const prog = (importe, estado = 'pendiente') => ({ id: '50000000-0000-0000-0000-000000000001', importe, fecha: '2026-12-04', estado });
+const lunes = () => Date.parse('2026-11-30T10:00:00Z');
+async function pasa(t, ...reglas) {
+  const n = red(['postbeca_sync_result', 'POST', null], ...reglas);
+  const r = await sincroniza(ENV, n.fetchImpl, [trabajo(t)], lunes);
+  return { ...r, n, emitidas: n.llamadas.filter((c) => c.url.endsWith('/emitir')), anotado: n.llamadas.at(-1).body };
+}
 
-const asignar = (n) => postbecas(pet('/api/postbecas', { method: 'POST', body: { accion: 'asignar', matricula: M } }), ENV, n.fetchImpl);
-const inscrito = (asignado) => ['/beneficiarios?', 'GET', { beneficiarios: [{ id: B, dip: DIP, estado: 'inscrito', asignado, emitido: 0 }] }];
-const asignacion = ['postbeca_assign', 'POST', reserva({ total: 30 })];
-const fondos = (pago = 'manual') => ['/postbecas', 'GET', { fondos: [{ id: F, pago }] }];
-
-test('asignar: inscribe con el total y no paga', async () => {
-  const n = red(['postbeca_assigned_result', 'POST', null], asignacion, ['/beneficiarios?', 'GET', { beneficiarios: [] }], ['/beneficiarios', 'POST', { beneficiario: { id: B } }], fondos());
-  assert.equal((await asignar(n)).status, 200);
-  const alta = n.llamadas.find((c) => c.url.endsWith('/beneficiarios') && c.method === 'POST');
-  assert.equal(alta.body.importe, 30); assert.equal(alta.body.dip_actor, '33333333P'); assert.equal(alta.body.iban, 'PL00TEST12345678');
-  assert.ok(!n.llamadas.some((c) => c.url.endsWith('/emitir'))); assert.equal(n.llamadas.at(-1).body.nuevo_estado, 'asignada');
+test('viernes siguiente: nunca el mismo dia', () => {
+  assert.equal(viernesSiguiente(lunes()), '2026-12-04');
+  assert.equal(viernesSiguiente(Date.parse('2026-12-04T10:00:00Z')), '2026-12-11');
+  assert.equal(viernesSiguiente(Date.parse('2026-12-03T23:30:00Z')), '2026-12-11');   // ya es viernes en Madrid
 });
-test('asignar: amplia solo si falta; repetido no cambia nada', async () => {
-  for (const [ya, parches] of [[20, 1], [30, 0]]) {
-    const n = red(['postbeca_assigned_result', 'POST', null], asignacion, inscrito(ya), [`/beneficiarios/${B}`, 'PATCH', {}], fondos());
-    assert.equal((await asignar(n)).status, 200);
-    assert.equal(n.llamadas.filter((c) => c.method === 'PATCH').length, parches);
+test('al empezar se inscribe con el maximo y no se paga', async () => {
+  const x = await pasa({ ganado: 0 }, ['/beneficiarios?', 'GET', { beneficiarios: [] }], ['/beneficiarios', 'POST', { beneficiario: { id: B } }], ficha(), abierto());
+  const alta = x.n.llamadas.find((c) => c.method === 'POST' && c.url.endsWith('/beneficiarios'));
+  assert.equal(alta.body.importe, 300); assert.equal(alta.body.dip_actor, '33333333P'); assert.equal(alta.body.iban, 'PL00TEST12345678');
+  assert.equal(x.emitidas.length, 0); assert.equal(x.anotado.nuevo_estado, 'ok'); assert.equal(x.anotado.nuevo_fondo, F);
+});
+test('modulo aprobado: programa solo lo que falta para el viernes', async () => {
+  const x = await pasa({ ganado: 150 }, inscrito(), ficha(60, [prog(40)]), ['/emitir', 'POST', {}], abierto());
+  assert.equal(x.emitidas[0].body.importe, 50); assert.equal(x.emitidas[0].body.fecha, '2026-12-04');
+  assert.match(x.emitidas[0].headers['Idempotency-Key'], /^[A-Za-z0-9_-]{8,80}$/);
+  assert.equal(x.anotado.nuevo_programado, 90); assert.equal(x.anotado.nuevo_pagado, 60);
+  const y = await pasa({ ganado: 100 }, inscrito(), ficha(60, [prog(40)]), abierto());
+  assert.equal(y.emitidas.length, 0);   // repetir no paga dos veces
+});
+test('curso acabado: cancela lo programado y paga el resto al momento', async () => {
+  const x = await pasa({ ganado: 300, completo: true }, inscrito(), ficha(60, [prog(40)]), ['/programadas/', 'DELETE', {}], ['/emitir', 'POST', {}], abierto());
+  assert.equal(x.emitidas[0].body.importe, 240); assert.equal(x.emitidas[0].body.fecha, undefined);
+  assert.equal(x.anotado.nuevo_pagado, 300); assert.equal(x.anotado.nuevo_programado, 0);
+});
+test('aprobado que baja (examen anulado): rehace lo programado', async () => {
+  const x = await pasa({ ganado: 80 }, inscrito(), ficha(60, [prog(40)]), ['/programadas/', 'DELETE', {}], ['/emitir', 'POST', {}], abierto());
+  assert.equal(x.emitidas[0].body.importe, 20);
+});
+test('abandono: solo baja', async () => {
+  const x = await pasa({ abandono: true }, inscrito(), [`/beneficiarios/${B}`, 'DELETE', {}], abierto());
+  assert.equal(x.emitidas.length, 0); assert.equal(x.anotado.nuevo_estado, 'baja');
+});
+test('fondo no valido, compartido o responsable: rechazada sin escribir en el banco', async () => {
+  for (const [t, fondo] of [[{}, { pago: 'al_asignar' }], [{}, { caduca: null }], [{}, { estado: 'cerrado' }], [{ compartido: true }, {}], [{ dip: '33333333P' }, {}]]) {
+    const x = await pasa(t, inscrito(), abierto(fondo));
+    assert.equal(x.anotado.nuevo_estado, 'rechazada'); assert.ok(x.n.llamadas.every((c) => !c.url.includes('/api/v1/bk/') || c.method === 'GET'));
   }
 });
-test('asignar: con un fondo que paga al asignar lo anota; sin saber como paga, no asigna', async () => {
-  const n = red(['postbeca_assigned_result', 'POST', null], asignacion, inscrito(0), [`/beneficiarios/${B}`, 'PATCH', {}], fondos('al_asignar'));
-  assert.equal((await asignar(n)).status, 200); assert.equal(n.llamadas.at(-1).body.modo, 'al_asignar');
-  const m = red(['postbeca_assigned_result', 'POST', null], asignacion, ['/postbecas', 'GET', { fondos: [] }]);
-  assert.equal((await asignar(m)).status, 422); assert.ok(!m.llamadas.some((c) => c.method === 'PATCH' || c.url.includes('/beneficiarios')));
-});
-test('pagar: solo emite, con clave de idempotencia; sin inscripcion se rechaza', async () => {
-  const n = red(['postbeca_claim', 'POST', reserva()], inscrito(30), ['/emitir', 'POST', { emision: {} }], ['postbeca_update', 'POST', null]);
-  assert.equal((await pagar(n)).status, 200);
-  const e = n.llamadas.find((c) => c.url.endsWith('/emitir'));
-  assert.equal(e.headers['Idempotency-Key'], `pedu-${M}-1`); assert.equal(e.headers['x-api-key'], 'clave-becas');
-  assert.equal(n.llamadas.filter((c) => c.method !== 'GET' && c.url.includes('/beneficiarios')).length, 1);
-  const m = red(['postbeca_claim', 'POST', reserva()], ['/beneficiarios?', 'GET', { beneficiarios: [] }], ['postbeca_update', 'POST', null]);
-  assert.equal((await pagar(m)).status, 422); assert.equal(m.llamadas.at(-1).body.nuevo_estado, 'rechazada');
-});
-test('PostBeca: rechazo del banco queda rechazada; fallo dudoso sigue en curso', async () => {
-  for (const [estadoBanco, http, estado] of [[422, 422, 'rechazada'], [500, 502, 'procesando'], [429, 502, 'procesando']]) {
-    const n = red(['postbeca_claim', 'POST', reserva({ objetivo: 10 })], ['/beneficiarios?', 'GET', { beneficiarios: [{ id: B, dip: DIP, estado: 'inscrito', asignado: 10, emitido: 0 }] }],
-      ['/emitir', 'POST', { error: 'no' }, estadoBanco], ['postbeca_update', 'POST', null]);
-    assert.equal((await pagar(n)).status, http);
-    assert.equal(n.llamadas.at(-1).body.nuevo_estado, estado);
+test('rechazo del banco o fallo dudoso', async () => {
+  for (const [http, estado] of [[422, 'rechazada'], [500, 'pendiente'], [429, 'pendiente']]) {
+    const x = await pasa({}, inscrito(), ficha(), ['/emitir', 'POST', { error: 'no' }, http], abierto());
+    assert.equal(x.anotado.nuevo_estado, estado); assert.equal(x.anotado.nuevo_pagado, null);
   }
 });
-test('PostBecas: sin permiso, con otro origen o con datos raros no se llama al banco', async () => {
-  const n = red(['postbeca_list', 'POST', { code: '42501', message: 'Solo administracion' }, 403]);
-  assert.equal((await postbecas(pet('/api/postbecas'), ENV, n.fetchImpl)).status, 403);
-  assert.equal(n.llamadas.length, 1);
-  assert.equal((await postbecas(pet('/api/postbecas', { method: 'POST', origin: 'https://mal.example' }), ENV, red().fetchImpl)).status, 403);
-  for (const importe of [0, -1, 1.001, '10']) assert.equal((await postbecas(pet('/api/postbecas', { method: 'POST', body: { matricula: M, fondo: F, importe } }), ENV, red().fetchImpl)).status, 400);
+test('PostBecas: sin permiso, con otro origen, sin responsable o con datos raros no se llama al banco', async () => {
+  const n = red(['postbeca_panel', 'POST', { code: '42501', message: 'Solo administracion' }, 403]);
+  assert.equal((await postbecas(pet('/api/postbecas'), ENV, n.fetchImpl)).status, 403); assert.equal(n.llamadas.length, 1);
+  const peticion = (body, origin) => pet('/api/postbecas', { method: 'POST', body, origin });
+  assert.equal((await postbecas(peticion({}, 'https://mal.example'), ENV, red().fetchImpl)).status, 403);
+  assert.equal((await postbecas(peticion({ accion: 'sincronizar' }), { ...ENV, RESPONSABLE_DIP: '' }, red().fetchImpl)).status, 503);
+  for (const body of [{}, { accion: 'asignar' }, { accion: 'sincronizar', matricula: 'x' }, { accion: 'auto', activo: 1 }]) assert.equal((await postbecas(peticion(body), ENV, red().fetchImpl)).status, 400);
 });
-
-test('viernes: exige el secreto, solo ese dia y solo fondos que pagan al asignar', async () => {
-  const env = { ...ENV, CRON_SECRET: 'c'.repeat(20) }, viern = () => Date.parse('2026-12-04T09:00:00Z');
+test('la persona solo pone al dia lo suyo y no recibe datos', async () => {
+  const n = red(['postbeca_sync_own', 'POST', []]);
+  const r = await postbecas(pet('/api/postbecas', { method: 'POST', body: { accion: 'sincronizar', importe: 999 } }), ENV, n.fetchImpl);
+  assert.deepEqual(await r.json(), { ok: true }); assert.deepEqual(Object.keys(n.llamadas[0].body), ['hash']);
+});
+test('diario: exige el secreto y procesa lo pendiente', async () => {
+  const env = { ...ENV, CRON_SECRET: 'c'.repeat(20) };
   const cron = (auth = `Bearer ${env.CRON_SECRET}`) => new Request(`${SITE}/api/cron/postbecas`, { headers: { authorization: auth } });
-  assert.equal((await viernes(cron('Bearer mal'), env, red().fetchImpl, viern)).status, 401);
-  assert.equal((await (await viernes(cron(), env, red().fetchImpl, () => Date.parse('2026-12-03T09:00:00Z'))).json()).omitido, 'solo_viernes');
-  const otro = '30000000-0000-0000-0000-000000000002';
-  const n = red(['postbeca_cron_list', 'POST', [{ enrollment_id: M, fondo: F }, { enrollment_id: M, fondo: otro }]], ['postbeca_cron_assign', 'POST', reserva({ total: 30 })], ['postbeca_cron_result', 'POST', null],
-    ['/beneficiarios?', 'GET', { beneficiarios: [] }], ['/beneficiarios', 'POST', { beneficiario: { id: B } }], ['/postbecas', 'GET', { fondos: [{ id: F, estado: 'abierto', pago: 'al_asignar' }, { id: otro, estado: 'abierto', pago: 'manual' }] }]);
-  assert.deepEqual(await (await viernes(cron(), env, n.fetchImpl, viern)).json(), { pagadas: 1, fallidas: 0, sin_autopago: 1, aplazadas: 0 });
-  assert.equal(n.llamadas.at(-1).body.modo, 'al_asignar');
-});
-
-test('PostBecas: sin responsable no funciona y el responsable no cobra', async () => {
-  const peticion = () => pet('/api/postbecas', { method: 'POST', body: { accion: 'asignar', matricula: M } });
-  assert.equal((await postbecas(peticion(), { ...ENV, RESPONSABLE_DIP: '' }, red().fetchImpl)).status, 503);
-  const n = red(['postbeca_assign', 'POST', reserva({ dip: ENV.RESPONSABLE_DIP, total: 10 })], ['postbeca_assigned_result', 'POST', null]);
-  assert.equal((await postbecas(peticion(), ENV, n.fetchImpl)).status, 422);
-  assert.ok(n.llamadas.every((l) => !l.url.includes('/api/v1/bk/')));
+  assert.equal((await diario(cron('Bearer mal'), env, red().fetchImpl)).status, 401);
+  const n = red(['postbeca_sync_cron', 'POST', []]);
+  assert.deepEqual(await (await diario(cron(), env, n.fetchImpl)).json(), { hechas: 0, rechazadas: 0, pendientes: 0, aplazadas: 0 });
 });

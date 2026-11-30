@@ -469,3 +469,32 @@ select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000
 select t_ok((select bool_or(maximo = 300 and recibido > 0) from my_postbecas()), 'cada persona ve maximo y recibido');
 select t_ok(t_falla($q$select * from postbeca_cron_list()$q$), 'un alumno no liquida');
 reset role;
+
+-- 0023: pagos automaticos
+select postbeca_auto_set(repeat('e', 64), true) from (select set_config('request.jwt.claims', '{"role":"service_role"}', false)) z;
+set role service_role;
+select t_ok(exists (select 1 from postbeca_sync_cron() where enrollment_id = (select id from am) and maximo = 300 and ganado > 0 and not abandono), 'lista lo que hay que reservar');
+select postbeca_sync_result((select id from am), 'ok', '40000000-0000-0000-0000-000000000001', 300, (select ganado from postbeca_sync_cron() where enrollment_id = (select id from am)), 0, 10, current_date + 3, false, null);
+select t_ok(not exists (select 1 from postbeca_sync_cron() where enrollment_id = (select id from am)), 'al dia no se repite');
+select t_ok(exists (select 1 from postbeca_sync_admin(repeat('e', 64), (select id from am))), 'administracion puede repetirla');
+select t_ok((select programado = 10 and estado = 'ok' from postbeca_panel(repeat('e', 64)) where enrollment_id = (select id from am)), 'se ve en el panel');
+reset role;
+select t_ok(exists (select 1 from notifications where title = 'PostBeca preparada'), 'avisa de lo preparado');
+update enrollments set status = 'cancelled', last_activity_at = now() - interval '59 days' where id = (select id from am);
+set role service_role;
+select t_ok(not exists (select 1 from postbeca_sync_cron() where enrollment_id = (select id from am)), 'antes de 60 dias no hay baja');
+reset role;
+update enrollments set last_activity_at = now() - interval '61 days' where id = (select id from am);
+set role service_role;
+select t_ok((select abandono from postbeca_sync_cron() where enrollment_id = (select id from am)), 'cancelada y 60 dias sin actividad: baja');
+reset role;
+set role authenticated;
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-000000000133"}', false);
+select t_ok(t_falla($q$select * from postbeca_sync_cron()$q$), 'un alumno no liquida');
+select t_ok(t_falla($q$select postbeca_sync_result((select id from am), 'ok', null, 1, 1, 1, 0, null, true, null)$q$), 'ni anota pagos');
+reset role;
+select set_config('request.jwt.claims', '{"role":"service_role"}', false);
+select postbeca_auto_set(repeat('e', 64), false);
+set role service_role;
+select t_ok((select count(*) = 0 from postbeca_sync_cron()), 'desactivados no hay trabajo');
+reset role;
