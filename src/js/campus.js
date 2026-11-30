@@ -42,7 +42,7 @@ const barra = (g) => el('progress', { class: 'pg ancha', value: g.hechas, max: g
 
 const MODALIDAD = { open: ['Gratis', 'tag'], cisco: ['Cisco NetAcademy', 'tag cisco'], convenio: ['Con tu centro', 'tag conv'] };
 // Exclusivos de Placeta Joven: logotipo, gratuitos y con Postbeca (las Placetas las asigna la administracion segun presupuesto; aun no automatizado).
-const marcaJoven = () => el('p', { class: 'marca-pj' }, el('img', { src: 'img/placeta-joven.png', alt: 'Placeta Joven', width: '84', height: '40' }), el('span', { text: 'Gratis · Postbeca' }));
+const marcaJoven = () => el('p', { class: 'marca-pj' }, el('img', { src: 'img/placeta-joven.png', alt: 'Placeta Joven', width: '46', height: '22' }), el('span', { text: 'Gratis con Placeta Joven y con PostBeca' }));
 function tarjeta(c, ...cuerpo) {
   const joven = c?.audience === 'placeta_joven';
   const [texto, cls] = MODALIDAD[c?.modality] || ['Curso', 'tag'];
@@ -56,6 +56,13 @@ function situa(v) {
   $('#c-titulo').textContent = TITULOS[v] || `Hola, ${String(yo.name || '').trim().split(/\s+/)[0] || 'de nuevo'}`;
   const activa = v === 'curso' || v === 'examen' ? 'inicio' : v;
   for (const a of document.querySelectorAll('.side nav a')) { if (a.getAttribute('href') === `#${activa}`) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+}
+// En movil cada fila se lee como una ficha: cada celda lleva el nombre de su columna.
+function etiqueta(caja) {
+  for (const t of caja.querySelectorAll('table')) {
+    const [cab, ...filas] = t.querySelectorAll('tr');
+    for (const f of filas) [...f.children].forEach((c, i) => { c.dataset.label = cab.children[i]?.textContent || ''; });
+  }
 }
 const ayudas = () => ({ client, yo, el, p, enlace, boton, accion, aviso, repinta: pinta });
 const VISTAS = {
@@ -185,7 +192,7 @@ async function pinta() {
   vista.replaceChildren(p('Cargando…', 'mut'));
   try {
     await VISTAS[r.vista](caja, r);
-    if (mio === turno) vista.replaceChildren(caja);
+    if (mio === turno) { etiqueta(caja); vista.replaceChildren(caja); }
   } catch (e) {
     if (mio === turno) { vista.replaceChildren(boton('Reintentar', pinta)); aviso(explica(e), true); }
   }
@@ -231,7 +238,11 @@ async function arranca() {
   yo = { ...yo, name: nombre };
   $('#c-nombre').textContent = nombre; $('#c-inicial').textContent = nombre.split(/\s+/).slice(0, 2).map((x) => x.charAt(0).toUpperCase()).join('');
   $('#c-app').hidden = false;
-  window.addEventListener('hashchange', () => { aviso(''); pinta().then(() => $('#c-titulo').focus()); });
+  document.body.classList.add('en-campus');   // en movil se ve como una app: sin cabecera ni pie del sitio
+  const mas = $('#nav-mas'), abre = (si) => { $('.side').classList.toggle('abierto', si); mas.setAttribute('aria-expanded', String(si)); };
+  mas.addEventListener('click', () => abre(mas.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') abre(false); });
+  window.addEventListener('hashchange', () => { abre(false); window.scrollTo(0, 0); aviso(''); pinta().then(() => $('#c-titulo').focus()); });
   const roles = await client.select('user_roles', `user_id=eq.${yo.id}&select=role`).catch(() => []);
   $('#nav-instructor').hidden = !roles.some((x) => x.role === 'instructor');
   if (!$('#nav-instructor').hidden) $('#c-rol').textContent = 'Instructor';

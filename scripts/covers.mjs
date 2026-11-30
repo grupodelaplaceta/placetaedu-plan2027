@@ -1,5 +1,6 @@
 // Iconos propios (trazo redondeado y relleno suave) para cursos y menus. La roseta de marca NO se dibuja aqui: se usa el archivo original img/rosette-edu.png.
 const G = {
+  more: '<circle cx="20" cy="50" r="8" fill="currentColor"/><circle cx="50" cy="50" r="8" fill="currentColor"/><circle cx="80" cy="50" r="8" fill="currentColor"/>',
   network: '<rect x="36" y="10" width="28" height="22" rx="6" fill="currentColor" fill-opacity=".18"/><rect x="8" y="66" width="28" height="22" rx="6" fill="currentColor" fill-opacity=".18"/><rect x="64" y="66" width="28" height="22" rx="6" fill="currentColor" fill-opacity=".18"/><path d="M50 32v17M22 66V49h56v17"/><circle cx="50" cy="49" r="5" fill="currentColor" stroke="none"/>',
   shield: '<path d="M50 9 83 21v27c0 21-14 35-33 43-19-8-33-22-33-43V21z" fill="currentColor" fill-opacity=".18"/><path d="m35 49 11 11 20-22"/>',
   spark: '<path d="M42 18c3 22 10 29 32 32-22 3-29 10-32 32-3-22-10-29-32-32 22-3 29-10 32-32z" fill="currentColor" fill-opacity=".18"/><path d="M76 10v22M65 21h22"/><circle cx="78" cy="78" r="6" fill="currentColor" stroke="none"/>',

@@ -2,6 +2,8 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+- Campus en móvil con aspecto de aplicación (barra inferior y hoja «Más») e instalable en la pantalla de inicio (manifiesto, sin modo sin conexión).
+- Móvil: menú del campus compacto, tablas apiladas, controles táctiles mayores; corregidos los iconos gigantes del menú de la demo. Iconos de Placeta Joven en oscuro y etiqueta «Gratis con Placeta Joven y con PostBeca» con logotipo más pequeño.
 - Sello del pie en inversa; miniaturas de Placeta Joven sobre una roseta verde; NIF G27566900 y correo junta@laplaceta.org en los textos legales (siguen en borrador).
 - Iconos redibujados (un icono distinto por curso, relleno suave) e iconos en el menú del campus.
 - Centros adscritos e instructores por centro o por curso, gestionados desde el panel. `0013_centros.sql` propuesta, sin aplicar.

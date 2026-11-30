@@ -25,7 +25,7 @@ export function coverSvg(c, rosetaB64) {
   if (c.audience === 'placeta_joven') {
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="${esc(c.title)} · Placeta Joven">` +
       `<rect width="480" height="300" fill="#0b0714"/><rect x="0" y="276" width="480" height="24" fill="#00c164"/><path d="M337.3 138.0L338.6 142.3L339.8 146.7L343.0 151.6L345.9 156.7L347.2 161.8L347.5 166.8L346.8 171.7L345.2 176.3L342.1 180.3L337.5 183.5L332.8 186.3L327.4 188.5L323.3 191.1L320.3 194.2L317.7 197.7L316.2 201.9L315.5 207.2L315.0 213.0L313.7 218.4L311.0 222.7L307.7 226.3L303.8 229.1L299.4 231.2L294.2 231.8L289.0 232.1L283.6 231.5L278.3 230.6L273.5 230.1L269.2 230.8L265.6 233.4L262.0 237.3L258.2 241.0L253.9 243.9L249.6 247.4L244.9 249.2L240.0 249.3L235.1 249.2L230.4 247.4L226.1 243.9L222.1 239.6L218.2 236.6L214.4 233.4L210.3 232.2L206.2 230.8L201.7 230.6L196.7 230.8L191.0 232.1L185.8 231.8L180.6 231.2L176.2 229.1L172.3 226.3L169.4 222.1L167.3 217.3L166.0 212.0L165.0 206.7L164.4 201.5L163.4 196.8L161.5 192.9L157.3 190.7L152.6 188.5L147.2 186.3L142.5 183.5L138.6 180.0L135.4 176.1L134.6 171.2L133.2 166.6L133.5 161.6L135.5 156.4L138.5 151.4L140.9 146.7L142.1 142.3L142.0 138.0L141.4 133.7L140.9 129.3L138.5 124.6L135.5 119.6L133.5 114.4L132.5 109.2L133.2 104.3L135.4 99.9L138.6 96.0L142.5 92.5L148.5 90.4L152.6 87.5L156.7 84.9L159.7 81.8L162.3 78.3L164.4 74.5L166.1 70.3L166.5 64.5L167.3 58.7L169.4 53.9L172.3 49.7L176.2 46.9L180.6 44.8L185.8 44.2L191.0 43.9L196.7 45.2L201.9 46.1L206.5 45.9L210.5 44.5L214.6 43.3L218.3 40.2L222.1 36.4L226.1 32.1L230.5 29.4L235.1 26.8L240.0 26.7L244.9 26.8L249.6 28.6L253.9 32.1L258.2 35.0L261.8 39.4L265.6 42.6L269.5 44.5L273.5 45.9L278.1 46.1L283.3 45.2L289.0 43.9L294.2 44.2L299.4 44.8L303.8 46.9L307.7 49.7L311.0 53.3L313.7 57.6L315.0 63.0L315.0 69.3L316.2 74.1L317.7 78.3L320.3 81.8L323.3 84.9L327.4 87.5L332.8 89.7L337.5 92.5L342.1 95.7L345.2 99.7L346.8 104.3L347.5 109.2L347.2 114.2L345.9 119.3L343.0 124.4L339.8 129.3L338.6 133.7Z" fill="#00c164"/>` +
-      `<g transform="translate(158 56) scale(1.63)" color="#f5f3fb" fill="none" stroke="#f5f3fb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${glyphInner(c.glyph)}</g></svg>`;
+      `<g transform="translate(158 56) scale(1.63)" color="#0b0714" fill="none" stroke="#0b0714" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${glyphInner(c.glyph)}</g></svg>`;
   }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="${esc(c.title)}">` +
     `<rect width="480" height="300" fill="${TONOS[c.tone]}"/>` +
@@ -106,7 +106,7 @@ export function build() {
   rmSync(DIST, { recursive: true, force: true });
   for (const d of ['ejemplo', 'covers', 'legal', 'ayuda', 'demo', 'cursos', 'js']) mkdirSync(join(DIST, d), { recursive: true });
   for (const f of ['css', 'img', 'fonts', 'js', 'embed', 'openapi']) if (existsSync(join(SRC, f))) cpSync(join(SRC, f), join(DIST, f), { recursive: true });
-  for (const f of ['_headers', 'robots.txt']) if (existsSync(join(SRC, f))) cpSync(join(SRC, f), join(DIST, f));
+  for (const f of ['_headers', 'robots.txt', 'manifest.webmanifest']) if (existsSync(join(SRC, f))) cpSync(join(SRC, f), join(DIST, f));
 
   // Portadas autonomas (todas, incluidas las exclusivas, que consume la API)
   const roseta = readFileSync(join(SRC, 'img/rosette-edu.png')).toString('base64');

@@ -1,0 +1,16 @@
+{
+  "name": "PlacetaEDU",
+  "short_name": "PlacetaEDU",
+  "description": "Campus de formación de Grupo de La Placeta",
+  "lang": "es",
+  "id": "campus.html",
+  "start_url": "campus.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f0ff",
+  "theme_color": "#260f5f",
+  "icons": [
+    { "src": "img/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "img/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
