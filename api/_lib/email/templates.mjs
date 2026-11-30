@@ -29,7 +29,7 @@ function estilos(s) {
   const outlook = OSCURO.map(([c, r]) => `${r.startsWith('color') ? '[data-ogsc]' : '[data-ogsb]'} ${c}{${r}!important}`).join('');
   return `<style>${fuente(s, 'Plus Jakarta Sans', 'PlusJakartaSans-Variable.woff2', '200 800')}${fuente(s, 'Sora', 'Sora-Variable.woff2', '100 800')}
 :root{color-scheme:light dark;supported-color-schemes:light dark}
-@media only screen and (max-width:620px){.w{width:100%!important}.p{padding:22px 20px!important}.t{font-size:24px!important}}
+@media only screen and (max-width:620px){.w{width:100%!important}.p{padding:22px 20px!important}.t{font-size:24px!important}.col{display:block!important;width:100%!important}.hueco{display:block!important;width:100%!important;height:14px!important}.igual{height:auto!important}}
 @media (prefers-color-scheme:dark){${oscuro}}
 ${outlook}</style>
 <!--[if mso]><style>body,table,td,p,a,h1,b{font-family:Arial,Helvetica,sans-serif!important}</style><![endif]-->`;
@@ -155,11 +155,21 @@ export function notaFinal(d) {
 /* 8. Boletin de cursos nuevos (promocional) */
 export function boletin(d) {
   const cursos = (d.cursos || []).slice(0, 12), url = `${site(d)}/index.html`, baja = promocion(d);
-  // Miniatura PNG del curso (si no tiene, el sitio sirve la generica).
-  const ficha = (c) => { const enlace = `${h(site(d))}/cursos/${h(encodeURIComponent(c.slug))}.html`;
-    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 18px"><tr><td style="font-size:0;line-height:0"><a href="${enlace}"><img src="${h(site(d))}/img/miniaturas/${h(encodeURIComponent(c.slug))}.png" width="536" alt="${h(c.titulo)}" style="display:block;width:100%;max-width:536px;height:auto;border:0;border-radius:14px 14px 0 0"></a></td></tr><tr><td class="soft" bgcolor="${C.soft}" style="border-radius:0 0 14px 14px;padding:16px 18px"><a class="tx" href="${enlace}" style="font:700 17px ${DISP};color:${C.ink}">${h(c.titulo)}</a><div class="mu" style="margin-top:6px;font:400 14px/1.5 ${SANS};color:${C.mute}">${h(c.resumen)}</div></td></tr></table>`; };
+  // Miniaturas PNG (si un curso no tiene, el sitio sirve la generica). El primero va destacado y el resto de dos en dos;
+  // si queda uno suelto, ocupa todo el ancho. En pantallas estrechas se apilan.
+  const ficha = (c, ancho, grande) => { const enlace = `${h(site(d))}/cursos/${h(encodeURIComponent(c.slug))}.html`;
+    return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="font-size:0;line-height:0"><a href="${enlace}"><img src="${h(site(d))}/img/miniaturas/${h(encodeURIComponent(c.slug))}.png" width="${ancho}" alt="${h(c.titulo)}" style="display:block;width:100%;max-width:100%;height:auto;border:0;border-radius:14px 14px 0 0"></a></td></tr><tr><td class="soft${grande ? '' : ' igual'}" bgcolor="${C.soft}" valign="top"${grande ? '' : ' height="96"'} style="border-radius:0 0 14px 14px;padding:${grande ? '18px 20px' : '14px 14px'}">${grande ? `<div class="mu" style="margin-bottom:6px;font:700 12px ${SANS};letter-spacing:1px;color:${C.mute}">DESTACADO</div>` : ''}<a class="tx" href="${enlace}" style="font:700 ${grande ? 22 : 15}px/1.3 ${DISP};color:${C.ink}">${h(c.titulo)}</a><div class="mu" style="margin-top:6px;font:400 ${grande ? 15 : 13}px/1.5 ${SANS};color:${C.mute}">${h(grande || String(c.resumen || '').length <= 80 ? c.resumen : `${String(c.resumen).slice(0, 77).trim()}…`)}</div></td></tr></table>`; };
+  const fila = (celdas) => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px;table-layout:fixed"><tr>${celdas}</tr></table>`;
+  const rejilla = ([primero, ...resto]) => { if (!primero) return '';
+    let salida = fila(`<td>${ficha(primero, 536, true)}</td>`);
+    for (let i = 0; i < resto.length; i += 2) {
+      salida += resto[i + 1]
+        ? fila(`<td class="col" width="261" valign="top">${ficha(resto[i], 261)}</td><td class="hueco" width="14" style="font-size:0;line-height:0">&nbsp;</td><td class="col" width="261" valign="top">${ficha(resto[i + 1], 261)}</td>`)
+        : fila(`<td>${ficha(resto[i], 536, true).replace(/<div class="mu"[^>]*>DESTACADO<\/div>/, '')}</td>`);
+    }
+    return salida; };
   const html = layout({ d, titulo: 'Cursos nuevos en PlacetaEDU', subtitulo: 'Comunicación promocional', preheader: cursos.map((c) => c.titulo).join(' · '), pieExtra: baja.pie,
-    cuerpo: p(`Hola, ${h(nombre1(d.nombre))}:`) + p('Estas son las últimas incorporaciones al catálogo:') + cursos.map(ficha).join(''), cta: ['Ver el catálogo', url] });
+    cuerpo: p(`Hola, ${h(nombre1(d.nombre))}:`) + p('Estas son las últimas incorporaciones al catálogo:') + rejilla(cursos), cta: ['Ver el catálogo', url] });
   return { subject: `Publicidad · Cursos nuevos en PlacetaEDU (${cursos.length})`, html, headers: baja.headers,
     text: texto([`Hola, ${nombre1(d.nombre)}:`, '', 'Cursos nuevos en PlacetaEDU:', ...cursos.map((c) => `- ${c.titulo}: ${site(d)}/cursos/${encodeURIComponent(c.slug)}.html`), '', `Catálogo: ${url}`, ...PIE, ...baja.texto]) };
 }

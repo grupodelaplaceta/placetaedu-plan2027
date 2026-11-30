@@ -70,4 +70,4 @@ Entregabilidad (SPF, DKIM, DMARC del dominio emisor; TECH-021) · prueba real co
 ## Apariencia
 Modo claro y oscuro (Apple Mail, Outlook y otros; Gmail aplica su propia inversión). Plus Jakarta Sans y Sora se cargan desde `/fonts/` donde el programa lo permite; si no, Arial.
 
-El boletín incluye la miniatura de cada curso desde `/img/miniaturas/<slug>.png`; si falta, se sirve `generica.png`. Para un curso nuevo del catálogo: `npm run build && python3 scripts/miniaturas.py`.
+El boletín destaca el primer curso y coloca el resto de dos en dos (apilados en móvil). Incluye la miniatura de cada curso desde `/img/miniaturas/<slug>.png`; si falta, se sirve `generica.png`. Para un curso nuevo del catálogo: `npm run build && python3 scripts/miniaturas.py`.
