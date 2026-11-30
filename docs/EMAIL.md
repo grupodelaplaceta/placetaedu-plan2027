@@ -62,7 +62,7 @@ Se suben al crear el convenio (PNG o JPEG, hasta 1 MB, entre 64 y 4.000 px, sin 
 Entregabilidad (SPF, DKIM, DMARC del dominio emisor; TECH-021) · prueba real con Gmail (TECH-022) · pantalla de consentimiento y caducidad del token (TECH-023) · subida real de logos a Supabase Storage desde el panel con sesión (TECH-024) · correo de errores de alta Cisco, si se quiere.
 
 ## Promociones y legalidad (borrador, revisar con una persona responsable)
-- Consentimiento previo, desmarcado por defecto, en Campus → Avisos; fecha guardada y auditada. Baja en cada correo (un clic) y en el campus.
+- Consentimiento previo y opcional: casilla desmarcada en el registro, pregunta única en «Mis cursos» a quien no ha decidido y cambio en Campus → Avisos; fecha guardada y auditada. Baja en cada correo (un clic) y en el campus.
 - Asunto con «Publicidad» y remitente identificado. Fijar `EMAIL_LEGAL_IDENTITY` con nombre, NIF y domicilio verificados.
 - Los mensajes «de servicio» no deben contener publicidad. A los centros solo se les escribe a su correo de contacto con mensajes de servicio.
 - Pendiente: comprobar el consentimiento de menores de 14 años (hoy solo se advierte).

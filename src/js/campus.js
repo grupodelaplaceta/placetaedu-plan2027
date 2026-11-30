@@ -77,6 +77,15 @@ function etiqueta(caja) {
     for (const f of filas) [...f.children].forEach((c, i) => { c.dataset.label = cab.children[i]?.textContent || ''; });
   }
 }
+const TEXTO_NOVEDADES = 'Si aceptas, te enviaremos por correo los cursos nuevos y promociones de PlacetaEDU. Puedes darte de baja cuando quieras. Si tienes menos de 14 años, necesitas el permiso de tu padre, madre o tutor.';
+// Pregunta una sola vez a quien todavia no ha decidido. Aceptar y rechazar tienen el mismo peso.
+async function preguntaNovedades() {
+  const [perfil] = await client.select('profiles', `id=eq.${yo.id}&select=email_news_at`).catch(() => []);   // sin la actualizacion de la base no se pregunta
+  if (!perfil || perfil.email_news_at !== null) return null;
+  const responde = (texto, activo) => boton(texto, async () => { await client.rpc('set_my_email_news', { activo }); await pinta(); aviso(activo ? 'Recibirás las novedades por correo.' : 'No recibirás novedades.'); });
+  return el('section', { class: 'panel', 'aria-label': 'Novedades por correo' }, el('h3', { text: '¿Quieres recibir novedades por correo?' }), p(TEXTO_NOVEDADES),
+    p('Es opcional. Puedes cambiarlo en «Avisos».', 'mut'), el('p', { class: 'fila-q' }, responde('Sí, quiero recibirlas', true), responde('No, gracias', false)), enlace('Política de privacidad', 'legal/privacidad.html', 'mut'));
+}
 const ayudas = () => ({ client, yo, el, p, enlace, boton, accion, aviso, repinta: pinta });
 const VISTAS = {
   examen: (caja, r) => vistaExamen(caja, r.curso, ayudas()),
@@ -84,6 +93,8 @@ const VISTAS = {
   admin: (caja) => vistaAdmin(caja, ayudas()),
   cuenta: (caja) => vistaCuenta(caja, ayudas()),
   async inicio(caja) {
+    const pregunta = await preguntaNovedades();
+    if (pregunta) caja.append(pregunta);
     const ms = await matriculas(), carrusel = el('div', { class: 'carrusel', tabindex: '0', role: 'region', 'aria-label': 'Mis cursos' });
     caja.append(el('h2', { class: 'h2c', text: 'Mis cursos' }));
     if (!ms.length) caja.append(p('Todavía no estás en ningún curso.'));
@@ -158,7 +169,7 @@ const VISTAS = {
     caja.append(el('h2', { text: 'Avisos' }));
     const quiere = await client.rpc('my_email_news').catch(() => null);   // null: falta la actualizacion de la base
     if (quiere !== null) caja.append(el('div', { class: 'panel' }, el('h3', { text: 'Novedades por correo' }),
-      p(quiere ? 'Recibes novedades de cursos y promociones de PlacetaEDU.' : 'No recibes novedades. Si las activas, te enviaremos por correo los cursos nuevos y promociones de PlacetaEDU. Puedes darte de baja cuando quieras. Si tienes menos de 14 años, necesitas el permiso de tu padre, madre o tutor.'),
+      p(quiere ? 'Recibes novedades de cursos y promociones de PlacetaEDU.' : `No recibes novedades. ${TEXTO_NOVEDADES}`),
       p('Los avisos de tus cursos (matrículas, notas, certificados y PostBeca) se envían siempre.', 'mut'),
       boton(quiere ? 'Dejar de recibir novedades' : 'Quiero recibir novedades', async () => { await client.rpc('set_my_email_news', { activo: !quiere }); await pinta(); })));
     const leidos = ns.filter((n) => n.read_at);
@@ -246,6 +257,8 @@ function pideRegistro() {
     const d = new FormData(form);
     accion(form.querySelector('[type=submit]'), async () => {
       await client.rpc('complete_registration', { nombre: d.get('nombre'), apellidos: d.get('apellidos'), nacimiento: d.get('nacimiento'), acepta: d.get('acepta') === 'on' });
+      // Si falla (falta la actualizacion de la base), el campus volvera a preguntarlo.
+      await client.rpc('set_my_email_news', { activo: d.get('novedades') === 'on' }).catch(() => {});
       caja.hidden = true; listo();
     });
   }));
