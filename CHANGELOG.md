@@ -2,6 +2,7 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+- CSP: se permite el manifiesto propio (`manifest-src 'self'`).
 - PostBecas automáticas: reserva del máximo al empezar, pago de lo aprobado el viernes siguiente, resto al acabar y baja tras cancelación y 60 días sin actividad. Sustituye asignar y pagar a mano. `0023_pagos_automaticos.sql` propuesta, sin aplicar.
 - Ante Placeta One firma siempre `RESPONSABLE_DIP`; administración ya no necesita PlacetaID propio para asignar o pagar. `0022_responsable.sql` propuesta, sin aplicar.
 - Cisco deja de contar suelto: parte propia hasta 300 Pz y 200 Pz más si el curso incluye Cisco (máximo 500 Pz). `0021_cisco_incluido.sql` propuesta, sin aplicar.
