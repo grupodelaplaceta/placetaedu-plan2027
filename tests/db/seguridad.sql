@@ -161,6 +161,8 @@ insert into public.enrollments (id, course_id, user_id, status) values
 delete from public.email_outbox;
 insert into public.activity_progress (user_id, activity_id, score) values ('00000000-0000-0000-0000-0000000000d1', '20000000-0000-0000-0000-0000000000a1', 80);
 select t_ok((select count(*) = 1 from email_outbox where template = 'notas_modulo' and priority = 2 and payload ->> 'modulo' = 'Modulo uno'), 'la nota de modulo entra en la cola');
+select t_ok((select count(*) = 1 from email_outbox where template = 'nota_final' and payload ->> 'superado' = 'true'), 'la calificacion final genera un correo');
+delete from email_outbox where template = 'nota_final';
 select set_config('request.jwt.claims', '{"role":"service_role"}', false);
 select t_ok(issue_certificate('60000000-0000-0000-0000-000000000001') is not null, 'el servidor emite el certificado');
 select issue_certificate('60000000-0000-0000-0000-000000000001');
@@ -515,3 +517,32 @@ select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000
 delete from notifications where id = (select id from av);
 reset role;
 select t_ok(not exists (select 1 from notifications where id = (select id from av)), 'cada persona quita los suyos');
+
+-- 0025: matricula, boletin con consentimiento y envio manual
+select t_ok(exists (select 1 from email_outbox where template = 'matricula'), 'la matricula activa genera correo');
+select set_config('request.jwt.claims', '{"role":"service_role"}', false);
+update courses set announced_at = now();
+select t_ok(enqueue_course_digest() = 0, 'sin tres cursos nuevos no hay boletin');
+update courses set announced_at = null where id in (select id from courses where status = 'published' limit 3);
+select t_ok((select count(*) from courses where status = 'published' and announced_at is null) < 3 or enqueue_course_digest() = (select count(*)::int from profiles where status = 'active' and email_news and email is not null), 'boletin solo a quien consiente');
+set role authenticated;
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-000000000133"}', false);
+do $$ begin
+  perform admin_send_mail('todos', null, 'Asunto', 'Texto de prueba', false); raise exception 'sin permiso';
+exception when insufficient_privilege then null; end $$;
+select set_my_email_news(true);
+select t_ok(my_email_news(), 'cada persona activa sus novedades');
+reset role;
+select set_config('request.jwt.claims', '{"role":"service_role"}', false);
+select email_set_news('00000000-0000-0000-0000-000000000133', false);
+select t_ok(not (select email_news from profiles where id = '00000000-0000-0000-0000-000000000133'), 'la baja retira el consentimiento');
+insert into users (id, email) values ('00000000-0000-0000-0000-0000000000f5', 'envio@ejemplo.org'), ('00000000-0000-0000-0000-0000000000f6', 'jefa@ejemplo.org');
+insert into user_roles values ('00000000-0000-0000-0000-0000000000f6', 'admin');
+insert into centers (id, name, contact_email) values ('70000000-0000-0000-0000-0000000000f5', 'Centro de envios', 'centro@ejemplo.org');
+select t_como('00000000-0000-0000-0000-0000000000f6', '{"aal":"aal2"}');
+select t_ok(admin_send_mail('persona', '00000000-0000-0000-0000-0000000000f5', 'Asunto', 'Texto', false) = 1, 'envio de servicio a una persona');
+select t_ok(admin_send_mail('persona', '00000000-0000-0000-0000-0000000000f5', 'Asunto', 'Texto', true) = 0, 'sin consentimiento no hay promocion');
+select t_ok(admin_send_mail('centro', '70000000-0000-0000-0000-0000000000f5', 'Asunto', 'Texto', false) = 1, 'el centro recibe en su correo');
+select t_ok(admin_send_mail('centro', '70000000-0000-0000-0000-0000000000f5', 'Asunto', 'Texto', true) = 0, 'al centro no se le envia publicidad');
+select set_config('request.jwt.claims', '{"role":"service_role"}', false);
+select t_ok(exists (select 1 from claim_email_batch(200, 2000, 0) where to_email = 'centro@ejemplo.org' and display_name = 'Centro de envios'), 'la cola entrega el correo externo');

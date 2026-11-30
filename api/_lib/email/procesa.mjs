@@ -25,8 +25,12 @@ function supabase(env, fetchImpl) {
 }
 
 export async function construye(fila, env, db) {
-  const site = String(env.PUBLIC_SITE_URL || '').replace(/\/$/, ''), d = { ...fila.payload, nombre: fila.display_name, site };
+  const site = String(env.PUBLIC_SITE_URL || '').replace(/\/$/, ''), d = { ...fila.payload, nombre: fila.display_name, site, identidad: env.EMAIL_LEGAL_IDENTITY };
   if (fila.template === 'recordatorio' && env.EMAIL_LINK_SECRET) d.urlBaja = urlBaja(site, fila.user_id, env.EMAIL_LINK_SECRET);
+  if (fila.template === 'boletin' || (fila.template === 'mensaje' && d.comercial)) {   // sin baja no sale ninguna promocion
+    if (!env.EMAIL_LINK_SECRET || !fila.user_id) throw new SendError('Promocion sin enlace de baja', { retry: false });
+    d.urlBaja = urlBaja(site, fila.user_id, env.EMAIL_LINK_SECRET, 'news');
+  }
   if (fila.template === 'recordatorio' && d.slug) d.urlCurso = `${site}/acceder.html?curso=${encodeURIComponent(d.slug)}`;
   const r = render(fila.template, d), adjuntos = [];
   if (fila.template === 'certificado') {
@@ -43,6 +47,8 @@ export async function ejecuta({ env = process.env, fetchImpl = globalThis.fetch,
   const res = { reclamados: 0, enviados: 0, fallidos: 0, aplazados: 0, recordatoriosNuevos: 0, motivo: null };
   await db.rpc('email_requeue_stuck');
   res.recordatoriosNuevos = Number(await db.rpc('enqueue_inactivity_reminders', { dias: cfg.dias, maximo: cfg.maximo })) || 0;
+  // Boletin mensual: si la base aun no tiene la actualizacion 0025, el resto del envio sigue.
+  await db.rpc('enqueue_course_digest', { minimo: 3, dias: 30 }).catch((e) => console.error(`boletin: ${String(e.message).slice(0, 150)}`));
   const filas = (await db.rpc('claim_email_batch', { max_n: cfg.lote, daily_limit: cfg.limite, reserve: cfg.reserva })) || [];
   res.reclamados = filas.length;
   const inicio = ahora().getTime();

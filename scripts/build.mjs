@@ -132,6 +132,10 @@ export function build() {
     'certificado': ['certificado', { ...base, curso: 'Fundamentos de redes', nota: 81, minimo: 60, codigo: 'PEDU-2026-1D44A8', fecha: '2026-11-20', cisco: true, entidad: 'IES Can Rull' }],
     'cisco-alta': ['cisco_alta', { ...base, curso: 'Fundamentos de redes', usuario: 'marta.puig@ejemplo.org', clase: 'Fundamentos de redes · IES Can Rull', fecha: '2026-11-18' }],
     'aviso': ['aviso', { ...base, titulo: 'Nueva convocatoria abierta', texto: 'Ya puedes apuntarte desde tu campus.' }],
+    'matricula': ['matricula', { ...base, curso: 'Fundamentos de redes', horas: 20, fecha: '2026-11-30' }],
+    'nota-final': ['nota_final', { ...base, curso: 'Fundamentos de redes', nota: 82, minimo: 60, superado: true }],
+    'boletin': ['boletin', { ...base, comercial: true, urlBaja: '#baja', cursos: [{ titulo: 'Fundamentos de redes', resumen: 'Cómo se conectan los equipos.', slug: 'fundamentos-de-redes' }, { titulo: 'Seguridad digital', resumen: 'Protege tus cuentas.', slug: 'seguridad-digital' }, { titulo: 'Programación inicial', resumen: 'Tus primeros programas.', slug: 'programacion' }] }],
+    'mensaje': ['mensaje', { ...base, asunto: 'Reunión de instructores', texto: 'Nos vemos el viernes.' }],
     'notas-modulo': ['notas_modulo', { ...base, curso: 'Fundamentos de redes', modulo: 'Introducción a las redes', nota: 80, minimo: 60, modo: 'auto', actividades: [{ titulo: 'Cuestionario: conceptos básicos', peso: 10, nota: 80 }, { titulo: 'Cuestionario: topologías', peso: 10, nota: 80 }] }]
   };
   for (const [f, [tpl, datos]] of Object.entries(previas)) writeFileSync(join(DIST, 'ejemplo/correos', f + '.html'), render(tpl, datos).html);

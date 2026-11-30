@@ -41,7 +41,7 @@ Sustituyen a los botones de asignar y pagar y a la liquidación de los viernes (
 `RESPONSABLE_DIP` (solo servidor) es el `dip_actor` de todas las asignaciones y pagos: necesita `presupuestar` y `ejecutar` en la administración y no puede cobrar becas. En Placeta One todo consta a su nombre; quién pulsó queda en el registro de PlacetaEDU.
 
 ## Puesta en marcha
-1. Copia de seguridad y ejecutar `supabase/compartida/actualizar-todo.sql` (aplica lo que falte de `0012`–`0024`; se puede repetir; solo en el esquema `placetaedu`).
+1. Copia de seguridad y ejecutar `supabase/compartida/actualizar-todo.sql` (aplica lo que falte de `0012`–`0025`; se puede repetir; solo en el esquema `placetaedu`).
 2. Variables: `MFA_SECRET_KEY`, `PLACETAID_CLIENT_ID`, `PLACETAID_CLIENT_SECRET`, `PLACETAONE_API_KEY` (`cuentas:solicitar`), `POSTBECAS_API_KEY` (`postbecas:leer`, `postbecas:beneficiarios`, `postbecas:emitir`), `PLACETAONE_URL` si no es `https://one.laplaceta.org`. Nombres exactos de permisos: los de Placeta One.
 3. PlacetaID: registrar el retorno `https://edu.laplaceta.org/api/auth/placetaid/callback`, autorizar la aplicación y poner el dato **DIP → Obligatorio**.
 4. Placeta One: autorizar el portal `https://edu.laplaceta.org` en el selector.

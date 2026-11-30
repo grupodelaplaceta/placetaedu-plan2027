@@ -50,13 +50,17 @@ const datos = {
   recordatorio: { ...base, curso: 'Fundamentos de redes', slug: 'fundamentos-de-redes', dias: 10, hechas: 4, total: 10, siguiente: 'Tu primera red', plazo: { titulo: 'Entrega', fecha: '2026-11-24' }, urlBaja: 'https://edu.example.org/api/email/baja?u=1&t=2' },
   certificado: { ...base, curso: 'Python esencial', nota: 79.5, minimo: 60, codigo: 'PEDU-2026-AAAAAA', fecha: '2026-11-20', cisco: false, entidad: 'IES Can Rull' },
   aviso: { ...base, titulo: 'Nueva convocatoria abierta', texto: 'Ya puedes apuntarte.\nDesde tu campus.' },
+  matricula: { ...base, curso: 'Fundamentos de redes', horas: 20, fecha: '2026-11-30' },
+  nota_final: { ...base, curso: 'Fundamentos de redes', nota: 82, minimo: 60, superado: true },
+  boletin: { ...base, comercial: true, urlBaja: '#baja', cursos: [{ titulo: 'Fundamentos de redes', resumen: 'Cómo se conectan los equipos.', slug: 'fundamentos-de-redes' }, { titulo: 'Seguridad digital', resumen: 'Protege tus cuentas.', slug: 'seguridad-digital' }, { titulo: 'Programación inicial', resumen: 'Tus primeros programas.', slug: 'programacion' }] },
+  mensaje: { ...base, asunto: 'Reunión de instructores', texto: 'Nos vemos el viernes.', comercial: false },
   cisco_alta: { ...base, curso: 'Fundamentos de redes', usuario: 'marta@example.org', clase: 'Redes · IES', fecha: '2026-11-18' },
   notas_modulo: { ...base, curso: 'Fundamentos de redes', modulo: 'Direccionamiento', nota: 80, minimo: 60, modo: 'auto', actividades: [{ titulo: 'Test', peso: 10, nota: 80 }, { titulo: 'Lab', peso: 20, nota: null }] }
 };
-test('las cinco plantillas devuelven asunto, HTML de marca y version de texto', () => {
+test('las nueve plantillas devuelven asunto, HTML de marca y version de texto', () => {
   for (const [n, d] of Object.entries(datos)) {
     const r = render(n, d);
-    assert.ok(r.subject.length > 10, n); assert.match(r.html, /<html lang="es">/); assert.match(r.html, /name="color-scheme" content="light"/);
+    assert.ok(r.subject.length > 10, n); assert.match(r.html, /<html lang="es">/); assert.match(r.html, /name="color-scheme" content="light dark"/); assert.match(r.html, /prefers-color-scheme:dark/); assert.match(r.html, /Plus Jakarta Sans/);
     assert.match(r.html, /https:\/\/edu\.example\.org\/img\/logo\.png/); assert.match(r.html, /alt="PlacetaEDU/); assert.ok(r.text.length > 50, n);
     assert.ok(!/gradient|box-shadow|<script/i.test(r.html), `${n}: debe ser plano y sin scripts`);
     assert.match(r.html, /max-width:100%/); assert.match(r.html, /@media only screen and \(max-width:620px\)/);
@@ -66,7 +70,7 @@ test('las cinco plantillas devuelven asunto, HTML de marca y version de texto', 
 test('las plantillas escapan todo dato dinamico (XSS en nombre, curso o comentario)', () => {
   const mal = '<img src=x onerror=alert(1)>"\'';
   for (const [n, d] of Object.entries(datos)) {
-    const r = render(n, { ...d, nombre: mal, curso: mal, modulo: mal, usuario: mal, clase: mal, comentario: mal, entidad: mal, siguiente: mal, instructor: mal, titulo: mal, texto: mal, modo: 'manual' });
+    const r = render(n, { ...d, nombre: mal, curso: mal, modulo: mal, usuario: mal, clase: mal, comentario: mal, entidad: mal, siguiente: mal, instructor: mal, titulo: mal, texto: mal, asunto: mal, destinatario: n === 'mensaje' ? mal : undefined, cursos: [{ titulo: mal, resumen: mal, slug: mal }], modo: 'manual' });
     assert.ok(!r.html.includes('<img src=x'), n); assert.ok(r.html.includes('&lt;img src=x onerror=alert(1)&gt;'), n);
   }
   assert.equal(h('<&>"\''), '&lt;&amp;&gt;&quot;&#39;');
@@ -130,4 +134,13 @@ test('enlaces de baja: firma HMAC, manipulacion y UUID invalido', () => {
   assert.ok(!verifica(uid, t.replace(/.$/, '0'), s) || t.endsWith('0')); assert.ok(!verifica(uid, t, 'otro')); assert.ok(!verifica('no-uuid', t, s)); assert.ok(!verifica(uid, 'zz', s)); assert.ok(!verifica(uid, t, ''));
   assert.match(urlBaja('https://edu.example.org/', uid, s), /^https:\/\/edu\.example\.org\/api\/email\/baja\?u=123e4567-e89b-12d3-a456-426614174000&t=[0-9a-f]{40}$/);
   assert.throws(() => urlBaja('https://x', 'no-uuid', s));
+});
+test('promociones: identificadas, con baja de un clic; un mensaje de servicio no la lleva', () => {
+  for (const n of ['boletin', 'mensaje']) {
+    const r = render(n, { ...datos[n], comercial: true, urlBaja: 'https://edu.example.org/api/email/baja?u=1&tipo=news' });
+    assert.match(r.subject, /^Publicidad · /); assert.match(r.html, /Darme de baja/); assert.match(r.text, /Darme de baja: https/);
+    assert.equal(r.headers['List-Unsubscribe-Post'], 'List-Unsubscribe=One-Click');
+  }
+  const s = render('mensaje', datos.mensaje);
+  assert.ok(!/Publicidad|Darme de baja/.test(s.subject + s.html)); assert.deepEqual(s.headers, {});
 });

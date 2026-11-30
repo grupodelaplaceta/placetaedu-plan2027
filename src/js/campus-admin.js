@@ -1,7 +1,7 @@
 // Panel de administracion. El servidor exige rol de administracion y segundo factor en cada cambio; aqui solo se pinta.
 const MFA = { codigo_incorrecto: 'Código incorrecto o ya usado.', bloqueado: 'Demasiados intentos. Espera 15 minutos.', not_configured: 'Falta MFA_SECRET_KEY en el servidor.',
   sin_configurar: 'Primero genera la clave.', forbidden: 'Tu cuenta no puede administrar.' };
-const SECCIONES = { resumen: 'Resumen', usuarios: 'Usuarios', cursos: 'Cursos', centros: 'Centros', instructores: 'Instructores', matriculas: 'Matrículas y certificados', postbecas: 'PostBecas', cisco: 'Altas Cisco', avisos: 'Enviar aviso', auditoria: 'Registro' };
+const SECCIONES = { resumen: 'Resumen', usuarios: 'Usuarios', cursos: 'Cursos', centros: 'Centros', instructores: 'Instructores', matriculas: 'Matrículas y certificados', postbecas: 'PostBecas', cisco: 'Altas Cisco', avisos: 'Enviar aviso', correos: 'Correos', auditoria: 'Registro' };
 let seccion = 'resumen';
 
 export async function vistaAdmin(caja, ay) {
@@ -181,7 +181,7 @@ const VISTAS = {
     const titulo = el('input', { id: 'av-titulo', maxlength: '200' }), texto = el('textarea', { id: 'av-texto', rows: '4', maxlength: '1000' });
     const cursos = await client.select('courses', 'select=id,title&order=title');
     const destino = el('select', { id: 'av-curso' }, el('option', { value: '', text: 'Todas las cuentas activas' }), ...cursos.map((c) => el('option', { value: c.id, text: `Alumnado de ${c.title}` })));
-    caja.append(el('div', { class: 'panel' }, el('label', { for: 'av-curso', text: 'Destinatarios' }), destino, el('label', { for: 'av-titulo', text: 'Título' }), titulo, el('label', { for: 'av-texto', text: 'Mensaje' }), texto,
+    caja.append(el('div', { class: 'panel' }, el('p', { class: 'mut', text: 'Solo para avisos sobre cursos o cuentas. Para promociones usa «Correos» y el tipo promocional.' }), el('label', { for: 'av-curso', text: 'Destinatarios' }), destino, el('label', { for: 'av-titulo', text: 'Título' }), titulo, el('label', { for: 'av-texto', text: 'Mensaje' }), texto,
       boton('Enviar aviso', async () => {
         if (titulo.value.trim().length < 3 || texto.value.trim().length < 3) { aviso('Escribe el título y el mensaje.', true); return; }
         if (!window.confirm('¿Enviar este aviso a los destinatarios elegidos?')) return;
@@ -195,6 +195,36 @@ const VISTAS = {
           const r = await client.api('cron/email', {});
           aviso(`Enviados: ${r.enviados}. Fallidos: ${r.fallidos}. Aplazados: ${r.aplazados}.${r.motivo ? ` Motivo: ${r.motivo}` : ''}`, Boolean(r.motivo || r.fallidos));
         } catch (e) { aviso(`No se pueden enviar correos: ${e.detalle || e.message}`, true); }
+      })));
+  },
+  async correos(caja, { client, el, p, boton, aviso, repinta }) {
+    const [us, cs, centros] = await Promise.all([client.rpc('admin_users'), client.select('courses', 'select=id,title&order=title'), client.rpc('admin_center_contacts')]);
+    const campo = (id, rotulo, control) => [el('label', { for: id, text: rotulo }), control];
+    const opciones = (id, pares) => el('select', { id }, ...pares.map(([v, t]) => el('option', { value: v, text: t })));
+    const listas = { persona: us.filter((u) => u.email).map((u) => [u.id, `${u.name} (${u.email})${u.roles.includes('instructor') ? ' · instructor' : ''}`]),
+      curso: cs.map((c) => [c.id, c.title]), centro: centros.map((c) => [c.id, c.name]) };
+    const destino = opciones('co-destino', [['persona', 'Una persona (alumno o instructor)'], ['instructores', 'Todos los instructores'], ['curso', 'Alumnado de un curso'], ['centro', 'Un centro colaborador'], ['todos', 'Todas las cuentas activas']]);
+    const hueco = el('div', {}), tipo = opciones('co-tipo', [['no', 'De servicio (sobre cursos o la cuenta)'], ['si', 'Promocional (solo a quien activó las novedades)']]);
+    const asunto = el('input', { id: 'co-asunto', maxlength: '150' }), texto = el('textarea', { id: 'co-texto', rows: '8', maxlength: '4000' });
+    let elemento = null;
+    const cambia = () => { const l = listas[destino.value]; elemento = l ? opciones('co-elemento', l) : null; hueco.replaceChildren(...(l ? campo('co-elemento', 'Destinatario', elemento) : [])); };
+    destino.addEventListener('change', cambia); cambia();
+    caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Escribir un correo' }), ...campo('co-destino', 'Enviar a', destino), hueco, ...campo('co-tipo', 'Tipo', tipo),
+      p('No uses «De servicio» para publicidad: la ley exige consentimiento y baja en las comunicaciones promocionales.', 'mut'),
+      ...campo('co-asunto', 'Asunto', asunto), ...campo('co-texto', 'Mensaje', texto),
+      boton('Enviar correo', async () => {
+        if (asunto.value.trim().length < 3 || texto.value.trim().length < 3) { aviso('Escribe el asunto y el mensaje.', true); return; }
+        if (elemento && !elemento.value) { aviso('No hay destinatario que elegir.', true); return; }
+        if (!window.confirm('¿Enviar este correo a los destinatarios elegidos?')) return;
+        const n = await client.rpc('admin_send_mail', { destino: destino.value, elemento: elemento ? elemento.value : null, asunto: asunto.value.trim(), texto: texto.value.trim(), comercial: tipo.value === 'si' });
+        if (!n) { aviso('Nadie cumple las condiciones: revisa el correo del destinatario o su consentimiento.', true); return; }
+        asunto.value = ''; texto.value = ''; aviso(`Correo preparado para ${n} destinatario(s).`);
+        client.api('cron/email', {}).catch(() => {});
+      }, 'btn main sm')));
+    if (centros.length) caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Correo de los centros' }), p('Los mensajes de servicio a un centro llegan a este correo y a sus instructores.', 'mut'),
+      ...centros.map((c) => {
+        const entrada = el('input', { id: `co-c-${c.id}`, type: 'email', value: c.contact_email || '' });
+        return el('div', {}, ...campo(`co-c-${c.id}`, c.name, entrada), boton('Guardar', async () => { await client.rpc('admin_set_center_contact', { centro: c.id, correo: entrada.value.trim() }); await repinta(); aviso('Correo guardado.'); }));
       })));
   },
   async auditoria(caja, { client, el, p }) {

@@ -8,6 +8,10 @@ Estado: cola probada de punta a punta contra un PostgreSQL desechable y envío p
 | Alta en Cisco Networking Academy | Cuando un administrador la registra (`staff_cisco_update` con `active`) | 1 · urgente | — |
 | Notas finales de módulo | Automáticas al completar el módulo, o manuales cuando las publica el instructor (`set_module_grade`), según `courses.grading_mode` | 2 · normal | — |
 | Aviso del campus (`0024`) | Con cada aviso nuevo (comunicados, PostBecas, matrículas, certificado revocado, Cisco en trámite o con error) | 2 · normal | — |
+| Matrícula confirmada (`0025`) | Al activarse una matrícula | 2 | — |
+| Calificación final (`0025`) | Cuando todo lo evaluable tiene nota y no hay exámenes por revisar | 2 | — |
+| Boletín de cursos nuevos (`0025`, promocional) | Máximo uno al mes, con 3 o más cursos nuevos, solo a quien activó las novedades | 3 | — |
+| Mensaje manual (`0025`) | Administración → Correos: persona, instructores, curso, centro o todos (máximo 500) | 2 (3 si es promocional) | — |
 | Recordatorio de inactividad | Cada 10 días sin actividad en un curso activo, hasta 3 veces | 3 · aplazable | — |
 Todos llevan versión HTML de marca (colores planos, tablas, móvil, siempre modo claro) y versión de texto. Vista previa en el panel de administración (sección Correos) y en `dist/ejemplo/correos/`.
 
@@ -56,3 +60,12 @@ Se suben al crear el convenio (PNG o JPEG, hasta 1 MB, entre 64 y 4.000 px, sin 
 
 ## Pendiente
 Entregabilidad (SPF, DKIM, DMARC del dominio emisor; TECH-021) · prueba real con Gmail (TECH-022) · pantalla de consentimiento y caducidad del token (TECH-023) · subida real de logos a Supabase Storage desde el panel con sesión (TECH-024) · correo de errores de alta Cisco, si se quiere.
+
+## Promociones y legalidad (borrador, revisar con una persona responsable)
+- Consentimiento previo, desmarcado por defecto, en Campus → Avisos; fecha guardada y auditada. Baja en cada correo (un clic) y en el campus.
+- Asunto con «Publicidad» y remitente identificado. Fijar `EMAIL_LEGAL_IDENTITY` con nombre, NIF y domicilio verificados.
+- Los mensajes «de servicio» no deben contener publicidad. A los centros solo se les escribe a su correo de contacto con mensajes de servicio.
+- Pendiente: comprobar el consentimiento de menores de 14 años (hoy solo se advierte).
+
+## Apariencia
+Modo claro y oscuro (Apple Mail, Outlook y otros; Gmail aplica su propia inversión). Plus Jakarta Sans y Sora se cargan desde `/fonts/` donde el programa lo permite; si no, Arial.

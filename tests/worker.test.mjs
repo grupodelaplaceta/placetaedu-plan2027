@@ -119,3 +119,12 @@ test('baja: GET solo confirma (los escaneres no dan de baja), POST aplica, enlac
   assert.equal((await baja(new Request(`https://edu.example.org/api/email/baja?u=${UID}`), ENV, f)).status, 400);
   assert.equal((await baja(new Request(url, { method: 'POST' }), { ...ENV, SUPABASE_SERVICE_ROLE_KEY: '' }, f)).status, 503);
 });
+
+test('baja de novedades: su firma no vale para recordatorios y llama a su funcion', async () => {
+  const { handle: baja } = await import('../api/email/baja.mjs'), { urlBaja } = await import('../api/_lib/email/tokens.mjs');
+  const env = { ...ENV, EMAIL_LINK_SECRET: 'k'.repeat(32) }, url = urlBaja('https://edu.example.org', UID, env.EMAIL_LINK_SECRET, 'news'), llamadas = [];
+  const f = async (u) => { llamadas.push(String(u)); return new Response('{}'); };
+  assert.equal((await baja(new Request(url, { method: 'POST' }), env, f)).status, 200);
+  assert.match(llamadas[0], /rpc\/email_set_news$/);
+  assert.equal((await baja(new Request(url.replace('&tipo=news', ''), { method: 'POST' }), env, f)).status, 400);
+});

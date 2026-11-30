@@ -1,6 +1,6 @@
 // Comprueba la conexion con Gmail y, si se indica una direccion, envia correos de ejemplo (datos ficticios, certificado marcado como muestra).
 //   npm run gmail:probar                         solo comprueba las credenciales, no envia nada
-//   npm run gmail:probar -- --a tu@correo        envia los cinco correos a esa direccion
+//   npm run gmail:probar -- --a tu@correo        envia los nueve correos a esa direccion
 //   ... --plantilla certificado                  solo uno: recordatorio, certificado, cisco_alta o notas_modulo
 // No usa la base de datos ni la cola.
 import { pathToFileURL } from 'node:url';
@@ -17,6 +17,10 @@ export function ejemplo(plantilla, site) {
     certificado: { codigo: 'PEDU-0000-MUESTRA', nota: 80, minimo: 50 },
     cisco_alta: { usuario: 'ejemplo@ejemplo.org', clase: 'Clase de ejemplo' },
     aviso: { titulo: 'Aviso de ejemplo', texto: 'Este es un aviso de ejemplo.' },
+    matricula: { curso: 'Fundamentos de redes', horas: 20, fecha: '2026-11-30' },
+    nota_final: { curso: 'Fundamentos de redes', nota: 82, minimo: 60, superado: true },
+    boletin: { comercial: true, urlBaja: '#baja', cursos: [{ titulo: 'Fundamentos de redes', resumen: 'Cómo se conectan los equipos.', slug: 'fundamentos-de-redes' }, { titulo: 'Seguridad digital', resumen: 'Protege tus cuentas.', slug: 'seguridad-digital' }, { titulo: 'Programación inicial', resumen: 'Tus primeros programas.', slug: 'programacion' }] },
+    mensaje: { asunto: 'Reunión de instructores', texto: 'Nos vemos el viernes.', comercial: false },
     notas_modulo: { modulo: 'Modulo de ejemplo', nota: 75, minimo: 50, modo: 'auto', actividades: [{ titulo: 'Actividad de ejemplo', peso: 100, nota: 75 }] }
   }[plantilla];
   const d = { ...base, ...datos }, r = render(plantilla, d);

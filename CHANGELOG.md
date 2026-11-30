@@ -2,6 +2,7 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+- Correos con modo oscuro y tipografías de marca; matrícula, calificación final, boletín mensual con consentimiento y envío manual desde administración. `0025_correos.sql` propuesta, sin aplicar.
 - PlacetaID v27: el retorno trae un código que el servidor canjea (nueva variable `PLACETAID_CLIENT_SECRET`). La elección de cuenta usa el comprobante de identidad de PlacetaID en el selector de Placeta One.
 - Los avisos del campus se envían también por correo (plantilla propia, envío al usar el campus y a diario) y cada persona puede quitarlos de su historial. `0024_avisos_correo.sql` propuesta, sin aplicar.
 - El retorno de PlacetaID indica por qué falla (y registra solo los nombres de los parámetros).

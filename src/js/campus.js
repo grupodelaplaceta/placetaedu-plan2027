@@ -156,6 +156,11 @@ const VISTAS = {
   async avisos(caja) {
     const ns = await client.select('notifications', 'select=id,title,body,read_at,created_at&order=created_at.desc&limit=50');
     caja.append(el('h2', { text: 'Avisos' }));
+    const quiere = await client.rpc('my_email_news').catch(() => null);   // null: falta la actualizacion de la base
+    if (quiere !== null) caja.append(el('div', { class: 'panel' }, el('h3', { text: 'Novedades por correo' }),
+      p(quiere ? 'Recibes novedades de cursos y promociones de PlacetaEDU.' : 'No recibes novedades. Si las activas, te enviaremos por correo los cursos nuevos y promociones de PlacetaEDU. Puedes darte de baja cuando quieras. Si tienes menos de 14 años, necesitas el permiso de tu padre, madre o tutor.'),
+      p('Los avisos de tus cursos (matrículas, notas, certificados y PostBeca) se envían siempre.', 'mut'),
+      boton(quiere ? 'Dejar de recibir novedades' : 'Quiero recibir novedades', async () => { await client.rpc('set_my_email_news', { activo: !quiere }); await pinta(); })));
     const leidos = ns.filter((n) => n.read_at);
     if (leidos.length) caja.append(boton('Quitar los leídos', async () => {
       if (!window.confirm('¿Quitar del historial todos los avisos leídos? No se puede deshacer.')) return;
