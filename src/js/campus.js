@@ -264,13 +264,29 @@ function pideRegistro() {
   }));
 }
 
+// Pulsacion mantenida (solo en la app). Devuelve una funcion que dice si el ultimo toque ya se uso para esto.
+function mantenido(boton, ms, accionLarga) {
+  let espera, hecho = false;
+  if (!/PlacetaEDUApp\//.test(navigator.userAgent)) return () => false;
+  const suelta = () => clearTimeout(espera);
+  boton.addEventListener('pointerdown', () => { suelta(); hecho = false; espera = setTimeout(() => { hecho = true; accionLarga(); }, ms); });
+  for (const t of ['pointerup', 'pointercancel', 'pointerleave']) boton.addEventListener(t, suelta);
+  boton.addEventListener('contextmenu', (e) => e.preventDefault());
+  return () => hecho;
+}
+
 async function arranca() {
   if (!config.supabaseUrl || !config.anonKey) { $('#c-sin-servicio').hidden = false; return; }
   client = createClient({ url: config.supabaseUrl, anonKey: config.anonKey, schema: config.schema });
   const q = new URLSearchParams(location.search), pedido = q.get('curso'), inicio = location.pathname;
   const curso = pedido && /^[a-z0-9-]{3,80}$/.test(pedido) ? pedido : null;
   $('#login-google').addEventListener('click', () => { carga('Abriendo Google…'); location.assign(`/api/auth/google${curso ? `?curso=${curso}` : ''}`); });
-  $('#login-placetaid').addEventListener('click', () => { carga('Abriendo PlacetaID…'); location.assign('/api/auth/placetaid'); });
+  const pid = $('#login-placetaid'), revisado = mantenido(pid, 10000, async () => {   // revision de Google Play, solo en la app
+    carga('Entrando…');
+    const r = await fetch('/api/auth/sesion?revision=1', { method: 'POST', credentials: 'same-origin' }).catch(() => null);
+    if (r?.ok) location.reload(); else { carga(); aviso('Este acceso no está disponible.', true); }
+  });
+  pid.addEventListener('click', () => { if (revisado()) return; carga('Abriendo PlacetaID…'); location.assign('/api/auth/placetaid'); });
   window.addEventListener('pageshow', (e) => { if (e.persisted) carga(); });   // al volver con «atrás» no se queda tapado
   for (const b of [$('#cerrar-sesion'), $('#r-salir')]) b.addEventListener('click', () => accion(b, async () => { await client.cierra(); location.assign(inicio); }));
   const falloAcceso = q.get('error') === 'acceso', paso = q.get('paso');

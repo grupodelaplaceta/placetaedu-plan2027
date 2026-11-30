@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import { handle as google } from '../api/auth/google.mjs';
 import { handle as callback } from '../api/auth/callback.mjs';
 
+import { handle as sesionApi } from '../api/auth/sesion.mjs';
+
 const SITE = 'https://edu.example.org';
 const ENV = { PUBLIC_SITE_URL: SITE, GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'sec', PUBLIC_SUPABASE_URL: 'https://abc.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'srv', SUPABASE_JWT_SECRET: 'x'.repeat(40) };
 const VERIFICADOR = 'v'.repeat(64), RETO = createHash('sha256').update(VERIFICADOR).digest('base64url');
@@ -38,4 +40,20 @@ test('app: version publicada, huella del APK y enlaces verificados coherentes', 
   assert.equal(v.sha256, createHash('sha256').update(readFileSync('src/app/PlacetaEDU.apk')).digest('hex'));
   assert.match(readFileSync('android/version.properties', 'utf8'), new RegExp(`^VERSION_CODE=${v.versionCode}$`, 'm'));
   assert.equal(JSON.parse(readFileSync('src/.well-known/assetlinks.json'))[0].target.package_name, 'org.laplaceta.org');
+});
+
+test('revision: solo dentro de plazo, desde la app y desde el propio sitio', async () => {
+  const llama = async (env, headers = {}) => {
+    const n = [];
+    const r = await sesionApi(new Request(`${SITE}/api/auth/sesion?revision=1`, { method: 'POST', headers: { origin: SITE, 'user-agent': 'x PlacetaEDUApp/26.27.1', ...headers } }), env, async (u, i) => { n.push([String(u), JSON.parse(i.body)]); return json('uid'); }, Date.parse('2026-12-01T10:00:00Z'));
+    return { r, n };
+  };
+  const abierta = { ...ENV, REVISION_HASTA: '2026-12-15' };
+  const si = await llama(abierta);
+  assert.equal(si.r.status, 200); assert.ok(si.r.headers.getSetCookie().some((c) => /pe_sesion=[\w-]{43}.*Max-Age=7200/.test(c)));
+  assert.equal(si.n[0][1].sub, 'revision-google-play'); assert.match(si.n[0][1].mail, /\.invalid$/);
+  for (const [env, h] of [[ENV], [{ ...ENV, REVISION_HASTA: '2026-11-30' }], [{ ...ENV, REVISION_HASTA: 'si' }], [abierta, { 'user-agent': 'Mozilla' }], [abierta, { origin: 'https://otro.example' }]]) {
+    const no = await llama(env, h);
+    assert.ok([403, 404].includes(no.r.status)); assert.equal(no.n.length, 0);
+  }
 });

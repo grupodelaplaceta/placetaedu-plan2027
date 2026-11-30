@@ -57,6 +57,7 @@ export async function ejecuta({ env = process.env, fetchImpl = globalThis.fetch,
     const f = filas[i];
     // La funcion tiene un tiempo maximo: antes de agotarlo, lo que queda vuelve a la cola para la siguiente ejecucion.
     if (ahora().getTime() - inicio >= cfg.presupuesto) { await libera(filas.slice(i), ahora().toISOString()); res.motivo = 'Tiempo de ejecucion agotado'; return res; }
+    if (String(f.to_email).endsWith('.invalid')) { await db.rpc('email_mark', { eid: f.id, st: 'failed', err: 'Cuenta de prueba sin correo' }); res.fallidos++; continue; }
     try {
       const m = await construye(f, env, db);
       const nombre = String(f.display_name || '').replace(/["\\<>\r\n\0]/g, ' ').trim();

@@ -3,6 +3,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 
+- Acceso de revisión de Google Play: mantener 10 s el botón de PlacetaID en la app (cerrado salvo `REVISION_HASTA`).
 - Identificador de la app: `org.laplaceta.org` (exigido por Play Console).
 - App 26.27.1 (antes 1.1.0, sin publicar): API 36, AAB para Google Play sin autoactualización, control de versión en la web, acceso con aspecto de app, página de eliminación de cuenta y textos legales ampliados.
 - App Android `org.laplaceta.edu` 1.0.0: icono, pantalla de inicio, modo sin conexión, actualizaciones verificadas y acceso con Google por el navegador (`docs/ANDROID.md`).

@@ -63,11 +63,18 @@ Son pantallas de la app (web en modo app) renderizadas en un marco de dispositiv
 - «Compartidos»: revisar según la definición de Google (Cisco, centros, Placeta One; los encargados del tratamiento no cuentan).
 
 ## Contenido de la aplicación (lo decide el titular)
-- **Acceso a la app:** requiere cuenta. Facilitar a revisión una cuenta de Google de prueba (no escribirla en el repositorio).
+- **Acceso a la app:** requiere cuenta. Usar «Acceso de revisión» (abajo).
 - **Anuncios:** no.
 - **Clasificación de contenido:** contestar el cuestionario.
 - **Público objetivo:** si incluye menores de 13 años se aplica la política de Familias; revisar antes de marcarlo.
 - **Funciones financieras / PostBeca:** declarar con revisión jurídica.
+
+## Acceso de revisión (Play Console → Contenido de la aplicación → Acceso a la aplicación)
+Activarlo en Vercel con `REVISION_HASTA=AAAA-MM-DD` y volver a desplegar. Texto para «Instrucciones» (en inglés):
+
+> No username or password needed. On the first screen, press and hold the "Continuar con PlacetaID" button for 10 seconds. You will be signed in to a test student account. The first time, fill in any name, any adult date of birth, accept the terms and tap "Terminar registro".
+
+La cuenta es de estudiante, la sesión dura 2 horas y no recibe correos. Quien conozca el gesto (el repositorio es público) puede entrar mientras esté activo: no darle roles ni datos reales y vaciar la variable al terminar. Las actualizaciones de la app vuelven a revisarse: reactivarlo entonces.
 
 ## Antes de enviar
 1. Publicar la web (enlaces de privacidad y eliminación, acceso con Google y `version.json`).
