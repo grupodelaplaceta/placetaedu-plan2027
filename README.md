@@ -76,3 +76,7 @@ Conexión y prueba de Gmail: `npm run gmail:conectar` y `npm run gmail:probar` (
 
 ## Acceso
 Acceso y registro propios: ver `docs/ACCESO.md`.
+
+## App Android
+
+Código en `android/`; compilación y publicación en [docs/ANDROID.md](docs/ANDROID.md).

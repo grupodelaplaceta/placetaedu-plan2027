@@ -1,4 +1,5 @@
 // GET /api/auth/callback: canjea el codigo, comprueba la identidad y abre la sesion.
+import { RETO, abre, paginaVuelta, sella } from '../_lib/auth/app.mjs';
 import { HORAS_SESION, azar, configurado, cookie, json, leeCookie, redirige, rpc, sha256, sitio } from '../_lib/auth/comun.mjs';
 
 // El id_token llega directamente de Google por TLS a cambio del secreto del cliente; aun asi se validan sus datos.
@@ -8,11 +9,12 @@ export function identidad(idToken, { clientId, nonce, ahora = Date.now() }) {
   if (d.email_verified !== true || !d.email || !d.sub) throw new Error('Correo no verificado');
   return { sub: String(d.sub), email: String(d.email), nombre: String(d.name || '') };
 }
-export async function handle(request, env = process.env, fetchImpl = globalThis.fetch) {
+export async function handle(request, env = process.env, fetchImpl = globalThis.fetch, ahora = Date.now) {
   if (request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405);
   if (!configurado(env)) return json({ error: 'not_configured' }, 503);
   const site = sitio(env), q = new URL(request.url).searchParams, borra = cookie(site, 'pe_oauth', '', 0);
-  const [estado, nonce, verificador, curso] = leeCookie(request, site, 'pe_oauth').split('.');
+  if (q.has('canje')) return canje(request, q, env, site, ahora);
+  const [estado, nonce, verificador, curso, reto] = leeCookie(request, site, 'pe_oauth').split('.');
   // "paso" indica donde ha fallado; el detalle queda solo en los registros del servidor.
   const falla = (paso, detalle = '') => { console.error(`acceso: fallo en ${paso} ${detalle}`.trim()); return redirige(`${site}/campus.html?error=acceso&paso=${paso}`, [borra]); };
   if (!estado || !verificador || q.get('state') !== estado || !q.get('code')) return falla('inicio');
@@ -26,7 +28,16 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
     const token = azar();
     paso = 'base';
     await rpc(env, 'auth_google_login', { sub: quien.sub, mail: quien.email, nombre: quien.nombre, hash: sha256(token), horas: HORAS_SESION }, fetchImpl);
+    // Desde la app: el navegador no se queda la sesion; devuelve a la app un codigo que solo ella puede canjear.
+    if (RETO.test(reto || '')) return paginaVuelta(sella({ token, reto, curso: curso || '' }, env, ahora()), [borra]);
     return redirige(`${site}/campus.html${curso ? `?curso=${curso}` : ''}`, [borra, cookie(site, 'pe_sesion', token, HORAS_SESION * 3600)]);
   } catch (e) { return falla(paso, String(e.message).slice(0, 300)); }
+}
+// Canje dentro de la app: exige el verificador que creo el reto, una navegacion iniciada por la propia app y menos de 2 minutos.
+function canje(request, q, env, site, ahora) {
+  const propia = ['none', null].includes(request.headers.get('sec-fetch-site')) && /PlacetaEDUApp\//.test(request.headers.get('user-agent') || '');
+  const d = propia ? abre(q.get('canje'), q.get('verificador'), env, ahora()) : null;
+  if (!d) return redirige(`${site}/campus.html?error=acceso&paso=inicio`);
+  return redirige(`${site}/campus.html${d.curso ? `?curso=${d.curso}` : ''}`, [cookie(site, 'pe_sesion', d.token, HORAS_SESION * 3600)]);
 }
 export const GET = (r) => handle(r);

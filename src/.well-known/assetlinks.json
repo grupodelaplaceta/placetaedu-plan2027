@@ -1,0 +1,3 @@
+[{ "relation": ["delegate_permission/common.handle_all_urls"],
+   "target": { "namespace": "android_app", "package_name": "org.laplaceta.edu",
+     "sha256_cert_fingerprints": ["D2:91:A3:A0:A7:39:85:5B:CD:DF:2D:E0:41:59:E2:67:AF:63:1D:3D:DC:17:16:33:58:B2:16:12:49:2C:4A:59"] } }]

@@ -424,3 +424,19 @@ tr.nuevo td{background:#fff1c4}code{background:var(--soft);padding:1px 6px;borde
 .btn[aria-busy=true]::after{content:"";display:inline-block;width:1em;height:1em;margin-left:8px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:giro .8s linear infinite;vertical-align:-.15em}
 @keyframes giro{to{transform:rotate(360deg)}}
 @keyframes late{from{opacity:.45}to{opacity:1}}
+/* App Android: sin pie ni elementos de navegador; controles tactiles */
+.solo-app{display:none!important}
+.en-app .campus-real .side nav a.solo-app.sec{display:none!important}
+.en-app .campus-real .side.abierto nav a.solo-app.sec{display:flex!important}
+@media (min-width:761px){.en-app .campus-real .side nav a.solo-app.sec{display:grid!important}}
+.en-app{-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+.en-app body>.pie,.en-app .skip:not(:focus){display:none}
+.en-app .top{position:sticky;top:0;z-index:20}
+.en-app .btn,.en-app nav a,.en-app .side button{-webkit-user-select:none;user-select:none}
+.en-app .btn:not([hidden]){display:inline-flex;align-items:center;justify-content:center;min-height:48px}
+.en-app input,.en-app select,.en-app textarea{font-size:16px}
+.en-app #c-acceso{text-align:center}
+.en-app #c-acceso .fila-q{flex-direction:column;align-items:stretch}
+.vuelta-app{text-align:center}.vuelta-app img{display:block;max-width:80%;height:auto;margin:0 auto 24px}
+.en-app body:has(.campus-real)>.top{display:none}
+.en-app #c-cabecera{text-align:center}.en-app #c-cabecera::before{content:"";display:block;width:min(300px,80%);aspect-ratio:10/3;margin:24px auto;background:url(../img/logo.png) center/contain no-repeat}

@@ -2,6 +2,8 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+
+- App Android `org.laplaceta.edu` 1.0.0: icono, pantalla de inicio, modo sin conexión, actualizaciones verificadas y acceso con Google por el navegador (`docs/ANDROID.md`).
 - Correos con modo oscuro y tipografías de marca; matrícula, calificación final, boletín mensual con consentimiento (registro, campus y avisos) y envío manual desde administración. El boletín muestra las miniaturas de los cursos. `0025_correos.sql` propuesta, sin aplicar.
 - PlacetaID v27: el retorno trae un código que el servidor canjea (nueva variable `PLACETAID_CLIENT_SECRET`). La elección de cuenta usa el comprobante de identidad de PlacetaID en el selector de Placeta One.
 - Los avisos del campus se envían también por correo (plantilla propia, envío al usar el campus y a diario) y cada persona puede quitarlos de su historial. `0024_avisos_correo.sql` propuesta, sin aplicar.
