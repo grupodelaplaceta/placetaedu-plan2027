@@ -1,5 +1,5 @@
 # API pública de cursos
-Solo lectura, sin datos personales. Pensada para que otras webs del Grupo (Placeta Joven) muestren cursos de PlacetaEDU.
+Solo lectura, sin datos personales. `postbeca: true` marca los cursos gratuitos con Postbeca: al superarlos, la administración puede asignar Placetas según presupuesto. Pensada para que otras webs del Grupo (Placeta Joven) muestren cursos de PlacetaEDU.
 
 ## Endpoints
 | Método y ruta | Descripción |

@@ -2,6 +2,7 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+- Cursos exclusivos de Placeta Joven con su logotipo en miniaturas y campus, marcados como gratuitos con Postbeca. El abono de Placetas no está implementado.
 - Panel de administración en el campus con verificación en dos pasos propia (TOTP). `0012_admin_mfa.sql` propuesta, sin aplicar.
 - El campus con cuentas adopta el diseño de la demostración: menú lateral, tarjetas con portada, avisos y tabla de certificados.
 ### Base compartida (propuesta)

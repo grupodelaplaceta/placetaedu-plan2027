@@ -20,7 +20,12 @@ const KIND = { 'Teoría': 'teoria', 'Vídeo': 'video', 'Imágenes': 'imagenes', 
 export const coverHtml = (c) => `<div class="cover k-${c.tone}" aria-hidden="true">${glyph(c.glyph)}<span class="rosette"></span></div>`;
 
 // Portada autonoma en SVG (para otras webs, p. ej. Placeta Joven): misma composicion, roseta original incrustada sin modificar.
-export function coverSvg(c, rosetaB64) {
+// Los cursos exclusivos de Placeta Joven llevan su logotipo (sin modificar) como miniatura, sobre fondo oscuro.
+export function coverSvg(c, rosetaB64, jovenB64) {
+  if (c.audience === 'placeta_joven') {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="${esc(c.title)} · Placeta Joven">` +
+      `<rect width="480" height="300" fill="#0b0714"/><image x="61" y="65" width="357" height="170" href="data:image/png;base64,${jovenB64}"/></svg>`;
+  }
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" width="480" height="300" role="img" aria-label="${esc(c.title)}">` +
     `<rect width="480" height="300" fill="${TONOS[c.tone]}"/>` +
     `<g transform="translate(38 68) scale(1.63)" fill="none" stroke="#1b0a5e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">${glyphInner(c.glyph)}</g>` +
@@ -104,7 +109,8 @@ export function build() {
 
   // Portadas autonomas (todas, incluidas las exclusivas, que consume la API)
   const roseta = readFileSync(join(SRC, 'img/rosette-edu.png')).toString('base64');
-  for (const c of courses) writeFileSync(join(DIST, 'covers', c.slug + '.svg'), coverSvg(c, roseta));
+  const joven = readFileSync(join(SRC, 'img/placeta-joven.png')).toString('base64');
+  for (const c of courses) writeFileSync(join(DIST, 'covers', c.slug + '.svg'), coverSvg(c, roseta, joven));
 
   // Certificados PDF de ejemplo (descargables), uno por certificado de la demostracion
   for (const k of certs) {

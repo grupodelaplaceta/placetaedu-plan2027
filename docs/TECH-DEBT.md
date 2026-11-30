@@ -22,7 +22,7 @@
 | TECH-011 | Integrar PlacetaID (plid26, `id.laplaceta.org`): alta como solicitante, `client_id`, `redirect_uri` y uso del DIP como identidad. | Alta | Art. 14 |
 | TECH-030 | `profiles.programs` no se rellena: el alumnado de Placeta Joven no puede ver ni cursar sus cursos exclusivos hasta integrar PlacetaID. Debe asignarlo solo el servidor. | Alta | Art. 14 |
 | TECH-012 | Exponer la API que Placeta Joven espera de PlacetaEDU (`GET /pathways`; PlacetaEDU es la fuente de verdad de cursos, actividades, progreso y certificados). | Media | Art. 13 |
-| TECH-013 | Recompensas en Pz y becas sobre la matrícula: dependen de Banco de La Placeta y RSP. Al activarlas, reevaluar a nivel 3 (ADR 0002). | Alta | Art. 6 |
+| TECH-013 | Postbeca anunciada en el campus pero sin abono: la administración asigna las Placetas según presupuestos derivados de impuestos de 2026 y 2027; faltan importes, reglas, control de presupuesto e integración. Recompensas en Pz y becas sobre la matrícula: dependen de Banco de La Placeta y RSP. Al activarlas, reevaluar a nivel 3 (ADR 0002). | Alta | Art. 6 |
 | TECH-014 | Alinear los textos legales (UE y España) con los vigentes del Grupo en el BOLP, preferiblemente consumiéndolos desde su fuente en el build. Falta la dirección o el formato del BOLP. Ver `docs/LEGAL-SOURCES.md`. | Alta (bloquea publicar) | Art. 26 |
 | TECH-025 | Los códigos de certificado tienen 24 bits y `verify_certificate` es anónima y devuelve el nombre: limitar peticiones y valorar códigos más largos antes de publicar. | Alta | Art. 19 |
 | TECH-027 | Un instructor puede publicar cursos de cualquier modalidad y audiencia: decidir si requiere aprobación. El bloqueo del tope de correo está en `0010` (propuesta, sin prueba de concurrencia). | Media | Art. 55 |

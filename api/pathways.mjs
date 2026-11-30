@@ -39,7 +39,7 @@ function normaliza(c, site) {
   return {
     id: c.slug, slug: c.slug, title: c.title, summary: c.summary, description: c.description || '',
     modality: c.modality, modality_label: LABEL[c.modality], hours: c.hours, units: unidades(syllabus), level: c.level || 'Introductorio',
-    audience: c.audience, objectives: c.objectives || [], passing_grade: Number(c.passing_grade ?? c.min ?? 50),
+    audience: c.audience, postbeca: c.audience === 'placeta_joven', objectives: c.objectives || [], passing_grade: Number(c.passing_grade ?? c.min ?? 50),
     progress_mode: c.progress_mode || c.progress || 'percent', certificate: true,
     cover: { tone: c.tone, glyph: c.glyph, url: `${site}/covers/${c.slug}.svg` }, syllabus,
     links: { self: `${site}/pathways/${c.slug}`, enroll: `${site}/acceder.html?programa=${encodeURIComponent(c.audience)}&curso=${encodeURIComponent(c.slug)}` }

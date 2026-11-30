@@ -29,7 +29,7 @@ async function accion(b, fn) {
 }
 
 async function matriculas() {
-  return client.select('enrollments', `user_id=eq.${yo.id}&status=in.(active,completed)&select=id,status,course_id,courses(id,slug,title,summary,modality)&order=created_at.desc`);
+  return client.select('enrollments', `user_id=eq.${yo.id}&status=in.(active,completed)&select=id,status,course_id,courses(id,slug,title,summary,modality,audience)&order=created_at.desc`);
 }
 async function datosCurso(id) {
   const [acts, prog] = await Promise.all([
@@ -41,11 +41,14 @@ async function datosCurso(id) {
 const barra = (g) => el('progress', { class: 'pg ancha', value: g.hechas, max: g.total || 1, 'aria-label': `Progreso: ${g.hechas} de ${g.total} unidades` });
 
 const MODALIDAD = { open: ['Gratis', 'tag'], cisco: ['Cisco NetAcademy', 'tag cisco'], convenio: ['Con tu centro', 'tag conv'] };
+// Exclusivos de Placeta Joven: logotipo, gratuitos y con Postbeca (las Placetas las asigna la administracion segun presupuesto; aun no automatizado).
+const marcaJoven = () => el('p', { class: 'marca-pj' }, el('img', { src: 'img/placeta-joven.png', alt: 'Placeta Joven', width: '84', height: '40' }), el('span', { text: 'Gratis · Postbeca' }));
 function tarjeta(c, ...cuerpo) {
+  const joven = c?.audience === 'placeta_joven';
   const [texto, cls] = MODALIDAD[c?.modality] || ['Curso', 'tag'];
   const portada = /^[a-z0-9-]{3,80}$/.test(c?.slug || '') ? el('img', { src: `covers/${c.slug}.svg`, alt: '', class: 'portada', loading: 'lazy' }) : null;
   portada?.addEventListener('error', () => portada.remove());
-  return el('article', { class: 'tarjeta' }, portada, el('div', { class: 'tb' }, el('span', { class: cls, text: texto }), el('h3', { text: c?.title || 'Curso' }), ...cuerpo));
+  return el('article', { class: 'tarjeta' }, portada, el('div', { class: 'tb' }, joven ? marcaJoven() : el('span', { class: cls, text: texto }), el('h3', { text: c?.title || 'Curso' }), ...cuerpo));
 }
 const TITULOS = { catalogo: 'Añadir curso', calendario: 'Calendario', avisos: 'Avisos', certificados: 'Certificados', instructor: 'Instructor', admin: 'Administración', curso: 'Curso', examen: 'Examen final' };
 // Titulo de la pagina y opcion activa del menu.
@@ -71,7 +74,7 @@ const VISTAS = {
     caja.append(carrusel);
   },
   async catalogo(caja) {
-    const [cursos, ms] = await Promise.all([client.select('courses', 'status=eq.published&select=id,slug,title,summary,modality,hours&order=title'), matriculas()]);
+    const [cursos, ms] = await Promise.all([client.select('courses', 'status=eq.published&select=id,slug,title,summary,modality,audience,hours&order=title'), matriculas()]);
     const mios = new Set(ms.map((m) => m.course_id));
     const cod = el('input', { id: 'codigo', autocomplete: 'off', maxlength: '40' });
     caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Unirme con un código' }), el('label', { for: 'codigo', text: 'Código de inscripción de tu centro' }),
@@ -99,6 +102,7 @@ const VISTAS = {
     // Se fija la unidad abierta en la direccion: al completarla no se salta sola a la siguiente.
     if (a && r.actividad !== a.id) history.replaceState(null, '', `#curso/${r.curso}/${a.id}`);
     caja.append(el('h2', { text: m.courses?.title || 'Curso' }), barra(g), p(`${g.hechas} de ${g.total} unidades (${g.pct} %)`, 'mut'), p(resumenNota(notas)));
+    if (m.courses?.audience === 'placeta_joven') caja.append(marcaJoven(), p('Curso exclusivo y gratuito de Placeta Joven, la plataforma de aprendizaje y apoyo indie impulsada por Grupo de La Placeta. Postbeca: al superarlo correctamente puedes recibir Placetas, que asigna la administración según presupuesto.', 'mut'));
     if (!a) { caja.append(p('El contenido de este curso todavía se está preparando.', 'aviso')); return; }
     const mods = await client.select('modules', `course_id=eq.${r.curso}&select=id,title&order=position`);
     const indice = el('nav', { 'aria-label': 'Contenido del curso' });
