@@ -10,6 +10,8 @@ export const urlAcceso = (env) => origen(env.PLACETAID_LOGIN_URL, 'https://place
 export const hayPlacetaId = (env) => !!(configurado(env) && mfaConfigurado(env) && env.PLACETAID_CLIENT_ID && urlPlacetaId(env) && urlAcceso(env));
 export const claveSelector = (env) => env.PLACETAONE_API_KEY || '';
 export const clavePostbecas = (env) => env.POSTBECAS_API_KEY || env.PLACETAONE_API_KEY || '';
+// Persona que firma ante Placeta One todas las asignaciones y pagos (dip_actor).
+export const responsable = (env) => (DIP.test(env.RESPONSABLE_DIP || '') ? env.RESPONSABLE_DIP : '');
 export const DIP = /^[0-9]{8}[A-Z]$/;
 export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // Cifrado en reposo ligado a la cuenta y al uso (usa MFA_SECRET_KEY).

@@ -9,7 +9,7 @@ import { abre, guarda } from '../api/_lib/placeta/comun.mjs';
 
 const SITE = 'https://edu.example.org', UID = '123e4567-e89b-12d3-a456-426614174000', DIP = '00000000T';
 const M = '20000000-0000-0000-0000-000000000001', F = '30000000-0000-0000-0000-000000000001', B = '40000000-0000-0000-0000-000000000001';
-const ENV = { PUBLIC_SITE_URL: SITE, GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'sec', PUBLIC_SUPABASE_URL: 'https://abc.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'srv', SUPABASE_JWT_SECRET: 'x'.repeat(40),
+const ENV = { RESPONSABLE_DIP: '33333333P', PUBLIC_SITE_URL: SITE, GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'sec', PUBLIC_SUPABASE_URL: 'https://abc.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'srv', SUPABASE_JWT_SECRET: 'x'.repeat(40),
   MFA_SECRET_KEY: 'm'.repeat(40), PLACETAID_CLIENT_ID: 'app', PLACETAONE_API_KEY: 'clave-selector', POSTBECAS_API_KEY: 'clave-becas' };
 const SES = `__Host-pe_sesion=${'s'.repeat(43)}`, TOKEN = `a.${Buffer.from('{"exp":4000000000}').toString('base64url')}.c`;
 const pet = (ruta, { cookie = SES, method = 'GET', origin = SITE, body } = {}) => new Request(SITE + ruta, { method, headers: { cookie, origin }, body: body && JSON.stringify(body) });
@@ -96,7 +96,7 @@ test('asignar: inscribe con el total y no paga', async () => {
   const n = red(['postbeca_assigned_result', 'POST', null], asignacion, ['/beneficiarios?', 'GET', { beneficiarios: [] }], ['/beneficiarios', 'POST', { beneficiario: { id: B } }], fondos());
   assert.equal((await asignar(n)).status, 200);
   const alta = n.llamadas.find((c) => c.url.endsWith('/beneficiarios') && c.method === 'POST');
-  assert.equal(alta.body.importe, 30); assert.equal(alta.body.dip_actor, '11111111H'); assert.equal(alta.body.iban, 'PL00TEST12345678');
+  assert.equal(alta.body.importe, 30); assert.equal(alta.body.dip_actor, '33333333P'); assert.equal(alta.body.iban, 'PL00TEST12345678');
   assert.ok(!n.llamadas.some((c) => c.url.endsWith('/emitir'))); assert.equal(n.llamadas.at(-1).body.nuevo_estado, 'asignada');
 });
 test('asignar: amplia solo si falta; repetido no cambia nada', async () => {
@@ -147,4 +147,12 @@ test('viernes: exige el secreto, solo ese dia y solo fondos que pagan al asignar
     ['/beneficiarios?', 'GET', { beneficiarios: [] }], ['/beneficiarios', 'POST', { beneficiario: { id: B } }], ['/postbecas', 'GET', { fondos: [{ id: F, estado: 'abierto', pago: 'al_asignar' }, { id: otro, estado: 'abierto', pago: 'manual' }] }]);
   assert.deepEqual(await (await viernes(cron(), env, n.fetchImpl, viern)).json(), { pagadas: 1, fallidas: 0, sin_autopago: 1, aplazadas: 0 });
   assert.equal(n.llamadas.at(-1).body.modo, 'al_asignar');
+});
+
+test('PostBecas: sin responsable no funciona y el responsable no cobra', async () => {
+  const peticion = () => pet('/api/postbecas', { method: 'POST', body: { accion: 'asignar', matricula: M } });
+  assert.equal((await postbecas(peticion(), { ...ENV, RESPONSABLE_DIP: '' }, red().fetchImpl)).status, 503);
+  const n = red(['postbeca_assign', 'POST', reserva({ dip: ENV.RESPONSABLE_DIP, total: 10 })], ['postbeca_assigned_result', 'POST', null]);
+  assert.equal((await postbecas(peticion(), ENV, n.fetchImpl)).status, 422);
+  assert.ok(n.llamadas.every((l) => !l.url.includes('/api/v1/bk/')));
 });

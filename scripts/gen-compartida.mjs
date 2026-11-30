@@ -80,7 +80,8 @@ const ACTUALIZACIONES = {
   '0018': ['0018_vouchers_postbeca.sql', 'vouchers de 30 dias', 'postbeca_assigned', 'postbeca_vouchers'],
   '0019': ['0019_autopago_postbeca.sql', 'autopago al asignar', 'postbeca_vouchers', 'postbecas_autopago'],
   '0020': ['0020_liquidacion_viernes.sql', 'liquidacion de los viernes', 'postbecas_autopago', 'postbeca_auto'],
-  '0021': ['0021_cisco_incluido.sql', 'Cisco incluido en el curso', 'postbeca_auto', 'course_funds_fondo']
+  '0021': ['0021_cisco_incluido.sql', 'Cisco incluido en el curso', 'postbeca_auto', 'course_funds_fondo'],
+  '0022': ['0022_responsable.sql', 'responsable unico ante Placeta One', 'course_funds_fondo', 'postbeca_auto_actor']
 };
 export function actualizacion(n) {
   const [archivo, que, previa, nueva] = ACTUALIZACIONES[n];

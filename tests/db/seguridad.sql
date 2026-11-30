@@ -438,6 +438,14 @@ delete from placetaid_links where dip = '22222222J';
 update postbeca_vouchers set expires_at = now() + interval '1 day' where enrollment_id = (select id from vm);
 insert into placetaid_links (user_id, dip, token_enc, token_expires) select user_id, '22222222J', 'c', now() from vm;
 select t_ok((select claimed_at is not null from postbeca_vouchers v, vm where v.enrollment_id = vm.id), 'vincular a tiempo lo reclama');
+-- 0022: quien administra no necesita PlacetaID (firma el responsable del servidor)
+begin;
+delete from placetaid_links where dip = '99999999E';
+set local role service_role;
+select postbeca_auto_set(repeat('e', 64), true);
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+select t_ok((select count(*) >= 0 from postbeca_cron_list()) and (select count(*) = 1 from postbeca_auto_state(repeat('e', 64))), 'se activa sin PlacetaID propio');
+rollback;
 -- liquidacion de los viernes
 set role service_role;
 select set_config('request.jwt.claims', '{"role":"service_role"}', false);

@@ -71,11 +71,11 @@ const VISTAS = {
     let d;
     try { d = await client.api('postbecas'); } catch (e) { caja.append(p(e.message === 'not_configured' ? 'Falta la clave de PostBecas en el servidor.' : `No se pudo consultar: ${e.detalle || e.message}`, 'aviso')); return; }
     const vales = await client.rpc('admin_vouchers').catch(() => []);
-    caja.append(p('Se asigna solo lo aprobado: módulos y examen final a partes iguales (hasta 300 Pz de la parte propia); si el curso incluye Cisco, 200 Pz más al confirmarlo (hasta 500 Pz). Si el fondo paga al asignar, «Asignar» paga en ese momento. Necesitas tu propio PlacetaID vinculado.', 'mut'));
+    caja.append(p('Se asigna solo lo aprobado: módulos y examen final a partes iguales (hasta 300 Pz de la parte propia); si el curso incluye Cisco, 200 Pz más al confirmarlo (hasta 500 Pz). Si el fondo paga al asignar, «Asignar» paga en ese momento.', 'mut'));
     caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Liquidación de los viernes' }),
-      p(d.auto ? `Activada por ${d.auto.nombre}: cada viernes se envía lo aprobado y pendiente en los fondos que pagan al asignar, a su nombre.` : 'Desactivada: nada se paga solo.'),
-      boton(d.auto ? 'Desactivar' : 'Activar a mi nombre', async () => {
-        if (!d.auto && !window.confirm('Cada viernes se pagará automáticamente lo aprobado, a tu nombre y sin pedir confirmación. ¿Activar?')) return;
+      p(d.auto ? `Activada por ${d.auto.nombre}: cada viernes se envía lo aprobado y pendiente en los fondos que pagan al asignar, firmado por la persona responsable.` : 'Desactivada: nada se paga solo.'),
+      boton(d.auto ? 'Desactivar' : 'Activar', async () => {
+        if (!d.auto && !window.confirm('Cada viernes se pagará automáticamente lo aprobado, sin pedir confirmación. ¿Activar?')) return;
         try { await client.api('postbecas', { accion: 'auto', activo: !d.auto }); await repinta(); aviso('Hecho.'); } catch (e) { aviso(`No se pudo: ${e.detalle || e.message}`, true); }
       }, d.auto ? 'btn sm' : 'btn main sm')));
     if (!d.fondos.length) caja.append(p('No hay fondos PostBecas abiertos. Créalos en Placeta One.', 'aviso'));

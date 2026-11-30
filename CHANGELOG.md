@@ -2,6 +2,7 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+- Ante Placeta One firma siempre `RESPONSABLE_DIP`; administración ya no necesita PlacetaID propio para asignar o pagar. `0022_responsable.sql` propuesta, sin aplicar.
 - Cisco deja de contar suelto: parte propia hasta 300 Pz y 200 Pz más si el curso incluye Cisco (máximo 500 Pz). `0021_cisco_incluido.sql` propuesta, sin aplicar.
 - Pantallas de carga al entrar y al salir a Google o PlacetaID, indicador en cada sección y en los botones en espera.
 - Liquidación automática de PostBecas los viernes, activable por administración; avisos y resumen con máximo y recibido. `0020_liquidacion_viernes.sql` propuesta, sin aplicar.

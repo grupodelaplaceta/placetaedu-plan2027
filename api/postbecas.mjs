@@ -1,11 +1,12 @@
-// PostBecas (solo administracion con segundo factor y PlacetaID vinculado). Reglas de dinero: las aplica Placeta One.
+// PostBecas (solo administracion con segundo factor). Reglas de dinero: las aplica Placeta One.
+// Ante el banco firma siempre RESPONSABLE_DIP; quien pulsa queda registrado en PlacetaEDU.
 //   GET  /api/postbecas  fondos abiertos y matriculas superadas de Placeta Joven
 //   POST /api/postbecas  { accion: 'asignar', matricula }       inscribe o amplia a la persona en el fondo del curso (no paga)
 //   POST /api/postbecas  { matricula, fondo, importe }          emite ese importe a quien ya lo tiene asignado (fondos de pago manual;
 //                                                               los de «al asignar» pagan en el primer paso)
 import { configurado, json, rpc, sitio } from './_lib/auth/comun.mjs';
 import { mfaConfigurado } from './_lib/auth/totp.mjs';
-import { UUID, abre, clavePostbecas, llama, sesionDe, urlOne } from './_lib/placeta/comun.mjs';
+import { UUID, abre, clavePostbecas, llama, responsable, sesionDe, urlOne } from './_lib/placeta/comun.mjs';
 
 const dosDecimales = (n) => Math.round(n * 100) / 100;
 class Rechazo extends Error {}
@@ -36,6 +37,9 @@ async function conBanco(marca, dudoso, tarea) {
     return json(seguro ? { error: 'rechazada', detalle: e.message } : { error: 'sin_confirmar' }, seguro ? 422 : 502);
   }
 }
+function noEsResponsable(dip, env) {
+  if (dip === responsable(env)) throw new Rechazo('La persona responsable no puede cobrar una PostBeca');
+}
 // Paso 1: asignar. Se pide siempre el total que debe tener en el fondo, asi repetir no suma.
 // `quien` elige las funciones de la base: la sesion de administracion o la liquidacion de los viernes.
 export async function asigna(env, fetchImpl, eid, quien) {
@@ -43,6 +47,7 @@ export async function asigna(env, fetchImpl, eid, quien) {
   let modo = 'manual';
   const marca = (nuevo_estado, nuevo_beneficiario, texto) => quien.marca({ eid, nuevo_estado, nuevo_beneficiario, texto, modo });
   return conBanco(marca, 'pendiente', async () => {
+    noEsResponsable(p.dip, env);
     const total = Number(p.total);
     // Como paga el fondo: si no se puede saber, no se asigna (podria pagar sin quedar anotado).
     const fondo = (await fondos(env, fetchImpl)).find((f) => f.id === p.fondo);
@@ -50,9 +55,9 @@ export async function asigna(env, fetchImpl, eid, quien) {
     modo = ['al_asignar', 'en_fecha'].includes(fondo.pago) ? fondo.pago : 'manual';
     let ben = await buscaBeneficiario(env, fetchImpl, p.fondo, p.dip);
     if (ben?.estado !== 'inscrito') {
-      ben = (await banco(env, fetchImpl, `/${p.fondo}/beneficiarios`, { method: 'POST', body: { dip: p.dip, iban: abre(p.iban_enc, p.user_id, 'iban', env), importe: total, referencia: 'PlacetaEDU', dip_actor: p.actor_dip } })).beneficiario;
+      ben = (await banco(env, fetchImpl, `/${p.fondo}/beneficiarios`, { method: 'POST', body: { dip: p.dip, iban: abre(p.iban_enc, p.user_id, 'iban', env), importe: total, referencia: 'PlacetaEDU', dip_actor: responsable(env) } })).beneficiario;
     } else if (Number(ben.asignado) < total) {
-      await banco(env, fetchImpl, `/${p.fondo}/beneficiarios/${ben.id}`, { method: 'PATCH', body: { importe: total, motivo: 'Cursos en PlacetaEDU', dip_actor: p.actor_dip } });
+      await banco(env, fetchImpl, `/${p.fondo}/beneficiarios/${ben.id}`, { method: 'PATCH', body: { importe: total, motivo: 'Cursos en PlacetaEDU', dip_actor: responsable(env) } });
     }
     if (!UUID.test(ben?.id)) throw new Error('Respuesta sin beneficiario');
     await marca('asignada', ben.id, null);
@@ -62,7 +67,7 @@ export const fondos = async (env, fetchImpl) => (await banco(env, fetchImpl, '')
 
 export async function handle(request, env = process.env, fetchImpl = globalThis.fetch) {
   if (!['GET', 'POST'].includes(request.method)) return json({ error: 'method_not_allowed' }, 405);
-  if (!configurado(env) || !mfaConfigurado(env) || !clavePostbecas(env) || !urlOne(env)) return json({ error: 'not_configured' }, 503);
+  if (!configurado(env) || !mfaConfigurado(env) || !clavePostbecas(env) || !urlOne(env) || !responsable(env)) return json({ error: 'not_configured' }, 503);
   const hash = sesionDe(request, env);
   if (!hash) return json({ error: 'sin_sesion' }, 401);
   if (request.method === 'POST' && request.headers.get('origin') !== sitio(env)) return json({ error: 'forbidden' }, 403);
@@ -89,9 +94,10 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
     const [p] = (await rpc(env, 'postbeca_claim', { hash, eid: d.matricula, nuevo_fondo: d.fondo, nuevo_importe: importe }, fetchImpl)) || [];
     const marca = (nuevo_estado, beneficiario, texto) => rpc(env, 'postbeca_update', { hash, eid: d.matricula, nuevo_estado, nuevo_objetivo: null, nuevo_beneficiario: beneficiario, texto }, fetchImpl);
     return await conBanco(marca, 'procesando', async () => {
+      noEsResponsable(p.dip, env);
       const ben = await buscaBeneficiario(env, fetchImpl, d.fondo, p.dip);
       if (ben?.estado !== 'inscrito' || !UUID.test(ben.id)) throw new Rechazo('La persona no está inscrita en el fondo: asígnala antes');
-      await banco(env, fetchImpl, `/${d.fondo}/beneficiarios/${ben.id}/emitir`, { method: 'POST', headers: { 'Idempotency-Key': `pedu-${d.matricula}-${p.intento}` }, body: { importe, dip_actor: p.actor_dip } });
+      await banco(env, fetchImpl, `/${d.fondo}/beneficiarios/${ben.id}/emitir`, { method: 'POST', headers: { 'Idempotency-Key': `pedu-${d.matricula}-${p.intento}` }, body: { importe, dip_actor: responsable(env) } });
       await marca('emitida', ben.id, null);
     });
   } catch (e) {
