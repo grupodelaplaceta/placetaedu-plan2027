@@ -2,6 +2,7 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+- Sello del pie en inversa; miniaturas de Placeta Joven sobre una roseta verde; NIF G27566900 y correo junta@laplaceta.org en los textos legales (siguen en borrador).
 - Iconos redibujados (un icono distinto por curso, relleno suave) e iconos en el menú del campus.
 - Centros adscritos e instructores por centro o por curso, gestionados desde el panel. `0013_centros.sql` propuesta, sin aplicar.
 - Cursos exclusivos de Placeta Joven con miniaturas en sus colores y su logotipo como marca en el campus, marcados como gratuitos con Postbeca. El abono de Placetas no está implementado.
