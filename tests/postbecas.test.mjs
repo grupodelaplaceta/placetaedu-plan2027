@@ -47,6 +47,12 @@ test('PlacetaID: canjea el codigo en el servidor y vincula el DIP que responde P
   const a = n.llamadas[1].body;
   assert.equal(a.nuevo_dip, DIP); assert.equal(abre(a.token, DIP, 'placetaid', ENV), 'v27');
 });
+test('PlacetaID: guarda cifrado el comprobante de identidad para el selector', async () => {
+  const i = await ida('vincular'), n = red(['/api/public/exchange', 'POST', { ...canje(), identity_proof: 'plidp.abc.def', identity_proof_expires_at: '2999-01-01T00:00:00Z' }], ['auth_placetaid_link', 'POST', 'ok']);
+  await vuelta(pet(`/api/auth/placetaid/callback?state=${i.estado}&code=${CODIGO}`, { cookie: i.cookie }), ENV, n.fetchImpl);
+  const a = n.llamadas[1].body;
+  assert.equal(abre(a.token, DIP, 'placetaid', ENV), 'plidp.abc.def'); assert.ok(Date.parse(a.caduca) > Date.now() && Date.parse(a.caduca) <= Date.now() + 864e5 + 1000);
+});
 test('PlacetaID: entra solo si el DIP esta vinculado', async () => {
   for (const [res, destino, sesion] of [[true, 'dentro', true], [false, 'sin_vincular', false]]) {
     const i = await ida(), n = red(['/api/public/exchange', 'POST', canje()], ['auth_placetaid_login', 'POST', res]);
@@ -64,7 +70,7 @@ test('PlacetaID: state ajeno, sin codigo, canje rechazado o sin DIP no tocan la 
     assert.ok((await va(`state=${i.estado}&code=${CODIGO}`, n)).includes(`=${motivo}`), motivo); assert.equal(n.llamadas.length, 1);
   }
 });
-test('cuenta: un vinculo de PlacetaID v27 no puede usar el selector antiguo', async () => {
+test('cuenta: sin comprobante de identidad no se llama al selector', async () => {
   const n = red(['auth_account_context', 'POST', [{ user_id: UID, dip: DIP, token_enc: guarda('v27', DIP, 'placetaid', ENV), vigente: false, selector_id: null }]]);
   const r = await cuenta(pet('/api/cuenta', { method: 'POST', body: {} }), ENV, n.fetchImpl);
   assert.deepEqual([r.status, (await r.json()).error, n.llamadas.length], [409, 'selector_incompatible', 1]);

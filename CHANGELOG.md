@@ -2,7 +2,7 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
-- PlacetaID v27: el retorno trae un código que el servidor canjea (nueva variable `PLACETAID_CLIENT_SECRET`). La elección de cuenta queda pendiente: el selector de Placeta One no es compatible con v27.
+- PlacetaID v27: el retorno trae un código que el servidor canjea (nueva variable `PLACETAID_CLIENT_SECRET`). La elección de cuenta usa el comprobante de identidad de PlacetaID en el selector de Placeta One.
 - Los avisos del campus se envían también por correo (plantilla propia, envío al usar el campus y a diario) y cada persona puede quitarlos de su historial. `0024_avisos_correo.sql` propuesta, sin aplicar.
 - El retorno de PlacetaID indica por qué falla (y registra solo los nombres de los parámetros).
 - CSP: se permite el manifiesto propio (`manifest-src 'self'`).

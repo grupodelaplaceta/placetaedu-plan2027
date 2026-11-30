@@ -47,7 +47,7 @@ Sustituyen a los botones de asignar y pagar y a la liquidación de los viernes (
 4. Placeta One: autorizar el portal `https://edu.laplaceta.org` en el selector.
 
 ## Riesgos conocidos
-- **Elegir cuenta no funciona con PlacetaID v27:** el selector de Placeta One pide un token de PlacetaID que v27 no entrega a las aplicaciones. Hace falta cambiar Placeta One o recoger el IBAN de otra forma (pendiente de decisión).
+- **Elegir cuenta** usa el comprobante de identidad (`identity_proof`, 8 horas) del canje; requiere los cambios correspondientes en PlacetaID y Placeta One. Si caduca, hay que pulsar «Actualizar PlacetaID».
 - El selector se ha programado según su documentación, sin ver su código.
 - Cambiar `MFA_SECRET_KEY` obliga a volver a vincular PlacetaID, elegir cuenta y configurar el segundo factor.
 - Antes de activar pagos: revisar el nivel DEVAI (ADR 0002 pide nivel 3) y el texto de privacidad.

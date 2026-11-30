@@ -30,8 +30,10 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
     }
     if (!DIP.test(dip)) return vuelve('sin_dip');
     paso = 'guardar';
-    // PlacetaID v27 no entrega ningun token a la aplicacion: se guarda una marca, ya caducada.
-    const cifrado = guarda(SIN_TOKEN, dip, 'placetaid', env), caduca = new Date(ahora()).toISOString();
+    // Comprobante de identidad (no es una sesion): lo pide el selector de cuentas de Placeta One. Sin el, queda una marca caducada.
+    const recibido = String(r.datos.identity_proof || ''), hasta = Date.parse(r.datos.identity_proof_expires_at);
+    const vale = /^plidp\.[\w-]+\.[\w-]+$/.test(recibido) && recibido.length <= 4000 && hasta > ahora();
+    const cifrado = guarda(vale ? recibido : SIN_TOKEN, dip, 'placetaid', env), caduca = new Date(vale ? Math.min(hasta, ahora() + 864e5) : ahora()).toISOString();
     if (modo === 'vincular') {
       const hash = sesionDe(request, env);
       if (!hash) return vuelve('sin_sesion');

@@ -15,7 +15,7 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
     const [yo] = (await rpc(env, 'auth_account_context', { hash }, fetchImpl)) || [];
     if (!yo) return json({ error: 'sin_placetaid' }, 409);
     if (request.method === 'POST') {
-      // El selector de Placeta One pide un token de PlacetaID que v27 no entrega.
+      // El selector de Placeta One necesita el comprobante de identidad de PlacetaID.
       if (abre(yo.token_enc, yo.dip, 'placetaid', env) === SIN_TOKEN) return json({ error: 'selector_incompatible' }, 409);
       if (!yo.vigente) return json({ error: 'placetaid_caducado' }, 409);
       const r = await llama(fetchImpl, base, { method: 'POST', headers: { 'x-api-key': claveSelector(env) },

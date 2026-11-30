@@ -7,7 +7,7 @@ export const urlOne = (env) => origen(env.PLACETAONE_URL, 'https://one.laplaceta
 // PlacetaID v27: pasarela de acceso y canje del codigo (mismo origen).
 export const urlAcceso = (env) => origen(env.PLACETAID_LOGIN_URL, 'https://placetaid-web-plan2027.vercel.app');
 export const hayPlacetaId = (env) => !!(configurado(env) && mfaConfigurado(env) && env.PLACETAID_CLIENT_ID && env.PLACETAID_CLIENT_SECRET && urlAcceso(env));
-// Marca de un vinculo hecho con v27, que no entrega token a la aplicacion.
+// Marca de un vinculo hecho sin comprobante de identidad.
 export const SIN_TOKEN = 'v27';
 export const claveSelector = (env) => env.PLACETAONE_API_KEY || '';
 export const clavePostbecas = (env) => env.POSTBECAS_API_KEY || env.PLACETAONE_API_KEY || '';
