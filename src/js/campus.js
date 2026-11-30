@@ -25,9 +25,17 @@ let client, yo, turno = 0;
 // Mensajes del servidor: solo se muestran los de reglas de negocio (400); el resto, genericos.
 const explica = (e) => (e.status === 401 ? 'La sesión ha caducado. Vuelve a entrar.' : e.status === 400 && e.message ? e.message : 'No se pudo completar la operación. Inténtalo de nuevo.');
 async function accion(b, fn) {
-  b.disabled = true; aviso('');
-  try { await fn(); } catch (e) { aviso(explica(e), true); } finally { b.disabled = false; }
+  b.disabled = true; b.setAttribute('aria-busy', 'true'); aviso('');
+  try { await fn(); } catch (e) { aviso(explica(e), true); } finally { b.disabled = false; b.removeAttribute('aria-busy'); }
 }
+// Pantalla de carga completa (entrada al campus y salidas a otros servicios). Sin texto, se oculta.
+function carga(texto) {
+  $('#c-carga').hidden = !texto;
+  if (texto) $('#c-carga-texto').textContent = texto;
+}
+const LENTAS = { admin: 'Consultando…', cuenta: 'Consultando tu PostBeca…', curso: 'Abriendo el curso…', examen: 'Preparando el examen…' };
+const cargando = (v) => el('div', { class: 'cargando', role: 'status' }, el('p', {}, el('span', { class: 'giro', 'aria-hidden': 'true' }), el('span', { text: LENTAS[v] || 'Cargando…' })),
+  ...[1, 2, 3].map(() => el('span', { class: 'hueco', 'aria-hidden': 'true' })));
 
 async function matriculas() {
   return client.select('enrollments', `user_id=eq.${yo.id}&status=in.(active,completed)&select=id,status,course_id,courses(id,slug,title,summary,modality,audience)&order=created_at.desc`);
@@ -199,7 +207,7 @@ async function pinta() {
   salirDelExamen();
   const r = ruta(location.hash), mio = ++turno, caja = el('div', { class: 'pm' });
   situa(r.vista);
-  vista.replaceChildren(p('Cargando…', 'mut'));
+  vista.replaceChildren(cargando(r.vista));
   try {
     await VISTAS[r.vista](caja, r);
     if (mio === turno) { etiqueta(caja); vista.replaceChildren(caja); }
@@ -227,8 +235,9 @@ async function arranca() {
   client = createClient({ url: config.supabaseUrl, anonKey: config.anonKey, schema: config.schema });
   const q = new URLSearchParams(location.search), pedido = q.get('curso'), inicio = location.pathname;
   const curso = pedido && /^[a-z0-9-]{3,80}$/.test(pedido) ? pedido : null;
-  $('#login-google').addEventListener('click', () => location.assign(`/api/auth/google${curso ? `?curso=${curso}` : ''}`));
-  $('#login-placetaid').addEventListener('click', () => location.assign('/api/auth/placetaid'));
+  $('#login-google').addEventListener('click', () => { carga('Abriendo Google…'); location.assign(`/api/auth/google${curso ? `?curso=${curso}` : ''}`); });
+  $('#login-placetaid').addEventListener('click', () => { carga('Abriendo PlacetaID…'); location.assign('/api/auth/placetaid'); });
+  window.addEventListener('pageshow', (e) => { if (e.persisted) carga(); });   // al volver con «atrás» no se queda tapado
   for (const b of [$('#cerrar-sesion'), $('#r-salir')]) b.addEventListener('click', () => accion(b, async () => { await client.cierra(); location.assign(inicio); }));
   const falloAcceso = q.get('error') === 'acceso', paso = q.get('paso');
   const codigo = ['inicio', 'google', 'identidad', 'base'].includes(paso) ? ` (código: ${paso})` : '';
@@ -240,7 +249,7 @@ async function arranca() {
   if (curso && !location.hash) history.replaceState(null, '', `${inicio}?curso=${curso}#catalogo`);
   let registro;
   try { [registro] = await client.select('registrations', `user_id=eq.${yo.id}&select=user_id`); } catch (e) { aviso(explica(e), true); return; }
-  if (!registro) await pideRegistro();
+  if (!registro) { carga(); await pideRegistro(); carga('Preparando tu campus…'); }
   // Con sesion: el titulo y los avisos pasan a la columna principal del campus.
   $('#c-principal').prepend($('#c-titulo'), $('#c-estado'));
   $('#c-cabecera').hidden = true; document.querySelector('.c-fuera').hidden = true;
@@ -248,6 +257,7 @@ async function arranca() {
   yo = { ...yo, name: nombre };
   $('#c-nombre').textContent = nombre; $('#c-inicial').textContent = nombre.split(/\s+/).slice(0, 2).map((x) => x.charAt(0).toUpperCase()).join('');
   $('#c-app').hidden = false;
+  carga();
   document.body.classList.add('en-campus');   // en movil se ve como una app: sin cabecera ni pie del sitio
   const mas = $('#nav-mas'), abre = (si) => { $('.side').classList.toggle('abierto', si); mas.setAttribute('aria-expanded', String(si)); };
   mas.addEventListener('click', () => abre(mas.getAttribute('aria-expanded') !== 'true'));
@@ -260,4 +270,5 @@ async function arranca() {
   await pinta();
   avisaPlacetaId();
 }
-arranca().then(() => { if ($('#c-app').hidden) avisaPlacetaId(); });
+if (config.supabaseUrl && config.anonKey) carga('Entrando en tu campus…');
+arranca().catch((e) => aviso(explica(e), true)).finally(() => { carga(); if ($('#c-app').hidden) avisaPlacetaId(); });

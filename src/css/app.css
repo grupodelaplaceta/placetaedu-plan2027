@@ -415,3 +415,12 @@ tr.nuevo td{background:#fff1c4}code{background:var(--soft);padding:1px 6px;borde
 }
 @media (max-width:760px){.campus-real .fila-q[role=group]{flex-wrap:nowrap;overflow-x:auto;padding:4px 0 8px}.campus-real .fila-q[role=group] .btn{flex:none}}
 .campus-real td input[type=number]{width:130px;margin:0;background:var(--card);border:2px solid var(--line)}
+/* Cargas: pantalla completa, vista y botones en espera */
+.giro{display:inline-block;width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:#6c75ff;animation:giro .8s linear infinite;vertical-align:middle}
+.carga-total{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:var(--bg);color:var(--ink);font-weight:700}
+.carga-total[hidden]{display:none}.carga-total .giro{width:52px;height:52px;border-width:5px}
+.cargando p{display:flex;align-items:center;gap:12px;font-weight:700}
+.hueco{display:block;height:84px;margin:0 0 14px;border-radius:18px;background:var(--soft);animation:late 1.2s ease-in-out infinite alternate}
+.btn[aria-busy=true]::after{content:"";display:inline-block;width:1em;height:1em;margin-left:8px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:giro .8s linear infinite;vertical-align:-.15em}
+@keyframes giro{to{transform:rotate(360deg)}}
+@keyframes late{from{opacity:.45}to{opacity:1}}

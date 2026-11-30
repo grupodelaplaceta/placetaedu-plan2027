@@ -13,7 +13,7 @@ export async function vistaCuenta(caja, { client, el, p, boton, aviso, repinta }
   if (vales.length) caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Mis vouchers de PostBeca' }),
     p('Tienes 30 días desde que aprobaste: 1) vincula tu PlacetaID aquí abajo; 2) elige tu cuenta; 3) la administración asigna y paga la beca. Si caduca sin vincular, la beca de ese curso se pierde.'),
     el('ul', {}, ...vales.map((v) => el('li', {}, el('b', { text: v.codigo }), el('span', { text: ` · ${v.curso} · ${E[v.estado]}${v.estado === 'pendiente' ? ` hasta el ${new Date(v.caduca).toLocaleDateString('es-ES')}` : ''}` }))))));
-  const ir = () => location.assign('/api/auth/placetaid?modo=vincular');
+  const ir = () => { location.assign('/api/auth/placetaid?modo=vincular'); return new Promise(() => {}); };   // el boton sigue en espera hasta salir
   caja.append(el('div', { class: 'panel' }, el('h2', { text: 'PlacetaID' }),
     p(e?.vinculado ? `Vinculado con el DIP ${e.dip_oculto}. Puedes entrar con Google o con PlacetaID.` : 'Vincula tu PlacetaID para poder recibir PostBecas y entrar también con él.'),
     boton(e?.vinculado ? 'Actualizar PlacetaID' : 'Vincular PlacetaID', ir, 'btn main sm')));

@@ -2,6 +2,7 @@
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado semántico.
 
 ## [Sin publicar]
+- Pantallas de carga al entrar y al salir a Google o PlacetaID, indicador en cada sección y en los botones en espera.
 - Liquidación automática de PostBecas los viernes, activable por administración; avisos y resumen con máximo y recibido. `0020_liquidacion_viernes.sql` propuesta, sin aplicar.
 - Corregido: se asignaba el curso entero aunque el fondo pagara al asignar; ahora solo lo aprobado y se anota el autopago (`0019_autopago_postbeca.sql`, propuesta). Acceso por la pasarela de PlacetaID v27; el selector admite la dirección por defecto de Placeta One; el aviso de PlacetaID no se repite al recargar.
 - Voucher de 30 días para reclamar la PostBeca si no hay DIP vinculado. `0018_vouchers_postbeca.sql` propuesta, sin aplicar.
