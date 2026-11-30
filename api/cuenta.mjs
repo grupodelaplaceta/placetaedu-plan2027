@@ -3,7 +3,7 @@
 //   GET  /api/cuenta  consulta la solicitud abierta y, si se autorizo, guarda la cuenta
 import { configurado, json, rpc, sitio } from './_lib/auth/comun.mjs';
 import { mfaConfigurado } from './_lib/auth/totp.mjs';
-import { abre, claveSelector, guarda, llama, sesionDe, urlOne } from './_lib/placeta/comun.mjs';
+import { SIN_TOKEN, abre, claveSelector, guarda, llama, sesionDe, urlOne } from './_lib/placeta/comun.mjs';
 
 export async function handle(request, env = process.env, fetchImpl = globalThis.fetch) {
   if (!['GET', 'POST'].includes(request.method)) return json({ error: 'method_not_allowed' }, 405);
@@ -15,6 +15,8 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
     const [yo] = (await rpc(env, 'auth_account_context', { hash }, fetchImpl)) || [];
     if (!yo) return json({ error: 'sin_placetaid' }, 409);
     if (request.method === 'POST') {
+      // El selector de Placeta One pide un token de PlacetaID que v27 no entrega.
+      if (abre(yo.token_enc, yo.dip, 'placetaid', env) === SIN_TOKEN) return json({ error: 'selector_incompatible' }, 409);
       if (!yo.vigente) return json({ error: 'placetaid_caducado' }, 409);
       const r = await llama(fetchImpl, base, { method: 'POST', headers: { 'x-api-key': claveSelector(env) },
         body: { placetaid_token: abre(yo.token_enc, yo.dip, 'placetaid', env), dip: yo.dip, origen: site, finalidad: 'Cobrar la PostBeca', tipos: ['personal', 'joven'] } });

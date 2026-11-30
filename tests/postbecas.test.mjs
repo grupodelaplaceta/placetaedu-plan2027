@@ -10,7 +10,7 @@ import { abre, guarda } from '../api/_lib/placeta/comun.mjs';
 const SITE = 'https://edu.example.org', UID = '123e4567-e89b-12d3-a456-426614174000', DIP = '00000000T';
 const M = '20000000-0000-0000-0000-000000000001', F = '30000000-0000-0000-0000-000000000001', B = '40000000-0000-0000-0000-000000000001';
 const ENV = { RESPONSABLE_DIP: '33333333P', PUBLIC_SITE_URL: SITE, GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'sec', PUBLIC_SUPABASE_URL: 'https://abc.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'srv', SUPABASE_JWT_SECRET: 'x'.repeat(40),
-  MFA_SECRET_KEY: 'm'.repeat(40), PLACETAID_CLIENT_ID: 'app', PLACETAONE_API_KEY: 'clave-selector', POSTBECAS_API_KEY: 'clave-becas' };
+  MFA_SECRET_KEY: 'm'.repeat(40), PLACETAID_CLIENT_ID: 'app', PLACETAID_CLIENT_SECRET: 'secreto-app', PLACETAONE_API_KEY: 'clave-selector', POSTBECAS_API_KEY: 'clave-becas' };
 const SES = `__Host-pe_sesion=${'s'.repeat(43)}`, TOKEN = `a.${Buffer.from('{"exp":4000000000}').toString('base64url')}.c`;
 const pet = (ruta, { cookie = SES, method = 'GET', origin = SITE, body } = {}) => new Request(SITE + ruta, { method, headers: { cookie, origin }, body: body && JSON.stringify(body) });
 // Red simulada: cada regla es [fragmento, metodo, respuesta, estado]. Guarda las llamadas.
@@ -24,7 +24,8 @@ function red(...reglas) {
     return new Response(JSON.stringify(r[2]), { status: r[3] || 200 });
   } };
 }
-const registro = (mas = {}) => ({ ok: true, registro: { dip: DIP, ...mas } });
+const canje = (mas = {}) => ({ login_correct: true, claims: { dip: DIP, ...mas } });
+const CODIGO = 'c'.repeat(43);
 async function ida(modo) {
   const r = await inicio(pet(`/api/auth/placetaid${modo ? `?modo=${modo}` : ''}`), ENV), u = new URL(r.headers.get('location'));
   return { u, estado: u.searchParams.get('state'), cookie: `${r.headers.getSetCookie()[0].split(';')[0]}; ${SES}` };
@@ -37,31 +38,36 @@ test('PlacetaID: envia con retorno fijo y state; sin configurar no sale del siti
   const r = await inicio(pet('/api/auth/placetaid'), { ...ENV, PLACETAID_CLIENT_ID: '' });
   assert.equal(r.headers.get('location'), `${SITE}/campus.html?placetaid=no_configurado`);
 });
-test('PlacetaID: vincula con el DIP que confirma el servidor y guarda el token cifrado', async () => {
-  const i = await ida('vincular'), n = red(['/api/auth/session', 'GET', registro()], ['auth_placetaid_link', 'POST', 'ok']);
-  const r = await vuelta(pet(`/api/auth/placetaid/callback?state=${i.estado}&token=${TOKEN}&user=%7B%22dip%22%3A%2299999999R%22%7D`, { cookie: i.cookie }), ENV, n.fetchImpl);
+test('PlacetaID: canjea el codigo en el servidor y vincula el DIP que responde PlacetaID', async () => {
+  const i = await ida('vincular'), n = red(['/api/public/exchange', 'POST', canje()], ['auth_placetaid_link', 'POST', 'ok']);
+  const r = await vuelta(pet(`/api/auth/placetaid/callback?state=${i.estado}&code=${CODIGO}&dip=99999999R`, { cookie: i.cookie }), ENV, n.fetchImpl);
   assert.equal(r.headers.get('location'), `${SITE}/campus.html?placetaid=ok#cuenta`);
-  assert.equal(n.llamadas[0].headers.Authorization, `Bearer ${TOKEN}`);
+  assert.equal(n.llamadas[0].url, 'https://placetaid-web-plan2027.vercel.app/api/public/exchange');
+  assert.deepEqual(n.llamadas[0].body, { client_id: 'app', client_secret: 'secreto-app', code: CODIGO, redirect_uri: `${SITE}/api/auth/placetaid/callback` });
   const a = n.llamadas[1].body;
-  assert.equal(a.nuevo_dip, DIP); assert.notEqual(a.token, TOKEN); assert.equal(abre(a.token, DIP, 'placetaid', ENV), TOKEN);
+  assert.equal(a.nuevo_dip, DIP); assert.equal(abre(a.token, DIP, 'placetaid', ENV), 'v27');
 });
 test('PlacetaID: entra solo si el DIP esta vinculado', async () => {
   for (const [res, destino, sesion] of [[true, 'dentro', true], [false, 'sin_vincular', false]]) {
-    const i = await ida(), n = red(['/api/auth/session', 'GET', registro()], ['auth_placetaid_login', 'POST', res]);
-    const r = await vuelta(pet(`/api/auth/placetaid/callback?state=${i.estado}&token=${TOKEN}`, { cookie: i.cookie }), ENV, n.fetchImpl);
+    const i = await ida(), n = red(['/api/public/exchange', 'POST', canje()], ['auth_placetaid_login', 'POST', res]);
+    const r = await vuelta(pet(`/api/auth/placetaid/callback?state=${i.estado}&code=${CODIGO}`, { cookie: i.cookie }), ENV, n.fetchImpl);
     assert.equal(r.headers.get('location'), `${SITE}/campus.html?placetaid=${destino}`);
     assert.equal(r.headers.getSetCookie().some((c) => c.startsWith('__Host-pe_sesion=')), sesion);
   }
 });
-test('PlacetaID: state ajeno, bloqueado, empresa o sin DIP no tocan la base', async () => {
-  const i = await ida();
-  const malo = await vuelta(pet(`/api/auth/placetaid/callback?state=otro&token=${TOKEN}`, { cookie: i.cookie }), ENV, red().fetchImpl);
-  assert.match(malo.headers.get('location'), /=otro_state/);
-  for (const p of [{ banned: true }, { accesoComo: 'empresa' }, { dip: 'x' }]) {
-    const n = red(['/api/auth/session', 'GET', registro(p)]);
-    const r = await vuelta(pet(`/api/auth/placetaid/callback?state=${i.estado}&token=${TOKEN}`, { cookie: i.cookie }), ENV, n.fetchImpl);
-    assert.match(r.headers.get('location'), /=(rechazado|sin_dip)/); assert.equal(n.llamadas.length, 1);
+test('PlacetaID: state ajeno, sin codigo, canje rechazado o sin DIP no tocan la base', async () => {
+  const i = await ida(), va = (q, n = red()) => vuelta(pet(`/api/auth/placetaid/callback?${q}`, { cookie: i.cookie }), ENV, n.fetchImpl).then((r) => r.headers.get('location'));
+  assert.match(await va(`state=otro&code=${CODIGO}`), /=otro_state/);
+  assert.match(await va(`state=${i.estado}`), /=sin_codigo/);
+  for (const [respuesta, estado, motivo] of [[{ error: 'INVALID_CLIENT' }, 401, 'clave'], [{ error: 'INVALID_OR_EXPIRED_CODE' }, 400, 'caducado'], [{}, 503, 'sin_comprobar'], [{ login_correct: false }, 200, 'rechazado'], [canje({ dip: 'x' }), 200, 'sin_dip']]) {
+    const n = red(['/api/public/exchange', 'POST', respuesta, estado]);
+    assert.ok((await va(`state=${i.estado}&code=${CODIGO}`, n)).includes(`=${motivo}`), motivo); assert.equal(n.llamadas.length, 1);
   }
+});
+test('cuenta: un vinculo de PlacetaID v27 no puede usar el selector antiguo', async () => {
+  const n = red(['auth_account_context', 'POST', [{ user_id: UID, dip: DIP, token_enc: guarda('v27', DIP, 'placetaid', ENV), vigente: false, selector_id: null }]]);
+  const r = await cuenta(pet('/api/cuenta', { method: 'POST', body: {} }), ENV, n.fetchImpl);
+  assert.deepEqual([r.status, (await r.json()).error, n.llamadas.length], [409, 'selector_incompatible', 1]);
 });
 test('cuenta: pide el selector con datos del servidor y guarda el IBAN cifrado', async () => {
   const ctx = { user_id: UID, dip: DIP, token_enc: guarda(TOKEN, DIP, 'placetaid', ENV), vigente: true, selector_id: 'sol1' };

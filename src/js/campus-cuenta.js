@@ -1,5 +1,6 @@
 // PlacetaID y cuenta para la PostBeca. El DIP y el IBAN nunca se escriben ni pasan completos por el navegador.
 const ERRORES = { sin_placetaid: 'Vincula antes tu PlacetaID.', placetaid_caducado: 'Tu acceso de PlacetaID ha caducado: pulsa «Actualizar PlacetaID».', not_configured: 'Este servicio todavía no está configurado.',
+  selector_incompatible: 'Tu PlacetaID está vinculado, pero la elección de cuenta todavía no es compatible con la nueva versión de PlacetaID.',
   selector_no_disponible: 'Placeta One no ha podido abrir la elección de cuenta. Inténtalo más tarde.' };
 
 export async function vistaCuenta(caja, { client, el, p, boton, aviso, repinta }) {

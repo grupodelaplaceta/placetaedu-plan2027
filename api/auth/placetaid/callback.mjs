@@ -1,21 +1,17 @@
-// GET /api/auth/placetaid/callback: comprueba el token ante PlacetaID y vincula el DIP o abre sesion.
-// El parametro «user» de la direccion se ignora: solo vale lo que responde PlacetaID al token.
+// GET /api/auth/placetaid/callback: canjea el codigo de PlacetaID v27 en el servidor y vincula el DIP o abre sesion.
+// Solo vale lo que responde PlacetaID al canje; cualquier otro dato de la direccion se ignora.
 import { HORAS_SESION, azar, cookie, json, leeCookie, redirige, rpc, sha256, sitio } from '../../_lib/auth/comun.mjs';
-import { DIP, guarda, hayPlacetaId, llama, sesionDe, urlPlacetaId } from '../../_lib/placeta/comun.mjs';
+import { DIP, SIN_TOKEN, guarda, hayPlacetaId, llama, sesionDe, urlAcceso } from '../../_lib/placeta/comun.mjs';
 
-const caducidad = (token, ahora) => {
-  const exp = Number(JSON.parse(Buffer.from(token.split('.')[1] || '', 'base64url').toString('utf8') || '{}').exp) * 1000;
-  return new Date(exp > ahora ? Math.min(exp, ahora + 5 * 864e5) : ahora + 36e5).toISOString();
-};
 export async function handle(request, env = process.env, fetchImpl = globalThis.fetch, ahora = Date.now) {
   if (request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405);
   if (!hayPlacetaId(env)) return json({ error: 'not_configured' }, 503);
   const site = sitio(env), q = new URL(request.url).searchParams, borra = cookie(site, 'pe_pid', '', 0);
   const [estado, modo] = leeCookie(request, site, 'pe_pid').split('.');
   const vuelve = (resultado, extra = []) => redirige(`${site}/campus.html?placetaid=${resultado}${modo === 'vincular' ? '#cuenta' : ''}`, [borra, ...extra]);
-  const token = q.get('placetaid_token') || q.get('token') || '';
+  const codigo = q.get('code') || '';
   const motivo = !estado ? 'sin_cookie' : !q.get('state') ? 'sin_state' : q.get('state') !== estado ? 'otro_state'
-    : !token ? 'sin_token' : !/^[\w-]+\.[\w-]+\.[\w-]+$/.test(token) || token.length > 4000 ? 'token_raro' : '';
+    : !codigo ? 'sin_codigo' : !/^[\w.-]{8,512}$/.test(codigo) ? 'codigo_raro' : '';
   if (motivo) {
     // Solo los nombres de los parametros: nunca sus valores.
     const nombres = [...q.keys()].map((k) => k.replace(/[^\w-]/g, '').slice(0, 30)).slice(0, 12).join(',');
@@ -24,14 +20,18 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
   }
   let paso = 'comprobar';
   try {
-    const r = await llama(fetchImpl, `${urlPlacetaId(env)}/api/auth/session`, { headers: { Authorization: `Bearer ${token}` } });
-    const p = r.datos?.registro, dip = String(p?.dip || '').toUpperCase();
-    if (!r.ok || !p || p.banned || p.accesoComo === 'empresa') return vuelve('rechazado');
+    const r = await llama(fetchImpl, `${urlAcceso(env)}/api/public/exchange`, { method: 'POST',
+      body: { client_id: env.PLACETAID_CLIENT_ID, client_secret: env.PLACETAID_CLIENT_SECRET, code: codigo, redirect_uri: `${site}/api/auth/placetaid/callback` } });
+    const p = r.datos?.claims, dip = String(p?.dip || '').toUpperCase();
+    if (!r.ok || r.datos?.login_correct !== true || !p) {
+      const error = String(r.datos?.error || '').replace(/[^A-Z_]/g, '').slice(0, 40);
+      console.error(`placetaid: canje rechazado ${r.status} ${error}`);
+      return vuelve({ INVALID_CLIENT: 'clave', INVALID_OR_EXPIRED_CODE: 'caducado' }[error] || (r.status >= 500 ? 'sin_comprobar' : 'rechazado'));
+    }
     if (!DIP.test(dip)) return vuelve('sin_dip');
     paso = 'guardar';
-    const caduca = caducidad(token, ahora());
-    // Se cifra ligado al DIP: sirve igual al vincular y al entrar.
-    const cifrado = guarda(token, dip, 'placetaid', env);
+    // PlacetaID v27 no entrega ningun token a la aplicacion: se guarda una marca, ya caducada.
+    const cifrado = guarda(SIN_TOKEN, dip, 'placetaid', env), caduca = new Date(ahora()).toISOString();
     if (modo === 'vincular') {
       const hash = sesionDe(request, env);
       if (!hash) return vuelve('sin_sesion');

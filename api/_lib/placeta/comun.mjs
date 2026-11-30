@@ -3,11 +3,12 @@ import { configurado, leeCookie, sitio, sha256 } from '../auth/comun.mjs';
 import { cifra, descifra, mfaConfigurado } from '../auth/totp.mjs';
 
 const origen = (v, def) => { const u = String(v || def).replace(/\/$/, ''); return /^https:\/\/[a-z0-9.-]+$/i.test(u) ? u : null; };
-export const urlPlacetaId = (env) => origen(env.PLACETAID_URL, 'https://id.laplaceta.org');
 export const urlOne = (env) => origen(env.PLACETAONE_URL, 'https://one.laplaceta.org');
-// Pasarela de acceso de PlacetaID v27 (la comprobacion del token sigue en PLACETAID_URL).
+// PlacetaID v27: pasarela de acceso y canje del codigo (mismo origen).
 export const urlAcceso = (env) => origen(env.PLACETAID_LOGIN_URL, 'https://placetaid-web-plan2027.vercel.app');
-export const hayPlacetaId = (env) => !!(configurado(env) && mfaConfigurado(env) && env.PLACETAID_CLIENT_ID && urlPlacetaId(env) && urlAcceso(env));
+export const hayPlacetaId = (env) => !!(configurado(env) && mfaConfigurado(env) && env.PLACETAID_CLIENT_ID && env.PLACETAID_CLIENT_SECRET && urlAcceso(env));
+// Marca de un vinculo hecho con v27, que no entrega token a la aplicacion.
+export const SIN_TOKEN = 'v27';
 export const claveSelector = (env) => env.PLACETAONE_API_KEY || '';
 export const clavePostbecas = (env) => env.POSTBECAS_API_KEY || env.PLACETAONE_API_KEY || '';
 // Persona que firma ante Placeta One todas las asignaciones y pagos (dip_actor).

@@ -210,7 +210,8 @@ const PLACETAID = { ok: ['PlacetaID vinculado.'], sin_vincular: ['Ese PlacetaID 
   otro_dip: ['Esta cuenta ya está vinculada a otro DIP.', true], dip_en_uso: ['Ese DIP ya está vinculado a otra cuenta.', true], sin_sesion: ['Entra primero con Google para vincular PlacetaID.', true],
   rechazado: ['PlacetaID no ha admitido este acceso.', true], no_configurado: ['PlacetaID aún no está configurado.', true], fallo: ['No se pudo completar el acceso con PlacetaID.', true],
   ...Object.fromEntries(Object.entries({ sin_cookie: 'este navegador no conserva el inicio (empieza desde edu.laplaceta.org y termina en 10 minutos)', sin_state: 'PlacetaID no ha devuelto el código «state»',
-    otro_state: 'el código «state» devuelto no coincide', sin_token: 'PlacetaID no ha devuelto el acceso', token_raro: 'PlacetaID ha devuelto un acceso con un formato inesperado',
+    otro_state: 'el código «state» devuelto no coincide', sin_codigo: 'PlacetaID no ha devuelto el código de acceso', codigo_raro: 'PlacetaID ha devuelto un código con un formato inesperado',
+    clave: 'PlacetaID no reconoce la clave de la aplicación', caducado: 'el código ha caducado o ya se había usado; vuelve a intentarlo',
     sin_comprobar: 'no se ha podido comprobar el acceso con el servidor de PlacetaID', sin_guardar: 'no se ha podido guardar el vínculo' })
     .map(([k, t]) => [k, [`No se pudo completar el acceso con PlacetaID: ${t}.`, true]])) };
 function avisaPlacetaId() {

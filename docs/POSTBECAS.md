@@ -2,7 +2,7 @@
 Estado: **propuesta** (`0014_postbecas.sql`). Probado con PostgreSQL desechable y servicios simulados; **no** contra PlacetaID ni Placeta One reales.
 
 ## Recorrido
-1. La persona entra con Google y en «PostBeca» pulsa **Vincular PlacetaID**. El acceso usa la pasarela de PlacetaID v27 (`PLACETAID_LOGIN_URL`, `service=general`) y el servidor comprueba el token en `PLACETAID_URL` + `/api/auth/session` (**sin confirmar para v27**) y guarda el DIP (un DIP por cuenta). Desde entonces puede entrar también con PlacetaID en esa misma cuenta; PlacetaID nunca crea cuentas.
+1. La persona entra con Google y en «PostBeca» pulsa **Vincular PlacetaID**. El acceso usa PlacetaID v27 (`PLACETAID_LOGIN_URL`, `service=general`): vuelve con un código de un solo uso que el servidor canjea en `/api/public/exchange` con la clave de la aplicación, y guarda el DIP (un DIP por cuenta). Desde entonces puede entrar también con PlacetaID en esa misma cuenta; PlacetaID nunca crea cuentas.
 2. **Elegir cuenta** abre el selector de Placeta One. El servidor recoge el IBAN, comprueba que el DIP coincide y lo guarda cifrado.
 3. En **Cursos**, administración guarda el **fondo** de cada curso Placeta Joven y la **PostBeca total** del curso (`0015`).
 4. Un administrador activa los **pagos automáticos** en **PostBecas** (con segundo factor).
@@ -42,12 +42,12 @@ Sustituyen a los botones de asignar y pagar y a la liquidación de los viernes (
 
 ## Puesta en marcha
 1. Copia de seguridad y ejecutar `supabase/compartida/actualizar-todo.sql` (aplica lo que falte de `0012`–`0024`; se puede repetir; solo en el esquema `placetaedu`).
-2. Variables: `MFA_SECRET_KEY`, `PLACETAID_CLIENT_ID`, `PLACETAONE_API_KEY` (`cuentas:solicitar`), `POSTBECAS_API_KEY` (`postbecas:leer`, `postbecas:beneficiarios`, `postbecas:emitir`), `PLACETAONE_URL` si no es `https://one.laplaceta.org`. Nombres exactos de permisos: los de Placeta One.
-3. PlacetaID: registrar el retorno `https://edu.laplaceta.org/api/auth/placetaid/callback`.
+2. Variables: `MFA_SECRET_KEY`, `PLACETAID_CLIENT_ID`, `PLACETAID_CLIENT_SECRET`, `PLACETAONE_API_KEY` (`cuentas:solicitar`), `POSTBECAS_API_KEY` (`postbecas:leer`, `postbecas:beneficiarios`, `postbecas:emitir`), `PLACETAONE_URL` si no es `https://one.laplaceta.org`. Nombres exactos de permisos: los de Placeta One.
+3. PlacetaID: registrar el retorno `https://edu.laplaceta.org/api/auth/placetaid/callback`, autorizar la aplicación y poner el dato **DIP → Obligatorio**.
 4. Placeta One: autorizar el portal `https://edu.laplaceta.org` en el selector.
 
 ## Riesgos conocidos
-- El token de PlacetaID dura 5 días, viaja en la dirección de retorno y no está ligado a una aplicación: otro portal que lo tenga podría usarlo aquí para entrar. Debe resolverse en PlacetaID (código de un solo uso y audiencia).
+- **Elegir cuenta no funciona con PlacetaID v27:** el selector de Placeta One pide un token de PlacetaID que v27 no entrega a las aplicaciones. Hace falta cambiar Placeta One o recoger el IBAN de otra forma (pendiente de decisión).
 - El selector se ha programado según su documentación, sin ver su código.
 - Cambiar `MFA_SECRET_KEY` obliga a volver a vincular PlacetaID, elegir cuenta y configurar el segundo factor.
 - Antes de activar pagos: revisar el nivel DEVAI (ADR 0002 pide nivel 3) y el texto de privacidad.
