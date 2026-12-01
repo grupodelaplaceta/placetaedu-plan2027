@@ -172,3 +172,21 @@ test('diario: exige el secreto y procesa lo pendiente', async () => {
   const n = red(['postbeca_sync_cron', 'POST', []]);
   assert.deepEqual(await (await diario(cron(), env, n.fetchImpl)).json(), { hechas: 0, rechazadas: 0, pendientes: 0, aplazadas: 0 });
 });
+test('cuenta Joven: el selector solo ofrece esa y se guarda con su tipo', async () => {
+  const ctx = { user_id: UID, dip: DIP, token_enc: guarda(TOKEN, DIP, 'placetaid', ENV), vigente: true, selector_id: 'sol1' };
+  const n = red(['auth_account_context', 'POST', [ctx]], ['/api/v1/bk/selector', 'POST', { id: 'sol1', url: 'https://one.laplaceta.org/selector/sol1' }], ['auth_selector_set', 'POST', true]);
+  await cuenta(pet('/api/cuenta', { method: 'POST', body: { tipo: 'joven' } }), ENV, n.fetchImpl);
+  assert.deepEqual(n.llamadas[1].body.tipos, ['joven']); assert.equal(n.llamadas[2].body.joven, true);
+  const autorizada = { solicitud: { estado: 'autorizada', dip: DIP, cuenta: { iban: 'PL00TEST12345678', tipo: 'joven' } } };
+  const m = red(['auth_account_context', 'POST', [ctx]], ['/selector/sol1', 'GET', autorizada], ['auth_account_save', 'POST', true]);
+  assert.equal((await cuenta(pet('/api/cuenta'), ENV, m.fetchImpl)).status, 200); assert.equal(m.llamadas[2].body.tipo, 'joven');
+  const x = red(['auth_account_context', 'POST', [ctx]], ['/selector/sol1', 'GET', autorizada], ['auth_account_save', 'POST', false]);
+  assert.equal((await cuenta(pet('/api/cuenta'), ENV, x.fetchImpl)).status, 409);
+});
+test('inscrita con otra cuenta: baja y alta en la que corresponde antes de pagar', async () => {
+  const otra = ['/beneficiarios?', 'GET', { beneficiarios: [{ id: B, dip: DIP, estado: 'inscrito', asignado: 300, emitido: 60, iban: 'PL00 OTRA 0000 0000' }] }];
+  const x = await pasa({ ganado: 150 }, otra, [`/beneficiarios/${B}`, 'DELETE', {}], ['/emitir', 'POST', {}], ['/beneficiarios', 'POST', { beneficiario: { id: B } }], ficha(60), abierto());
+  const orden = x.n.llamadas.filter((c) => c.method !== 'GET' && c.url.includes('/api/v1/bk/')).map((c) => `${c.method} ${c.url.split('/').at(-1)}`);
+  assert.deepEqual(orden, [`DELETE ${B}`, 'POST beneficiarios', 'POST emitir']);
+  assert.equal(x.n.llamadas.find((c) => c.url.endsWith('/beneficiarios') && c.method === 'POST').body.iban, 'PL00TEST12345678');
+});

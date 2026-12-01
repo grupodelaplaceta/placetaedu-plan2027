@@ -33,6 +33,7 @@ function noEsResponsable(dip, env) {
 }
 export const fondos = async (env, fetchImpl) => (await banco(env, fetchImpl, '')).fondos || [];
 const centimos = (n) => Math.round(Number(n || 0) * 100);
+const sinEspacios = (v) => String(v || '').replace(/\s/g, '').toUpperCase();
 const hoyMadrid = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(ms);
 // El viernes siguiente (nunca hoy: el banco solo programa fechas posteriores).
 export function viernesSiguiente(ms) {
@@ -56,9 +57,14 @@ async function matricula(env, fetchImpl, t, lista, ahora, visto) {
   if (!fondo || fondo.estado !== 'abierto' || fondo.caducado) throw new Rechazo('El fondo no está abierto en Placeta One');
   if ((fondo.pago || 'manual') !== 'manual') throw new Rechazo('El fondo debe ser de pago manual: los pagos los ordena PlacetaEDU');
   if (!fondo.caduca) throw new Rechazo('El fondo necesita fecha de caducidad para programar los pagos');
-  const maximo = Number(t.maximo);
+  const maximo = Number(t.maximo), iban = abre(t.iban_enc, t.user_id, 'iban', env);
+  // Inscrita con otra cuenta y con dinero por cobrar: baja y alta en la que corresponde (lo ya pagado se conserva).
+  if (ben?.estado === 'inscrito' && ben.iban && sinEspacios(ben.iban) !== sinEspacios(iban) && centimos(ben.emitido) < centimos(maximo)) {
+    await banco(env, fetchImpl, `/${t.fondo}/beneficiarios/${ben.id}`, { method: 'DELETE', body: { dip_actor } });
+    ben = null;
+  }
   if (ben?.estado !== 'inscrito') {
-    ben = (await banco(env, fetchImpl, `/${t.fondo}/beneficiarios`, { method: 'POST', body: { dip: t.dip, iban: abre(t.iban_enc, t.user_id, 'iban', env), importe: maximo, referencia: 'PlacetaEDU', dip_actor } })).beneficiario;
+    ben = (await banco(env, fetchImpl, `/${t.fondo}/beneficiarios`, { method: 'POST', body: { dip: t.dip, iban, importe: maximo, referencia: 'PlacetaEDU', dip_actor } })).beneficiario;
   } else if (centimos(ben.asignado) < centimos(maximo)) {
     await banco(env, fetchImpl, `/${t.fondo}/beneficiarios/${ben.id}`, { method: 'PATCH', body: { importe: maximo, motivo: 'Curso en PlacetaEDU', dip_actor } });
   }

@@ -34,12 +34,12 @@ function autorizado(request, env) {
   return a.length === b.length && timingSafeEqual(a, b);
 }
 const unidades = (syl) => (syl || []).reduce((n, m) => n + (m.units || []).length, 0);
-function normaliza(c, site) {
+function normaliza(c, site, conFondo) {
   const syllabus = c.syllabus ?? (c.modules || []).map((m) => ({ title: m.title, units: m.units.map((u) => ({ title: u.title, kind: u.kind })) }));
   return {
     id: c.slug, slug: c.slug, title: c.title, summary: c.summary, description: c.description || '',
     modality: c.modality, modality_label: LABEL[c.modality], hours: c.hours, units: unidades(syllabus), level: c.level || 'Introductorio',
-    audience: c.audience, postbeca: c.audience === 'placeta_joven', objectives: c.objectives || [], passing_grade: Number(c.passing_grade ?? c.min ?? 50),
+    audience: c.audience, postbeca: c.audience === 'placeta_joven' || conFondo.has(c.slug), objectives: c.objectives || [], passing_grade: Number(c.passing_grade ?? c.min ?? 50),
     progress_mode: c.progress_mode || c.progress || 'percent', certificate: true,
     cover: { tone: c.tone, glyph: c.glyph, url: `${site}/covers/${c.slug}.svg` }, syllabus,
     links: { self: `${site}/pathways/${c.slug}`, enroll: `${site}/acceder.html?programa=${encodeURIComponent(c.audience)}&curso=${encodeURIComponent(c.slug)}` }
@@ -59,6 +59,16 @@ async function cargar(audience, env) {
   return { rows: fallback.filter((c) => c.audience === audience), source: 'static' };
 }
 
+// Cursos que dan PostBeca porque tienen fondo (tambien los que no son de Placeta Joven).
+async function conPostbeca(env) {
+  if (!env.PUBLIC_SUPABASE_URL || !env.PUBLIC_SUPABASE_ANON_KEY) return new Set();
+  try {
+    const r = await fetch(`${env.PUBLIC_SUPABASE_URL.replace(/\/$/, '')}/rest/v1/rpc/postbeca_courses`, {
+      method: 'POST', signal: AbortSignal.timeout(5000), headers: cabecerasPublicas(env, { 'Content-Type': 'application/json' }), body: '{}' });
+    return new Set(r.ok ? (await r.json()).map((x) => x.slug) : []);
+  } catch { return new Set(); }
+}
+
 export async function handle(request, env = process.env) {
   const cors = corsHeaders(request, env);
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
@@ -72,8 +82,8 @@ export async function handle(request, env = process.env) {
   if (slug && !SLUG.test(slug)) return error(400, 'invalid_slug', cors);
   if (!Number.isInteger(limit) || limit < 1 || limit > 100 || !Number.isInteger(offset) || offset < 0) return error(400, 'invalid_paging', cors);
 
-  const { rows, source } = await cargar(audience, env);
-  let lista = rows.map((c) => normaliza(c, site));
+  const [{ rows, source }, conFondo] = await Promise.all([cargar(audience, env), conPostbeca(env)]);
+  let lista = rows.map((c) => normaliza(c, site, conFondo));
   if (modality) lista = lista.filter((c) => c.modality === modality);
   let cuerpo;
   if (slug) {

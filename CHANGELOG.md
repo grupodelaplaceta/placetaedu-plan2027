@@ -3,6 +3,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 
+- PostBeca en cualquier curso con fondo, no solo en los de Placeta Joven. Los de Placeta Joven se cobran **solo** en la cuenta Joven, que se elige aparte. Requiere `0026_cuenta_joven.sql` (propuesta, sin aplicar) y la actualización `0101` de Placeta One.
 - Acceso de revisión de Google Play: mantener 10 s el botón de PlacetaID en la app (cerrado salvo `REVISION_HASTA`).
 - Identificador de la app: `org.laplaceta.org` (exigido por Play Console).
 - App 26.27.1 (antes 1.1.0, sin publicar): API 36, AAB para Google Play sin autoactualización, control de versión en la web, acceso con aspecto de app, página de eliminación de cuenta y textos legales ampliados.

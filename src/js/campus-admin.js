@@ -82,7 +82,7 @@ const VISTAS = {
     if (!d.matriculas.length) { caja.append(p('Todavía no hay matrículas en cursos con fondo.')); return; }
     caja.append(tabla(el, ['Persona', 'Curso', 'Partes aprobadas', 'Pagado / preparado / máximo (Pz)', 'Estado', 'Acción'], d.matriculas.map((m) => {
       const vale = vales.find((v) => v.enrollment_id === m.enrollment_id);
-      const estado = vale?.estado === 'caducado' && !m.estado ? 'Voucher caducado' : m.estado === 'baja' ? 'Baja en el fondo' : m.cancelada ? 'Matrícula cancelada' : !m.listo ? 'Falta PlacetaID o cuenta' : m.estado === 'rechazada' ? `Rechazada: ${m.detalle || ''}`
+      const estado = vale?.estado === 'caducado' && !m.estado ? 'Voucher caducado' : m.estado === 'baja' ? 'Baja en el fondo' : m.cancelada ? 'Matrícula cancelada' : !m.listo ? 'Falta PlacetaID o cuenta (la Joven, en cursos de Placeta Joven)' : m.estado === 'rechazada' ? `Rechazada: ${m.detalle || ''}`
         : m.estado === 'pendiente' ? 'Sin confirmar: se repetirá' : !m.estado ? 'Sin reservar' : Number(m.programado) > 0 ? `Se envía el ${new Date(m.fecha).toLocaleDateString('es-ES')}` : m.aprobados === m.modulos && Number(m.pagado) >= Number(m.ganado) ? 'Pagada' : 'En curso';
       const confirmar = m.cisco && !m.cisco_ok && !m.cancelada ? boton('Confirmar Cisco superado', hacer(ay, 'admin_cisco_passed', { eid: m.enrollment_id }, `¿Confirmas que ${m.student} ha superado «${m.course}» en Cisco? Compruébalo antes en Cisco.`)) : null;
       const repetir = d.auto && m.listo && m.estado !== 'baja' ? boton('Sincronizar', async () => {

@@ -56,6 +56,8 @@ const barra = (g) => el('progress', { class: 'pg ancha', value: g.hechas, max: g
 const MODALIDAD = { open: ['Gratis', 'tag'], cisco: ['Cisco NetAcademy', 'tag cisco'], convenio: ['Con tu centro', 'tag conv'] };
 // Exclusivos de Placeta Joven: logotipo, gratuitos y con Postbeca (las Placetas las asigna la administracion segun presupuesto; aun no automatizado).
 const marcaJoven = () => el('p', { class: 'marca-pj' }, el('img', { src: 'img/placeta-joven.png', alt: 'Placeta Joven', width: '46', height: '22' }), el('span', { text: 'Gratis con Placeta Joven y con PostBeca' }));
+// Cursos con fondo (de cualquier tipo) y su maximo.
+const cursosConBeca = async () => new Map((await client.rpc('postbeca_courses').catch(() => []) || []).map((x) => [x.course_id, Number(x.maximo)]));
 function tarjeta(c, ...cuerpo) {
   const joven = c?.audience === 'placeta_joven';
   const [texto, cls] = MODALIDAD[c?.modality] || ['Curso', 'tag'];
@@ -106,7 +108,7 @@ const VISTAS = {
     caja.append(carrusel);
   },
   async catalogo(caja) {
-    const [cursos, ms] = await Promise.all([client.select('courses', 'status=eq.published&select=id,slug,title,summary,modality,audience,hours&order=title'), matriculas()]);
+    const [cursos, ms, becas] = await Promise.all([client.select('courses', 'status=eq.published&select=id,slug,title,summary,modality,audience,hours&order=title'), matriculas(), cursosConBeca()]);
     const mios = new Set(ms.map((m) => m.course_id));
     const cod = el('input', { id: 'codigo', autocomplete: 'off', maxlength: '40' });
     caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Unirme con un código' }), el('label', { for: 'codigo', text: 'Código de inscripción de tu centro' }),
@@ -119,7 +121,8 @@ const VISTAS = {
     const pedido = new URLSearchParams(location.search).get('curso');
     const abiertos = cursos.filter((c) => c.modality === 'open').sort((a, b) => (b.slug === pedido) - (a.slug === pedido));
     for (const c of abiertos) {
-      rejilla.append(tarjeta(c, p(c.summary), p(`${c.hours} h orientativas`, 'mut'),
+      const max = becas.get(c.id);
+      rejilla.append(tarjeta(c, p(c.summary), p(`${c.hours} h orientativas${max ? ` · PostBeca de hasta ${max} Pz` : ''}`, 'mut'),
         mios.has(c.id) ? enlace('Entrar', `#curso/${c.id}`) : boton('Apuntarme', async () => { await client.rpc('enroll_open_course', { cid: c.id }); location.hash = `curso/${c.id}`; }, 'btn main sm')));
     }
     caja.append(rejilla);
@@ -134,7 +137,11 @@ const VISTAS = {
     // Se fija la unidad abierta en la direccion: al completarla no se salta sola a la siguiente.
     if (a && r.actividad !== a.id) history.replaceState(null, '', `#curso/${r.curso}/${a.id}`);
     caja.append(el('h2', { text: m.courses?.title || 'Curso' }), barra(g), p(`${g.hechas} de ${g.total} unidades (${g.pct} %)`, 'mut'), p(resumenNota(notas)));
-    if (m.courses?.audience === 'placeta_joven') caja.append(marcaJoven(), p('Curso exclusivo y gratuito de Placeta Joven, la plataforma de aprendizaje y apoyo indie impulsada por Grupo de La Placeta. Postbeca: al superarlo correctamente puedes recibir Placetas, que asigna la administración según presupuesto.', 'mut'));
+    if (m.courses?.audience === 'placeta_joven') caja.append(marcaJoven(), p('Curso exclusivo y gratuito de Placeta Joven, la plataforma de aprendizaje y apoyo indie impulsada por Grupo de La Placeta. Postbeca: al superarlo correctamente puedes recibir Placetas, que asigna la administración según presupuesto. Se cobra solo en tu cuenta Joven.', 'mut'));
+    else {
+      const max = (await cursosConBeca()).get(r.curso);
+      if (max) caja.append(p(`Este curso tiene PostBeca de hasta ${max} Pz según lo que apruebes y el presupuesto. Elige tu cuenta en «PlacetaID y PostBeca».`, 'mut'));
+    }
     if (!a) { caja.append(p('El contenido de este curso todavía se está preparando.', 'aviso')); return; }
     const mods = await client.select('modules', `course_id=eq.${r.curso}&select=id,title&order=position`);
     const indice = el('nav', { 'aria-label': 'Contenido del curso' });

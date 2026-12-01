@@ -18,13 +18,15 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
       // El selector de Placeta One necesita el comprobante de identidad de PlacetaID.
       if (abre(yo.token_enc, yo.dip, 'placetaid', env) === SIN_TOKEN) return json({ error: 'selector_incompatible' }, 409);
       if (!yo.vigente) return json({ error: 'placetaid_caducado' }, 409);
+      // «joven»: la cuenta de Placeta Joven, la unica que vale para sus PostBecas.
+      const joven = (await request.json().catch(() => null))?.tipo === 'joven';
       const r = await llama(fetchImpl, base, { method: 'POST', headers: { 'x-api-key': claveSelector(env) },
-        body: { placetaid_token: abre(yo.token_enc, yo.dip, 'placetaid', env), dip: yo.dip, origen: site, finalidad: 'Cobrar la PostBeca', tipos: ['personal', 'joven'] } });
+        body: { placetaid_token: abre(yo.token_enc, yo.dip, 'placetaid', env), dip: yo.dip, origen: site, finalidad: joven ? 'Cobrar la PostBeca de Placeta Joven' : 'Cobrar la PostBeca', tipos: joven ? ['joven'] : ['personal', 'joven'] } });
       const s = r.datos;
       if (!r.ok || typeof s?.id !== 'string' || !/^[\w-]{1,100}$/.test(s.id) || ![urlOne(env), 'https://placetaone.vercel.app'].some((o) => String(s.url).startsWith(`${o}/`))) {
         console.error(`selector: ${r.status} ${String(s?.error || '').slice(0, 120)}`); return json({ error: 'selector_no_disponible' }, 502);
       }
-      await rpc(env, 'auth_selector_set', { hash, solicitud: s.id }, fetchImpl);
+      await rpc(env, 'auth_selector_set', { hash, solicitud: s.id, ...(joven ? { joven: true } : {}) }, fetchImpl);
       return json({ url: s.url });
     }
     if (!yo.selector_id) return json({ estado: 'sin_solicitud' });
@@ -33,7 +35,9 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
     const s = r.datos?.solicitud, iban = String(s?.cuenta?.iban || '').replace(/\s/g, '');
     if (s?.estado !== 'autorizada') return json({ estado: String(s?.estado || 'pendiente').slice(0, 20) });
     if (s.dip !== yo.dip || !/^[A-Z0-9-]{6,40}$/i.test(iban)) return json({ error: 'respuesta_no_valida' }, 502);
-    await rpc(env, 'auth_account_save', { hash, solicitud: yo.selector_id, iban: guarda(iban, yo.user_id, 'iban', env), mascara: `••••${iban.slice(-4)}` }, fetchImpl);
+    const tipo = ['personal', 'joven'].includes(s.cuenta.tipo) ? s.cuenta.tipo : null;
+    const guardada = await rpc(env, 'auth_account_save', { hash, solicitud: yo.selector_id, iban: guarda(iban, yo.user_id, 'iban', env), mascara: `••••${iban.slice(-4)}`, ...(tipo ? { tipo } : {}) }, fetchImpl);
+    if (guardada === false) return json({ error: 'cuenta_no_valida' }, 409);
     return json({ estado: 'autorizada' });
   } catch (e) {
     console.error(`cuenta: ${String(e.message).slice(0, 200)}`);

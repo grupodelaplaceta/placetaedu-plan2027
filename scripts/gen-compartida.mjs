@@ -41,6 +41,7 @@ function ajusta(nombre, sql) {
 
 const FUNCIONES_SERVIDOR = ['auth_session_aal(text)', 'auth_mfa_start(text, text)', 'auth_mfa_attempt(text)', 'auth_mfa_success(text, bigint)'];
 const SERVIDOR_0014 = ['auth_placetaid_link(text, text, text, timestamptz)', 'auth_placetaid_login(text, text, timestamptz, text, int)', 'auth_account_context(text)', 'auth_selector_set(text, text)', 'auth_account_save(text, text, text, text)', 'postbeca_admin(text)', 'postbeca_list(text)', 'postbeca_claim(text, uuid, uuid, numeric)', 'postbeca_update(text, uuid, text, numeric, uuid, text)'];
+const vigentes0014 = (hasta) => SERVIDOR_0014.filter((f) => hasta < '0026' || !/^auth_(selector_set|account_save)\(/.test(f));
 const SERVIDOR_0017 = ['postbeca_list(text)', 'postbeca_assign(text, uuid)', 'postbeca_assigned_result(text, uuid, text, uuid, text)'];
 const vigentes0017 = (hasta) => SERVIDOR_0017.filter((f) => hasta < '0019' || !f.startsWith('postbeca_assigned_result'));
 const SERVIDOR_0019 = ['postbeca_assigned_result(text, uuid, text, uuid, text, text)'];
@@ -48,7 +49,8 @@ const SERVIDOR_0020 = ['postbeca_auto_set(text, boolean)', 'postbeca_auto_state(
 const SERVIDOR_0021 = ['postbeca_list(text)'];
 const SERVIDOR_0023 = ['postbeca_sync_cron()', 'postbeca_sync_own(text)', 'postbeca_sync_admin(text, uuid)', 'postbeca_sync_result(uuid, text, uuid, numeric, numeric, numeric, numeric, date, boolean, text)', 'postbeca_panel(text)'];
 const SERVIDOR_0025 = ['email_set_news(uuid, boolean)', 'enqueue_course_digest(int, int)'];
-const servidor = { '0012': FUNCIONES_SERVIDOR, '0014': SERVIDOR_0014, '0015': ['postbeca_list(text)'], '0016': ['postbeca_list(text)'], '0017': SERVIDOR_0017, '0019': SERVIDOR_0019, '0020': SERVIDOR_0020, '0021': SERVIDOR_0021, '0023': SERVIDOR_0023, '0025': SERVIDOR_0025 };
+const SERVIDOR_0026 = ['auth_selector_set(text, text, boolean)', 'auth_account_save(text, text, text, text, text)'];
+const servidor = { '0012': FUNCIONES_SERVIDOR, '0014': SERVIDOR_0014, '0015': ['postbeca_list(text)'], '0016': ['postbeca_list(text)'], '0017': SERVIDOR_0017, '0019': SERVIDOR_0019, '0020': SERVIDOR_0020, '0021': SERVIDOR_0021, '0023': SERVIDOR_0023, '0025': SERVIDOR_0025, '0026': SERVIDOR_0026 };
 const ajustaPermisos = (n) => (servidor[n] ? `revoke execute on function ${servidor[n].map((f) => 'placetaedu.' + f).join(', ')} from edu_user;\n` : '');
 // Un solo archivo que aplica las actualizaciones que falten, sin tocar las ya aplicadas.
 export function completa() {
@@ -86,7 +88,8 @@ const ACTUALIZACIONES = {
   '0022': ['0022_responsable.sql', 'responsable unico ante Placeta One', 'course_funds_fondo', 'postbeca_auto_actor'],
   '0023': ['0023_pagos_automaticos.sql', 'pagos automaticos', 'postbeca_auto_actor', 'postbeca_sync'],
   '0024': ['0024_avisos_correo.sql', 'avisos por correo', 'postbeca_sync', 'email_outbox_avisos'],
-  '0025': ['0025_correos.sql', 'correos y boletin', 'email_outbox_avisos', 'email_outbox_boletin']
+  '0025': ['0025_correos.sql', 'correos y boletin', 'email_outbox_avisos', 'email_outbox_boletin'],
+  '0026': ['0026_cuenta_joven.sql', 'cuenta Joven para la PostBeca', 'email_outbox_boletin', 'bank_accounts_joven']
 };
 export function actualizacion(n) {
   const [archivo, que, previa, nueva] = ACTUALIZACIONES[n];
@@ -150,8 +153,8 @@ grant execute on function placetaedu.auth_google_login(text, text, text, text, i
   placetaedu.issue_certificate(uuid) to edu_server;
 ${hasta >= '0012' ? `grant execute on function ${FUNCIONES_SERVIDOR.map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
 revoke execute on function ${FUNCIONES_SERVIDOR.map((f) => 'placetaedu.' + f).join(', ')} from edu_user;` : ''}
-${hasta >= '0014' ? `grant execute on function ${SERVIDOR_0014.map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
-${ajustaPermisos('0014')}` : ''}
+${hasta >= '0014' ? `grant execute on function ${vigentes0014(hasta).map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
+revoke execute on function ${vigentes0014(hasta).map((f) => 'placetaedu.' + f).join(', ')} from edu_user;` : ''}
 ${hasta >= '0017' ? `grant execute on function ${vigentes0017(hasta).map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
 revoke execute on function ${vigentes0017(hasta).map((f) => 'placetaedu.' + f).join(', ')} from edu_user;` : ''}
 ${hasta >= '0019' ? `grant execute on function ${SERVIDOR_0019.map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
@@ -164,6 +167,8 @@ ${hasta >= '0023' ? `grant execute on function ${SERVIDOR_0023.map((f) => 'place
 ${ajustaPermisos('0023')}` : ''}
 ${hasta >= '0025' ? `grant execute on function ${SERVIDOR_0025.map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
 ${ajustaPermisos('0025')}` : ''}
+${hasta >= '0026' ? `grant execute on function ${SERVIDOR_0026.map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
+${ajustaPermisos('0026')}` : ''}
 revoke execute on function placetaedu.auth_google_login(text, text, text, text, int), placetaedu.auth_session(text), placetaedu.auth_logout(text),
   placetaedu.enqueue_inactivity_reminders(int, int), placetaedu.claim_email_batch(int, int, int), placetaedu.email_requeue_stuck(),
   placetaedu.email_mark(uuid, text, text), placetaedu.email_release(uuid, timestamptz), placetaedu.email_set_reminders(uuid, boolean) from edu_user;
