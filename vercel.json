@@ -130,6 +130,9 @@
       "maxDuration": 60,
       "includeFiles": "{assets/pdf/**,assets/fonts/**,scripts/pdf.mjs}"
     },
+    "api/cursos-ia.mjs": {
+      "maxDuration": 300
+    },
     "api/email/baja.mjs": {
       "maxDuration": 10
     }

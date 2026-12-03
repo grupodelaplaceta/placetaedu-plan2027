@@ -1,7 +1,8 @@
 // Panel de administracion. El servidor exige rol de administracion y segundo factor en cada cambio; aqui solo se pinta.
+import { vistaCursoIa } from './campus-curso-ia.js';
 const MFA = { codigo_incorrecto: 'Código incorrecto o ya usado.', bloqueado: 'Demasiados intentos. Espera 15 minutos.', not_configured: 'Falta MFA_SECRET_KEY en el servidor.',
   sin_configurar: 'Primero genera la clave.', forbidden: 'Tu cuenta no puede administrar.' };
-const SECCIONES = { resumen: 'Resumen', usuarios: 'Usuarios', cursos: 'Cursos', centros: 'Centros', instructores: 'Instructores', matriculas: 'Matrículas y certificados', postbecas: 'PostBecas', cisco: 'Altas Cisco', avisos: 'Enviar aviso', correos: 'Correos', auditoria: 'Registro' };
+const SECCIONES = { resumen: 'Resumen', usuarios: 'Usuarios', cursos: 'Cursos', cursoia: 'Curso con IA', centros: 'Centros', instructores: 'Instructores', matriculas: 'Matrículas y certificados', postbecas: 'PostBecas', cisco: 'Altas Cisco', avisos: 'Enviar aviso', correos: 'Correos', auditoria: 'Registro' };
 let seccion = 'resumen';
 
 export async function vistaAdmin(caja, ay) {
@@ -61,6 +62,7 @@ function asignaciones(ay, titulo, fn, destino, opciones, asignados, id, persona)
 }
 
 const VISTAS = {
+  cursoia: (caja, ay) => vistaCursoIa(caja, ay),
   async resumen(caja, { client, el }) {
     const [s] = await client.select('admin_stats');
     const datos = [['users', 'Personas'], ['courses', 'Cursos publicados'], ['active_enrollments', 'Matrículas activas'], ['instructors', 'Instructores'], ['cisco_pending', 'Altas Cisco pendientes'], ['cisco_errors', 'Altas con error'], ['exams_to_review', 'Exámenes por revisar']];

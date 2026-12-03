@@ -6,6 +6,7 @@ import { vistaExamen, salirDelExamen } from './campus-examen.js';
 import { vistaInstructor } from './campus-instructor.js';
 import { vistaAdmin } from './campus-admin.js';
 import { vistaCuenta } from './campus-cuenta.js';
+import { pintaBloque } from './campus-bloques.js';
 
 const $ = (s) => document.querySelector(s);
 function el(tag, props = {}, ...hijos) {
@@ -169,7 +170,7 @@ const VISTAS = {
     const sig = d.acts[d.acts.indexOf(a) + 1];
     if (a.kind === 'quiz') await cuestionario(cuerpo, a, d);
     else {
-      for (const b of a.content?.bloques || []) cuerpo.append(b.h ? el('h4', { text: b.h }) : b.ul ? el('ul', {}, ...b.ul.map((t) => el('li', { text: t }))) : p(b.p || ''));
+      for (const b of a.content?.bloques || []) cuerpo.append(pintaBloque(b));
       if (!a.content?.bloques?.length) cuerpo.append(p('El contenido de esta unidad todavía se está preparando.', 'aviso'));
       else if (d.hechas.has(a.id)) cuerpo.append(p('Unidad completada ✓', 'res ok'));
       else if (a.graded) cuerpo.append(p('Esta actividad la califica tu instructor.', 'mut'));
