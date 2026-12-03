@@ -314,7 +314,7 @@ legend{float:none;padding:0;margin-bottom:6px}
 .modulo-d summary::-webkit-details-marker{display:none}.modulo-d ol{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
 .modulo-d li{display:flex;gap:12px;align-items:center;background:var(--soft);border-radius:12px;padding:10px 12px;flex-wrap:wrap}
 .k{flex:none;font-size:.74rem;font-weight:700;padding:2px 10px;border-radius:99px;background:var(--soft2);min-width:92px;text-align:center}
-.k-laboratorio{background:#ffd166}.k-cuestionario{background:#6c75ff}.k-video{background:#c4ecf8}
+.k-laboratorio{background:#ffd166}.k-cuestionario{background:#8a90ff}.k-video{background:#c4ecf8}
 .examen-d{background:var(--ink);color:#fff;border-radius:14px;padding:12px 16px}
 .d-lateral .panel{position:sticky;top:96px}.otros-t{font-size:1.4rem;margin:56px 0 18px}
 @media (max-width:900px){.d-cab,.d-cuerpo{grid-template-columns:minmax(0,1fr)}.d-lateral .panel{position:static}}
@@ -481,3 +481,6 @@ tr.nuevo td{background:#fff1c4}code{background:var(--soft);padding:1px 6px;borde
 .campus-real .ia-opciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:12px 0}
 .campus-real #ia-prompt,.campus-real #ia-json{display:block;width:100%;box-sizing:border-box;margin:4px 0 12px;padding:12px 14px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font:500 15px var(--sans)}
 .campus-real .ia-unidad{background:var(--soft);border-radius:12px;padding:10px 14px;margin:8px 0}.campus-real .ia-unidad summary{cursor:pointer;font-weight:700}
+
+/* Móvil: portadas de curso más bajas para ver más cursos sin tanto scroll */
+@media (max-width:600px){.grid .course .cover{aspect-ratio:12/5}.grid .course .cover .glyph{width:24%}.grid .course .body{padding:16px 18px 20px}}
