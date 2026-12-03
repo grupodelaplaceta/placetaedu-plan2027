@@ -3,6 +3,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 
+- Pantalla del curso en el campus: índice a la izquierda con unidad actual y completadas, cabecera con progreso, botones Anterior y Siguiente (la pantalla vuelve arriba al cambiar de unidad) y, en móvil, la unidad antes que el índice. Cuestionarios en tarjetas.
 - PostBeca en cualquier curso con fondo, no solo en los de Placeta Joven. Los de Placeta Joven se cobran **solo** en la cuenta Joven, que se elige aparte. Requiere `0026_cuenta_joven.sql` (propuesta, sin aplicar) y la actualización `0101` de Placeta One.
 - Acceso de revisión de Google Play: mantener 10 s el botón de PlacetaID en la app (cerrado salvo `REVISION_HASTA`).
 - Identificador de la app: `org.laplaceta.org` (exigido por Play Console).

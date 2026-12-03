@@ -20,7 +20,7 @@ function boton(text, alPulsar, cls = 'btn sm') { const b = el('button', { type: 
 const estado = $('#c-estado'), vista = $('#c-vista');
 const aviso = (t, error = false) => { estado.textContent = t; estado.className = 'res ' + (error ? 'falta' : 'ok'); };
 const fecha = (s) => new Date(s).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
-let client, yo, turno = 0;
+let client, yo, turno = 0, ultima = '';
 
 // Mensajes del servidor: solo se muestran los de reglas de negocio (400); el resto, genericos.
 const explica = (e) => (e.status === 401 ? 'La sesión ha caducado. Vuelve a entrar.' : e.status === 400 && e.message ? e.message : 'No se pudo completar la operación. Inténtalo de nuevo.');
@@ -136,21 +136,36 @@ const VISTAS = {
     const [notas] = await client.rpc('course_grade', { eid: m.id });
     // Se fija la unidad abierta en la direccion: al completarla no se salta sola a la siguiente.
     if (a && r.actividad !== a.id) history.replaceState(null, '', `#curso/${r.curso}/${a.id}`);
-    caja.append(el('h2', { text: m.courses?.title || 'Curso' }), barra(g), p(`${g.hechas} de ${g.total} unidades (${g.pct} %)`, 'mut'), p(resumenNota(notas)));
-    if (m.courses?.audience === 'placeta_joven') caja.append(marcaJoven(), p('Curso exclusivo y gratuito de Placeta Joven, la plataforma de aprendizaje y apoyo indie impulsada por Grupo de La Placeta. Postbeca: al superarlo correctamente puedes recibir Placetas, que asigna la administración según presupuesto. Se cobra solo en tu cuenta Joven.', 'mut'));
+    const raiz = el('div', { class: 'curso-real' });
+    caja.append(raiz);
+    raiz.append(el('div', { class: 'curso-cab' }, el('h2', { text: m.courses?.title || 'Curso' }), barra(g), p(`${g.hechas} de ${g.total} unidades (${g.pct} %)`, 'mut'), p(resumenNota(notas), 'nota-c')));
+    if (m.courses?.audience === 'placeta_joven') raiz.append(marcaJoven(), p('Curso exclusivo y gratuito de Placeta Joven, la plataforma de aprendizaje y apoyo indie impulsada por Grupo de La Placeta. Postbeca: al superarlo correctamente puedes recibir Placetas, que asigna la administración según presupuesto. Se cobra solo en tu cuenta Joven.', 'mut'));
     else {
       const max = (await cursosConBeca()).get(r.curso);
-      if (max) caja.append(p(`Este curso tiene PostBeca de hasta ${max} Pz según lo que apruebes y el presupuesto. Elige tu cuenta en «PlacetaID y PostBeca».`, 'mut'));
+      if (max) raiz.append(p(`Este curso tiene PostBeca de hasta ${max} Pz según lo que apruebes y el presupuesto. Elige tu cuenta en «PlacetaID y PostBeca».`, 'mut'));
     }
-    if (!a) { caja.append(p('El contenido de este curso todavía se está preparando.', 'aviso')); return; }
+    if (!a) { raiz.append(p('El contenido de este curso todavía se está preparando.', 'aviso')); return; }
     const mods = await client.select('modules', `course_id=eq.${r.curso}&select=id,title&order=position`);
-    const indice = el('nav', { 'aria-label': 'Contenido del curso' });
-    for (const mod of mods) indice.append(el('details', { open: true }, el('summary', { text: mod.title }), el('ol', {}, ...d.acts.filter((x) => x.module_id === mod.id).map((x) =>
-      el('li', {}, el('a', { href: `#curso/${r.curso}/${x.id}`, 'aria-current': x.id === a.id ? 'page' : null, text: `${d.hechas.has(x.id) ? '✓ ' : ''}${x.title}` }), d.hechas.has(x.id) ? el('span', { class: 'vh', text: ' (completada)' }) : null)))));
-    const cuerpo = el('article', { class: 'panel' }, el('h3', { text: a.title }));
+    const hecha = (x) => d.hechas.has(x.id);
+    const TIPO = { theory: 'Teoría', video: 'Vídeo', image: 'Imágenes', lab: 'Laboratorio', quiz: 'Cuestionario' };
+    const indice = el('nav', { class: 'indice-c', 'aria-label': 'Contenido del curso' }, el('h3', { text: 'Contenido' }));
+    let modulo = '';
+    for (const mod of mods) {
+      const acts = d.acts.filter((x) => x.module_id === mod.id);
+      if (acts.some((x) => x.id === a.id)) modulo = mod.title;
+      indice.append(el('details', { class: 'modulo', open: acts.some((x) => x.id === a.id) || !acts.every(hecha) && mods.length < 4 }, el('summary', {}, el('span', { text: mod.title }), el('span', { class: 'cuenta', text: `${acts.filter(hecha).length}/${acts.length}` })),
+        el('ol', {}, ...acts.map((x) => el('li', { class: [hecha(x) && 'hecho', x.id === a.id && 'actual'].filter(Boolean).join(' ') },
+          el('a', { href: `#curso/${r.curso}/${x.id}`, 'aria-current': x.id === a.id ? 'page' : null }, el('span', { class: 'mk', 'aria-hidden': 'true' }),
+            el('span', {}, el('b', { text: x.title }), el('small', { text: TIPO[x.kind] || '' }), hecha(x) ? el('span', { class: 'vh', text: ' (completada)' }) : null)))))));
+    }
+    const cuerpo = el('article', { class: 'panel unidad' }, el('p', { class: 'mut', text: [modulo, TIPO[a.kind]].filter(Boolean).join(' · ') }), el('h3', { class: 'ut', text: a.title }));
     const [examen] = await client.select('exams', `course_id=eq.${r.curso}&select=id`);
-    if (examen) indice.append(el('p', {}, enlace('Examen final', `#examen/${r.curso}`, 'btn sm')));
-    caja.append(indice, cuerpo);
+    if (examen) indice.append(enlace('Examen final', `#examen/${r.curso}`, 'btn main sm examen-c'));
+    raiz.append(el('div', { class: 'curso-grid' }, indice, cuerpo));
+    // Al cambiar de unidad se vuelve al principio; al repintar la misma (marcar como hecha) no se mueve la pantalla.
+    const clave = `${r.curso}/${a.id}`;
+    if (ultima && ultima !== clave) raiz.scrollIntoView({ block: 'start' });
+    ultima = clave;
     const sig = d.acts[d.acts.indexOf(a) + 1];
     if (a.kind === 'quiz') await cuestionario(cuerpo, a, d);
     else {
@@ -160,7 +175,8 @@ const VISTAS = {
       else if (a.graded) cuerpo.append(p('Esta actividad la califica tu instructor.', 'mut'));
       else cuerpo.append(boton('Marcar como hecha', async () => { await client.insert('activity_progress', { user_id: yo.id, activity_id: a.id }); liquida(); await pinta(); }, 'btn main sm'));
     }
-    if (sig) cuerpo.append(el('p', {}, enlace('Siguiente unidad →', `#curso/${r.curso}/${sig.id}`)));
+    const ant = d.acts[d.acts.indexOf(a) - 1];
+    if (ant || sig) cuerpo.append(el('p', { class: 'paso' }, ant ? enlace('← Anterior', `#curso/${r.curso}/${ant.id}`) : null, sig ? enlace('Siguiente →', `#curso/${r.curso}/${sig.id}`, 'btn main sm sig') : null));
   },
   async calendario(caja) {
     const es = await client.select('my_calendar', 'select=course_id,course_title,title,at,kind&order=at');
