@@ -1,0 +1,1210 @@
+{
+ "curso": "presupuestos-excel",
+ "unidades": {
+  "Qué es una hoja de cálculo": {
+   "bloques": [
+    {
+     "p": "Una hoja de cálculo es una herramienta digital para introducir, organizar, modificar y calcular información en una cuadrícula de filas y columnas. Con Microsoft Excel, o con una alternativa compatible como LibreOffice Calc, puedes hacer operaciones, ordenar datos, preparar presupuestos y representar la información en gráficos."
+    },
+    {
+     "h": "Conceptos fundamentales"
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Concepto",
+       "Explicación"
+      ],
+      "filas": [
+       [
+        "Libro",
+        "Archivo de Excel que contiene una o varias hojas."
+       ],
+       [
+        "Hoja",
+        "Espacio de trabajo organizado en celdas."
+       ],
+       [
+        "Fila",
+        "Conjunto horizontal identificado por números (1, 2, 3…)."
+       ],
+       [
+        "Columna",
+        "Conjunto vertical identificado por letras (A, B, C…)."
+       ],
+       [
+        "Celda",
+        "Intersección entre una fila y una columna."
+       ],
+       [
+        "Referencia",
+        "Dirección de una celda, como A1 o C5."
+       ],
+       [
+        "Rango",
+        "Conjunto de celdas, como A1:A10."
+       ]
+      ]
+     }
+    },
+    {
+     "diagrama": {
+      "tipo": "jerarquia",
+      "titulo": "De qué está hecho un libro",
+      "alt": "Un libro contiene hojas; cada hoja contiene filas y columnas; su cruce es una celda.",
+      "nodos": [
+       "Libro",
+       "Hoja",
+       "Filas y columnas",
+       "Celda"
+      ]
+     }
+    },
+    {
+     "h": "Fuentes de esta unidad"
+    },
+    {
+     "fuentes": [
+      {
+       "titulo": "Tareas básicas en Excel",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/basic-tasks-in-excel"
+      },
+      {
+       "titulo": "Documentación de LibreOffice en español (Guía de iniciación, capítulo Calc)",
+       "autor": "The Document Foundation",
+       "url": "https://documentation.libreoffice.org/es",
+       "nota": "Alternativa libre y gratuita compatible con .xlsx."
+      }
+     ]
+    }
+   ]
+  },
+  "Crear, organizar y dar formato": {
+   "bloques": [
+    {
+     "h": "Crear un libro"
+    },
+    {
+     "ol": [
+      "Abre Excel (o LibreOffice Calc).",
+      "Elige «Libro en blanco».",
+      "Localiza filas, columnas y la celda activa.",
+      "Escribe datos en varias celdas.",
+      "Guarda con Archivo → Guardar como.",
+      "Ponle un nombre claro al archivo."
+     ]
+    },
+    {
+     "h": "Qué tipos de datos puedes introducir"
+    },
+    {
+     "ul": [
+      "Texto: conceptos, nombres y categorías.",
+      "Números: cantidades, precios y unidades.",
+      "Fechas: de compra o de vencimiento.",
+      "Moneda: cantidades en euros.",
+      "Porcentajes: impuestos, descuentos o incrementos."
+     ]
+    },
+    {
+     "h": "Formato para un presupuesto claro"
+    },
+    {
+     "ul": [
+      "Encabezados diferenciados y en negrita.",
+      "Bordes para separar secciones.",
+      "Formato moneda (€) en precios e importes.",
+      "Formato porcentaje (%) donde corresponda.",
+      "Un color distinto para ingresos y para gastos.",
+      "Columnas con el ancho ajustado al contenido.",
+      "Totales en negrita."
+     ]
+    },
+    {
+     "aviso": "El formato cambia cómo se ve un número, no su valor: 0,716 con formato porcentaje se muestra como 71,60 %."
+    },
+    {
+     "h": "Fuentes de esta unidad"
+    },
+    {
+     "fuentes": [
+      {
+       "titulo": "Descripción general de las tablas de Excel",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/overview-of-excel-tables"
+      },
+      {
+       "titulo": "Dar formato a una tabla de Excel",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/format-an-excel-table"
+      }
+     ]
+    }
+   ]
+  },
+  "Ejercicio 1: identifica los elementos": {
+   "peso": 10,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "¿Qué representa A1?",
+     "o": [
+      "Una celda",
+      "Un rango",
+      "Una columna"
+     ],
+     "ok": 0,
+     "e": "A1 es la celda de la columna A y la fila 1."
+    },
+    {
+     "q": "¿Qué representa B5?",
+     "o": [
+      "Una fila",
+      "Una celda",
+      "Una hoja"
+     ],
+     "ok": 1,
+     "e": "B5 es la celda de la columna B y la fila 5."
+    },
+    {
+     "q": "¿Qué representa A1:A10?",
+     "o": [
+      "Una celda",
+      "Una fila",
+      "Un rango"
+     ],
+     "ok": 2,
+     "e": "Los dos puntos unen la primera y la última celda de un rango."
+    },
+    {
+     "q": "¿Qué representa la letra C?",
+     "o": [
+      "Una columna",
+      "Una fila",
+      "Un libro"
+     ],
+     "ok": 0,
+     "e": "Las columnas se identifican con letras."
+    },
+    {
+     "q": "¿Qué representa el número 8 en el borde de la hoja?",
+     "o": [
+      "Una columna",
+      "Una fila",
+      "Un rango"
+     ],
+     "ok": 1,
+     "e": "Las filas se identifican con números."
+    },
+    {
+     "q": "¿Qué es un libro de Excel?",
+     "o": [
+      "Una celda con texto",
+      "El archivo, que contiene una o varias hojas",
+      "Una fórmula guardada"
+     ],
+     "ok": 1,
+     "e": "El libro es el archivo completo; dentro están las hojas."
+    }
+   ]
+  },
+  "Actividad: completa tu primer presupuesto": {
+   "bloques": [
+    {
+     "laboratorio": {
+      "objetivo": "Crear tu primer libro y dar formato a una tabla sencilla de material.",
+      "materiales": [
+       "Microsoft Excel o LibreOffice Calc",
+       "Unos 10 minutos"
+      ],
+      "pasos": [
+       "Crea un libro y guárdalo como Mi_primer_presupuesto.xlsx.",
+       "Escribe los encabezados Concepto, Cantidad y Precio unitario.",
+       "Añade: Cuadernos (5 a 2,50 €), Bolígrafos (10 a 0,80 €) y Carpetas (3 a 1,50 €).",
+       "Aplica formato de tabla, moneda en los precios y negrita en los encabezados.",
+       "Añade una columna Total con =B2*C2 y cópiala hacia abajo."
+      ],
+      "entrega": "Práctica libre: no se entrega. Márcala como hecha cuando la termines.",
+      "criterios": [
+       "Encabezados diferenciados",
+       "Precios en formato moneda",
+       "Totales calculados con fórmula (12,50 €, 8,00 € y 4,50 €)"
+      ]
+     }
+    }
+   ]
+  },
+  "Fórmulas y operaciones básicas": {
+   "bloques": [
+    {
+     "p": "Las fórmulas hacen cálculos automáticamente con números, operadores y referencias a otras celdas. Todas empiezan con el signo igual (=). Si cambias un dato, el resultado se recalcula solo."
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Operación",
+       "Símbolo",
+       "Ejemplo"
+      ],
+      "filas": [
+       [
+        "Suma",
+        "+",
+        "=A1+B1"
+       ],
+       [
+        "Resta",
+        "-",
+        "=A1-B1"
+       ],
+       [
+        "Multiplicación",
+        "*",
+        "=A1*B1"
+       ],
+       [
+        "División",
+        "/",
+        "=A1/B1"
+       ],
+       [
+        "Porcentaje",
+        "%",
+        "=A1*10%"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Ejemplo aplicado a un presupuesto"
+    },
+    {
+     "p": "Compras 10 unidades de un producto de 5 €. Con la cantidad en B2 y el precio en C2, escribe en D2:"
+    },
+    {
+     "codigo": {
+      "lenguaje": "fórmula",
+      "texto": "=B2*C2"
+     }
+    },
+    {
+     "p": "El resultado es 50 €. Usa siempre referencias a celdas en lugar de escribir las cifras dentro de la fórmula: así el presupuesto se actualiza solo."
+    },
+    {
+     "h": "Fuentes de esta unidad"
+    },
+    {
+     "fuentes": [
+      {
+       "titulo": "Información general sobre fórmulas en Excel",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/get-started/overview-of-formulas-in-excel"
+      },
+      {
+       "titulo": "Crear una fórmula simple en Excel",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/create-a-simple-formula-in-excel"
+      },
+      {
+       "titulo": "Usar Excel como calculadora",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/get-started/use-excel-as-your-calculator"
+      }
+     ]
+    }
+   ]
+  },
+  "Funciones y referencias": {
+   "bloques": [
+    {
+     "p": "Las funciones hacen operaciones habituales sin escribir cada cálculo a mano."
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Función",
+       "Utilidad",
+       "Ejemplo"
+      ],
+      "filas": [
+       [
+        "SUMA",
+        "Sumar cantidades",
+        "=SUMA(B2:B10)"
+       ],
+       [
+        "PROMEDIO",
+        "Calcular una media",
+        "=PROMEDIO(B2:B10)"
+       ],
+       [
+        "MAX",
+        "Valor máximo",
+        "=MAX(B2:B10)"
+       ],
+       [
+        "MIN",
+        "Valor mínimo",
+        "=MIN(B2:B10)"
+       ],
+       [
+        "CONTAR",
+        "Contar celdas con números",
+        "=CONTAR(B2:B10)"
+       ],
+       [
+        "SI",
+        "Comprobar una condición",
+        "=SI(B2>100;\"Superado\";\"Correcto\")"
+       ]
+      ]
+     }
+    },
+    {
+     "aviso": "Los nombres de las funciones y el separador cambian según el idioma: en español se escribe =SUMA(B2:B10) y =SI(B2>100;\"Sí\";\"No\"); en inglés, =SUM(B2:B10) y =IF(B2>100,\"Yes\",\"No\"). El archivo .xlsx guarda la fórmula igual en ambos casos."
+    },
+    {
+     "h": "Tipos de referencia"
+    },
+    {
+     "ul": [
+      "Relativa (A1): cambia al copiar la fórmula a otra celda.",
+      "Absoluta ($A$1): se queda fija al copiar.",
+      "Mixta ($A1 o A$1): fija solo la columna o solo la fila."
+     ]
+    },
+    {
+     "h": "Cálculos de un presupuesto"
+    },
+    {
+     "ul": [
+      "Total de gastos: suma de todos los importes de gasto.",
+      "Total de ingresos: suma de todas las entradas.",
+      "Saldo: ingresos menos gastos.",
+      "Porcentaje de gasto: gastos divididos entre ingresos."
+     ]
+    },
+    {
+     "h": "Fuentes de esta unidad"
+    },
+    {
+     "fuentes": [
+      {
+       "titulo": "Función SUMA",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/functions/sum-function"
+      },
+      {
+       "titulo": "SI (función SI)",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/functions/if-function"
+      }
+     ]
+    }
+   ]
+  },
+  "Ejercicios 2, 3 y 4": {
+   "peso": 15,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "¿Qué fórmula calcula 25 + 35 y qué resultado da?",
+     "o": [
+      "=25+35 → 60",
+      "25+35 → 60 (sin =)",
+      "=25*35 → 875"
+     ],
+     "ok": 0,
+     "e": "Toda fórmula empieza por = y 25 + 35 = 60."
+    },
+    {
+     "q": "¿Cuánto da =100-45?",
+     "o": [
+      "145",
+      "55",
+      "45"
+     ],
+     "ok": 1,
+     "e": "100 − 45 = 55."
+    },
+    {
+     "q": "¿Qué fórmula multiplica 12 por 8?",
+     "o": [
+      "=12x8",
+      "=12*8",
+      "=12·8"
+     ],
+     "ok": 1,
+     "e": "En las hojas de cálculo se multiplica con el asterisco: =12*8 da 96."
+    },
+    {
+     "q": "¿Cuánto da =150/5?",
+     "o": [
+      "30",
+      "750",
+      "155"
+     ],
+     "ok": 0,
+     "e": "150 ÷ 5 = 30."
+    },
+    {
+     "q": "¿Cómo calculas el 21 % de 200 y cuánto da?",
+     "o": [
+      "=200+21% → 200,21",
+      "=200*21% → 42",
+      "=200/21 → 9,52"
+     ],
+     "ok": 1,
+     "e": "Multiplicar por 21 % es multiplicar por 0,21: 200 × 0,21 = 42."
+    },
+    {
+     "q": "En B2:B6 tienes 15, 25, 30, 10 y 20. ¿Qué devuelve =SUMA(B2:B6)?",
+     "o": [
+      "100",
+      "20",
+      "5"
+     ],
+     "ok": 0,
+     "e": "15 + 25 + 30 + 10 + 20 = 100."
+    },
+    {
+     "q": "Con esos mismos valores, ¿qué devuelve =PROMEDIO(B2:B6)?",
+     "o": [
+      "25",
+      "20",
+      "30"
+     ],
+     "ok": 1,
+     "e": "La suma es 100 y hay 5 valores: 100 ÷ 5 = 20."
+    },
+    {
+     "q": "¿Qué devuelven =MAX(B2:B6) y =MIN(B2:B6)?",
+     "o": [
+      "30 y 10",
+      "25 y 15",
+      "100 y 5"
+     ],
+     "ok": 0,
+     "e": "El mayor de los valores es 30 y el menor, 10."
+    },
+    {
+     "q": "¿Qué devuelve =CONTAR(B2:B6)?",
+     "o": [
+      "100",
+      "5",
+      "6"
+     ],
+     "ok": 1,
+     "e": "Hay cinco celdas con números."
+    },
+    {
+     "q": "El saldo está en B10. ¿Qué fórmula muestra «Presupuesto suficiente» si es 0 o más y «Presupuesto excedido» si es negativo?",
+     "o": [
+      "=SI(B10>=0;\"Presupuesto suficiente\";\"Presupuesto excedido\")",
+      "=SI(B10>0;\"Presupuesto excedido\";\"Presupuesto suficiente\")",
+      "=SUMA(B10;\"Presupuesto suficiente\")"
+     ],
+     "ok": 0,
+     "e": "SI(condición; valor si se cumple; valor si no). La condición B10>=0 incluye el saldo cero."
+    }
+   ]
+  },
+  "Qué es un presupuesto": {
+   "bloques": [
+    {
+     "p": "Un presupuesto prevé y controla los ingresos y gastos de una actividad, proyecto, evento u organización. Sirve para saber cuánto dinero se necesita, cuánto se espera ingresar y cuál será el resultado económico."
+    },
+    {
+     "h": "Ingresos: lo que se recibe"
+    },
+    {
+     "ul": [
+      "Inscripciones",
+      "Patrocinios",
+      "Donaciones",
+      "Subvenciones",
+      "Venta de entradas",
+      "Aportaciones de colaboradores"
+     ]
+    },
+    {
+     "h": "Gastos: lo que se paga"
+    },
+    {
+     "ul": [
+      "Alquiler de instalaciones",
+      "Materiales",
+      "Alimentación",
+      "Transporte",
+      "Publicidad",
+      "Premios",
+      "Servicios externos"
+     ]
+    },
+    {
+     "h": "Tabla de gastos"
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Concepto",
+       "Unidades",
+       "Precio unitario",
+       "Total"
+      ],
+      "filas": [
+       [
+        "Camisetas",
+        "20",
+        "8 €",
+        "160 €"
+       ],
+       [
+        "Agua",
+        "10",
+        "3 €",
+        "30 €"
+       ],
+       [
+        "Material",
+        "1",
+        "45 €",
+        "45 €"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "La columna Total se calcula con una fórmula: en D2, =B2*C2, y se copia hacia abajo. La tabla de ingresos usa la misma estructura."
+    },
+    {
+     "h": "Resumen económico"
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Indicador",
+       "Cálculo"
+      ],
+      "filas": [
+       [
+        "Total ingresos",
+        "=SUMA(D2:D10) en la tabla de ingresos"
+       ],
+       [
+        "Total gastos",
+        "=SUMA(D2:D10) en la tabla de gastos"
+       ],
+       [
+        "Resultado (saldo)",
+        "Ingresos − gastos"
+       ],
+       [
+        "Porcentaje de gasto",
+        "Gastos ÷ ingresos"
+       ],
+       [
+        "Margen económico",
+        "Resultado ÷ ingresos"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Presentación recomendada"
+    },
+    {
+     "ul": [
+      "Una hoja para ingresos, otra para gastos y una tercera para el resumen.",
+      "Filtros en las tablas.",
+      "Totales destacados.",
+      "Un gráfico que compare ingresos y gastos."
+     ]
+    },
+    {
+     "h": "Fuentes de esta unidad"
+    },
+    {
+     "fuentes": [
+      {
+       "titulo": "Crear un gráfico de principio a fin",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/get-started/create-a-chart-from-start-to-finish"
+      },
+      {
+       "titulo": "Descripción general de las tablas de Excel",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/overview-of-excel-tables"
+      }
+     ]
+    }
+   ]
+  },
+  "Estructura de un presupuesto": {
+   "bloques": [
+    {
+     "p": "Así se conectan las tres hojas del presupuesto: cada total sale de su tabla y el resumen solo hace referencia a esos totales."
+    },
+    {
+     "diagrama": {
+      "tipo": "flujo",
+      "titulo": "Del dato al resultado",
+      "alt": "Unidades por precio dan cada importe; la suma de importes da los totales; el resumen calcula saldo, porcentaje y estado.",
+      "nodos": [
+       "Unidades × precio",
+       "Importe de cada fila",
+       "SUMA de importes",
+       "Resumen: saldo, % y estado"
+      ]
+     }
+    },
+    {
+     "diagrama": {
+      "tipo": "estrella",
+      "titulo": "Las tres hojas del libro",
+      "alt": "La hoja Resumen en el centro, conectada con Ingresos, Gastos y el gráfico.",
+      "nodos": [
+       "Resumen",
+       "Ingresos",
+       "Gastos",
+       "Gráfico"
+      ]
+     }
+    }
+   ]
+  },
+  "Ejercicios 5 y 6": {
+   "peso": 15,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "El patrocinio de una empresa es…",
+     "o": [
+      "Un ingreso",
+      "Un gasto"
+     ],
+     "ok": 0,
+     "e": "Es dinero que recibe la actividad."
+    },
+    {
+     "q": "La compra de material es…",
+     "o": [
+      "Un ingreso",
+      "Un gasto"
+     ],
+     "ok": 1,
+     "e": "Es dinero que se paga."
+    },
+    {
+     "q": "Las inscripciones de participantes son…",
+     "o": [
+      "Un ingreso",
+      "Un gasto"
+     ],
+     "ok": 0,
+     "e": "Las paga quien participa y las recibe la organización."
+    },
+    {
+     "q": "El alquiler de una sala es…",
+     "o": [
+      "Un ingreso",
+      "Un gasto"
+     ],
+     "ok": 1,
+     "e": "Es un coste de la actividad."
+    },
+    {
+     "q": "Una donación recibida es…",
+     "o": [
+      "Un ingreso",
+      "Un gasto"
+     ],
+     "ok": 0,
+     "e": "Es dinero que entra."
+    },
+    {
+     "q": "La compra de medallas es…",
+     "o": [
+      "Un ingreso",
+      "Un gasto"
+     ],
+     "ok": 1,
+     "e": "Es un coste: los premios se pagan."
+    },
+    {
+     "q": "Ejercicio 6. Ingresos: 25 inscripciones de 4 €, dos patrocinadores de 40 € y donaciones de 35 €. ¿Cuánto suman?",
+     "o": [
+      "215 €",
+      "175 €",
+      "255 €"
+     ],
+     "ok": 0,
+     "e": "25 × 4 = 100; 2 × 40 = 80; 100 + 80 + 35 = 215 €."
+    },
+    {
+     "q": "Gastos: material 45 €, alquiler 30 €, agua 15 € y premios 25 €. ¿Cuánto suman?",
+     "o": [
+      "105 €",
+      "115 €",
+      "125 €"
+     ],
+     "ok": 1,
+     "e": "45 + 30 + 15 + 25 = 115 €."
+    },
+    {
+     "q": "¿Cuál es el saldo final?",
+     "o": [
+      "100 €",
+      "−100 €",
+      "330 €"
+     ],
+     "ok": 0,
+     "e": "Ingresos − gastos = 215 − 115 = 100 €."
+    },
+    {
+     "q": "¿Qué porcentaje de los ingresos se gasta?",
+     "o": [
+      "46,51 %",
+      "53,49 %",
+      "115 %"
+     ],
+     "ok": 1,
+     "e": "115 ÷ 215 = 0,5349, es decir, 53,49 %."
+    },
+    {
+     "q": "¿La actividad tiene superávit o déficit?",
+     "o": [
+      "Superávit",
+      "Déficit"
+     ],
+     "ok": 0,
+     "e": "El saldo es positivo (100 €), así que hay superávit."
+    }
+   ]
+  },
+  "Caso práctico: jornada deportiva": {
+   "bloques": [
+    {
+     "p": "Una organización juvenil prepara una jornada deportiva para 30 participantes. Vas a construir su presupuesto desde cero con lo aprendido en los módulos anteriores."
+    },
+    {
+     "h": "Ingresos previstos"
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Concepto",
+       "Unidades",
+       "Precio"
+      ],
+      "filas": [
+       [
+        "Inscripciones",
+        "30",
+        "6 €"
+       ],
+       [
+        "Patrocinador A",
+        "1",
+        "100 €"
+       ],
+       [
+        "Patrocinador B",
+        "1",
+        "75 €"
+       ],
+       [
+        "Donaciones",
+        "1",
+        "50 €"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Gastos previstos"
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Concepto",
+       "Unidades",
+       "Precio unitario"
+      ],
+      "filas": [
+       [
+        "Alquiler de instalaciones",
+        "1",
+        "80 €"
+       ],
+       [
+        "Material deportivo",
+        "1",
+        "65 €"
+       ],
+       [
+        "Agua",
+        "30",
+        "0,50 €"
+       ],
+       [
+        "Medallas",
+        "30",
+        "1,50 €"
+       ],
+       [
+        "Publicidad",
+        "1",
+        "25 €"
+       ],
+       [
+        "Alimentación",
+        "30",
+        "2 €"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Requisitos"
+    },
+    {
+     "ul": [
+      "Tres hojas: Ingresos, Gastos y Resumen.",
+      "Importes calculados con fórmula (unidades × precio).",
+      "Totales con SUMA.",
+      "Saldo, porcentaje de gasto y estado (Superávit o Déficit) con SI.",
+      "Formato moneda y porcentaje; ingresos y gastos con colores distintos.",
+      "Un gráfico que compare ingresos y gastos.",
+      "Nada escrito a mano si se puede calcular."
+     ]
+    },
+    {
+     "aviso": "Para comprobar tu trabajo: si todo está bien, los ingresos suman 405 € y los gastos 290 €, el saldo es 115 € (superávit) y se gasta el 71,60 % de los ingresos."
+    }
+   ]
+  },
+  "LAB-EXC-01: presupuesto de un evento": {
+   "autocorreccion": "LAB-EXC-01",
+   "peso": 40,
+   "minimo": 50,
+   "bloques": [
+    {
+     "laboratorio": {
+      "objetivo": "Demostrar que sabes elaborar un presupuesto funcional y automatizado: la plataforma corrige tu archivo al subirlo.",
+      "materiales": [
+       "Microsoft Excel o LibreOffice Calc (guarda en formato .xlsx)",
+       "La plantilla del laboratorio (opcional)",
+       "Los datos del caso práctico"
+      ],
+      "pasos": [
+       "Descarga la plantilla o crea un libro vacío.",
+       "Crea las hojas Ingresos, Gastos y Resumen.",
+       "Introduce todos los ingresos y gastos del caso práctico (concepto, unidades y precio).",
+       "En la columna Total, calcula cada importe con una fórmula y cópiala hacia abajo.",
+       "En Resumen, calcula los totales con SUMA, el saldo, el porcentaje de gasto y el estado con SI.",
+       "Aplica formato moneda y porcentaje y colorea distinto ingresos y gastos.",
+       "Inserta un gráfico de columnas que compare ingresos y gastos.",
+       "Guarda como LAB-EXC-01_Apellidos.xlsx y súbelo aquí."
+      ],
+      "entrega": "Sube el archivo .xlsx (máximo 2 MB). Verás la nota y qué mejorar al momento. Puedes volver a entregarlo: cuenta la mejor nota.",
+      "criterios": [
+       "Superado: 50 puntos",
+       "Satisfactorio: 70 puntos",
+       "Notable: 85 puntos",
+       "Excelente: 95 puntos"
+      ]
+     }
+    },
+    {
+     "descarga": {
+      "texto": "Descargar la plantilla LAB-EXC-01 (.xlsx)",
+      "href": "/descargas/LAB-EXC-01_plantilla.xlsx"
+     }
+    },
+    {
+     "h": "Cómo se corrige"
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Criterio",
+       "Puntos"
+      ],
+      "filas": [
+       [
+        "Existencia de las tres hojas",
+        "10"
+       ],
+       [
+        "Registro correcto de ingresos",
+        "10"
+       ],
+       [
+        "Registro correcto de gastos",
+        "10"
+       ],
+       [
+        "Fórmulas de importes",
+        "15"
+       ],
+       [
+        "Cálculo de ingresos totales (SUMA)",
+        "10"
+       ],
+       [
+        "Cálculo de gastos totales (SUMA)",
+        "10"
+       ],
+       [
+        "Cálculo del saldo",
+        "10"
+       ],
+       [
+        "Porcentaje de gasto",
+        "5"
+       ],
+       [
+        "Función SI para el estado",
+        "5"
+       ],
+       [
+        "Gráfico comparativo",
+        "5"
+       ],
+       [
+        "Formato y presentación (moneda, porcentaje y colores)",
+        "10"
+       ],
+       [
+        "Total",
+        "100"
+       ]
+      ]
+     }
+    },
+    {
+     "aviso": "La plataforma recalcula tu libro y cambia algunos datos (más inscripciones y un alquiler más caro) para comprobar que los totales, el saldo y el estado se actualizan solos. Un resultado escrito a mano no puntúa. Si dos personas entregan el mismo archivo, la entrega no cuenta y se revisa."
+    },
+    {
+     "p": "Se guardan la nota, la corrección y una huella del archivo (SHA-256) para detectar copias. El archivo no se guarda."
+    }
+   ]
+  },
+  "Test final": {
+   "peso": 20,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "¿Qué es una celda en Excel?",
+     "o": [
+      "Un archivo completo",
+      "La intersección de una fila y una columna",
+      "Una hoja de cálculo",
+      "Una fórmula"
+     ],
+     "ok": 1,
+     "e": "Cada celda está donde se cruzan una fila y una columna."
+    },
+    {
+     "q": "¿Con qué símbolo comienzan las fórmulas?",
+     "o": [
+      "+",
+      "$",
+      "=",
+      "%"
+     ],
+     "ok": 2,
+     "e": "El signo = indica que la celda calcula."
+    },
+    {
+     "q": "¿Qué fórmula multiplica B2 por C2?",
+     "o": [
+      "=B2+C2",
+      "=B2*C2",
+      "=B2/C2",
+      "=B2-C2"
+     ],
+     "ok": 1,
+     "e": "El asterisco es el operador de multiplicación."
+    },
+    {
+     "q": "¿Qué función permite sumar un rango de celdas?",
+     "o": [
+      "PROMEDIO",
+      "CONTAR",
+      "SUMA",
+      "MAX"
+     ],
+     "ok": 2,
+     "e": "SUMA suma todos los números del rango."
+    },
+    {
+     "q": "¿Qué representa A1:A10?",
+     "o": [
+      "Una fila",
+      "Una columna",
+      "Un rango de celdas",
+      "Una función"
+     ],
+     "ok": 2,
+     "e": "Es el rango de A1 a A10."
+    },
+    {
+     "q": "¿Qué es un ingreso en un presupuesto?",
+     "o": [
+      "Una compra",
+      "Una cantidad recibida",
+      "Un alquiler",
+      "Una deuda"
+     ],
+     "ok": 1,
+     "e": "Los ingresos son el dinero que entra."
+    },
+    {
+     "q": "Si ingresamos 300 € y gastamos 200 €, ¿cuál es el saldo?",
+     "o": [
+      "500 €",
+      "100 €",
+      "200 €",
+      "−100 €"
+     ],
+     "ok": 1,
+     "e": "Saldo = ingresos − gastos = 300 − 200 = 100 €."
+    },
+    {
+     "q": "¿Qué función muestra un resultado según una condición?",
+     "o": [
+      "SI",
+      "SUMA",
+      "MAX",
+      "CONTAR"
+     ],
+     "ok": 0,
+     "e": "SI devuelve un valor si se cumple la condición y otro si no."
+    },
+    {
+     "q": "¿Qué referencia permanece fija al copiar una fórmula?",
+     "o": [
+      "A1",
+      "A$1",
+      "$A$1",
+      "A:A"
+     ],
+     "ok": 2,
+     "e": "Con $ delante de la columna y de la fila, la referencia es absoluta."
+    },
+    {
+     "q": "¿Qué debe contener un presupuesto completo?",
+     "o": [
+      "Solo los gastos",
+      "Solo los ingresos",
+      "Ingresos, gastos y resultado económico",
+      "Únicamente un gráfico"
+     ],
+     "ok": 2,
+     "e": "Un presupuesto compara lo que entra, lo que sale y el resultado."
+    }
+   ]
+  },
+  "Fuentes, créditos y avisos legales": {
+   "bloques": [
+    {
+     "h": "Autoría"
+    },
+    {
+     "p": "Contenido del curso, ejercicios, laboratorio y corrección automática: Departamento de Educación de Grupo de La Placeta (PlacetaEDU). Los casos y las cifras de los ejercicios son ficticios."
+    },
+    {
+     "h": "Fuentes consultadas y recursos complementarios"
+    },
+    {
+     "p": "Los recursos externos se enlazan, no se copian: pertenecen a sus titulares y se rigen por sus propias condiciones. Son complementarios y no sustituyen a las actividades evaluables."
+    },
+    {
+     "fuentes": [
+      {
+       "titulo": "Tareas básicas en Excel",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/basic-tasks-in-excel",
+       "nota": "Módulo 1"
+      },
+      {
+       "titulo": "Descripción general de las tablas de Excel",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/overview-of-excel-tables",
+       "nota": "Módulos 1 y 3"
+      },
+      {
+       "titulo": "Dar formato a una tabla de Excel",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/format-an-excel-table",
+       "nota": "Módulo 1"
+      },
+      {
+       "titulo": "Información general sobre fórmulas en Excel",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/get-started/overview-of-formulas-in-excel",
+       "nota": "Módulo 2"
+      },
+      {
+       "titulo": "Crear una fórmula simple en Excel",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/create-a-simple-formula-in-excel",
+       "nota": "Módulo 2"
+      },
+      {
+       "titulo": "Usar Excel como calculadora",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/get-started/use-excel-as-your-calculator",
+       "nota": "Módulo 2"
+      },
+      {
+       "titulo": "Función SUMA",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/functions/sum-function",
+       "nota": "Módulos 2 y 4"
+      },
+      {
+       "titulo": "SI (función SI)",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/functions/if-function",
+       "nota": "Módulos 2 y 4"
+      },
+      {
+       "titulo": "Crear un gráfico de principio a fin",
+       "autor": "Microsoft Support",
+       "url": "https://support.microsoft.com/es-es/excel/get-started/create-a-chart-from-start-to-finish",
+       "nota": "Módulos 3 y 4"
+      },
+      {
+       "titulo": "Documentación de LibreOffice en español (Guía de iniciación, capítulo Calc)",
+       "autor": "The Document Foundation",
+       "url": "https://documentation.libreoffice.org/es",
+       "nota": "Alternativa libre y gratuita compatible con .xlsx."
+      }
+     ]
+    },
+    {
+     "h": "Marcas"
+    },
+    {
+     "p": "Microsoft y Excel son marcas comerciales del grupo de empresas Microsoft. LibreOffice es una marca registrada de The Document Foundation. Se citan solo para identificar los programas: este curso no está patrocinado, avalado ni afiliado a Microsoft ni a The Document Foundation."
+    },
+    {
+     "h": "Programas y licencias"
+    },
+    {
+     "p": "Puedes hacer el curso con cualquier hoja de cálculo que guarde en .xlsx. PlacetaEDU no proporciona licencias de Microsoft 365; LibreOffice es gratuito y de código abierto."
+    },
+    {
+     "h": "Tus datos en el laboratorio"
+    },
+    {
+     "p": "Al entregar el laboratorio se guardan tu nota, la corrección y la huella SHA-256 del archivo para detectar entregas copiadas. El archivo no se almacena. Más información en la política de privacidad de PlacetaEDU."
+    }
+   ]
+  }
+ }
+}

@@ -2,7 +2,7 @@
 import { vistaCursoIa } from './campus-curso-ia.js';
 const MFA = { codigo_incorrecto: 'Código incorrecto o ya usado.', bloqueado: 'Demasiados intentos. Espera 15 minutos.', not_configured: 'Falta MFA_SECRET_KEY en el servidor.',
   sin_configurar: 'Primero genera la clave.', forbidden: 'Tu cuenta no puede administrar.' };
-const SECCIONES = { resumen: 'Resumen', usuarios: 'Usuarios', cursos: 'Cursos', cursoia: 'Curso con IA', centros: 'Centros', instructores: 'Instructores', matriculas: 'Matrículas y certificados', postbecas: 'PostBecas', cisco: 'Altas Cisco', avisos: 'Enviar aviso', correos: 'Correos', auditoria: 'Registro' };
+const SECCIONES = { resumen: 'Resumen', usuarios: 'Usuarios', cursos: 'Cursos', convocatorias: 'Convocatorias', cursoia: 'Curso con IA', centros: 'Centros', instructores: 'Instructores', matriculas: 'Matrículas y certificados', postbecas: 'PostBecas', cisco: 'Altas Cisco', avisos: 'Enviar aviso', correos: 'Correos', auditoria: 'Registro' };
 let seccion = 'resumen';
 
 export async function vistaAdmin(caja, ay) {
@@ -104,7 +104,7 @@ const VISTAS = {
   },
   async cursos(caja, ay) {
     const { client, el, p, boton, aviso, repinta } = ay;
-    const [cs, asignados, banco, tipos] = await Promise.all([client.select('courses', 'select=id,title,modality,status&order=title'),
+    const [cs, asignados, banco, tipos] = await Promise.all([client.select('courses', 'select=id,title,modality,status,postbeca_prevista&order=title').catch(() => client.select('courses', 'select=id,title,modality,status&order=title')),
       client.rpc('admin_course_funds').catch(() => null), client.api('postbecas').catch(() => null), client.rpc('admin_course_types').catch(() => null)]);
     const E = { draft: 'Borrador', published: 'Publicado', archived: 'Archivado' };
     caja.append(tabla(el, ['Curso', 'Modalidad', 'Estado', 'Cambiar a'], cs.map((c) => [c.title, c.modality, E[c.status],
@@ -119,7 +119,7 @@ const VISTAS = {
       if (actual && !fondos.some((f) => f.id === actual.fondo)) opciones.push([actual.fondo, `Fondo guardado, no disponible ahora (${actual.fondo.slice(0, 8)})`]);
       const fondo = el('select', { id: `fo-${c.id}` }, ...opciones.map(([v, t]) => el('option', { value: v, text: t })));
       fondo.value = actual?.fondo || '';
-      const cisco = c.modality === 'cisco', importe = el('input', { id: `fi-${c.id}`, type: 'number', min: '0.01', max: '300', step: '0.01', value: actual?.importe ?? '300' });
+      const cisco = c.modality === 'cisco', importe = el('input', { id: `fi-${c.id}`, type: 'number', min: '0.01', max: '300', step: '0.01', value: actual?.importe ?? c.postbeca_prevista ?? '300' });
       const tipo = el('select', { id: `ti-${c.id}` }, ...Object.entries(TIPOS).map(([v, t]) => el('option', { value: v, text: t })));
       tipo.value = tipos?.find((t) => t.course_id === c.id)?.tipo || 'curso';
       tipo.addEventListener('change', hacer(ay, 'admin_set_course_type', { cid: c.id, get nuevo() { return tipo.value; } }));
@@ -135,6 +135,52 @@ const VISTAS = {
           await repinta(); aviso('Fondo del curso guardado.');
         }, 'btn main sm')));
     }
+  },
+  // Cada convocatoria es una copia publicada de un curso base con sus plazas, su plazo de inscripcion y su fondo de PostBeca
+  // (se elige en «Cursos»). Matriculas, notas, pagos y certificados no se mezclan entre convocatorias.
+  async convocatorias(caja, ay) {
+    const { client, el, p, boton, aviso, repinta } = ay;
+    const [vs, bases] = await Promise.all([client.rpc('admin_convocatorias').catch(() => null), client.select('courses', 'convocatoria_de=is.null&owner_id=is.null&status=eq.draft&select=id,title,postbeca_prevista&order=title').catch(() => [])]);
+    if (!vs) { caja.append(p('Falta aplicar la actualización 0028 de la base de datos para usar convocatorias.', 'aviso')); return; }
+    caja.append(p('Una convocatoria copia el contenido del curso base en ese momento. Su PostBeca se cobra del fondo que elijas para ella en «Cursos» (un fondo por convocatoria).', 'mut'));
+    const base = el('select', { id: 'cv-base' }, ...bases.map((b) => el('option', { value: b.id, text: b.title })));
+    const codigo = el('input', { id: 'cv-cod', maxlength: '20', pattern: '[0-9A-Za-z-]{1,20}', placeholder: '2' });
+    const plazas = el('input', { id: 'cv-pl', type: 'number', min: '1', max: '1000', value: '10' });
+    const hasta = el('input', { id: 'cv-hasta', type: 'datetime-local' });
+    const beca = el('input', { id: 'cv-pz', type: 'number', min: '0', max: '300', step: '0.01', value: String(bases[0]?.postbeca_prevista ?? '') });
+    base.addEventListener('change', () => { beca.value = String(bases.find((b) => b.id === base.value)?.postbeca_prevista ?? ''); });
+    caja.append(el('section', { class: 'panel' }, el('h2', { text: 'Nueva convocatoria' }),
+      ...(bases.length ? [el('label', { for: base.id, text: 'Curso base (en borrador)' }), base, el('label', { for: codigo.id, text: 'Código (letras, números o guiones; sale en el título y en el certificado)' }), codigo,
+        el('label', { for: plazas.id, text: 'Plazas' }), plazas, el('label', { for: hasta.id, text: 'Inscripción hasta (opcional)' }), hasta,
+        el('label', { for: beca.id, text: 'PostBeca prevista en Pz (máximo 300; opcional)' }), beca,
+        boton('Crear convocatoria', async () => {
+          if (!/^[0-9A-Za-z-]{1,20}$/.test(codigo.value.trim())) { aviso('Escribe un código válido, por ejemplo 2.', true); return; }
+          const n = Number(plazas.value);
+          if (!(Number.isInteger(n) && n >= 1 && n <= 1000)) { aviso('Las plazas deben estar entre 1 y 1000.', true); return; }
+          const pz = beca.value === '' ? null : Number(beca.value);
+          if (pz !== null && !(pz > 0 && pz <= 300)) { aviso('La PostBeca debe estar entre 0 y 300 Pz.', true); return; }
+          const titulo = bases.find((b) => b.id === base.value)?.title;
+          if (!window.confirm(`¿Crear la convocatoria ${codigo.value.trim()} de «${titulo}» con ${n} plazas? Se publica al momento.`)) return;
+          await client.rpc('admin_crea_convocatoria', { base: base.value, codigo: codigo.value.trim(), plazas: n, hasta: hasta.value ? new Date(hasta.value).toISOString() : null, postbeca: pz });
+          await repinta(); aviso('Convocatoria creada y publicada. Elige su fondo de PostBeca en «Cursos».');
+        }, 'btn main sm')] : [p('No hay cursos base en borrador.', 'mut')])));
+    const E = { draft: 'Borrador', published: 'Publicada', archived: 'Archivada' };
+    caja.append(el('h2', { text: 'Convocatorias' }));
+    if (!vs.length) { caja.append(p('Todavía no hay convocatorias.')); return; }
+    caja.append(tabla(el, ['Curso', 'Convocatoria', 'Estado', 'Plazas', 'Inscripción hasta', 'PostBeca', 'Certificados', 'Ajustar'], vs.map((v) => {
+      const pl = el('input', { id: `cvp-${v.id}`, type: 'number', min: String(Math.max(1, v.ocupadas)), max: '1000', value: String(v.plazas ?? ''), 'aria-label': `Plazas de la convocatoria ${v.codigo}` });
+      const ha = el('input', { id: `cvh-${v.id}`, type: 'datetime-local', 'aria-label': `Inscripción hasta, convocatoria ${v.codigo}`, value: v.hasta ? new Date(new Date(v.hasta).getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : '' });
+      const guarda = (cierra) => async () => {
+        const n = Number(pl.value);
+        if (!(Number.isInteger(n) && n >= Math.max(1, v.ocupadas))) { aviso(`Las plazas no pueden bajar de ${v.ocupadas} (ocupadas).`, true); return; }
+        if (cierra && !window.confirm(`¿Cerrar ya la inscripción de la convocatoria ${v.codigo}?`)) return;
+        await client.rpc('admin_ajusta_convocatoria', { cid: v.id, plazas: n, hasta: cierra ? new Date().toISOString() : ha.value ? new Date(ha.value).toISOString() : null });
+        await repinta(); aviso('Convocatoria actualizada.');
+      };
+      const beca = v.fondo ? `${v.importe} Pz (fondo ${String(v.fondo).slice(0, 8)})` : v.postbeca_prevista ? `${v.postbeca_prevista} Pz previstos · sin fondo` : 'Sin PostBeca';
+      return [v.curso, v.codigo, E[v.estado] || v.estado, `${v.ocupadas} / ${v.plazas ?? '∞'}`, fecha(v.hasta), beca, String(v.certificados),
+        [pl, ha, boton('Guardar', guarda(false)), boton('Cerrar inscripción', guarda(true))]];
+    })));
   },
   async centros(caja, ay) {
     const { client, el, p, boton, aviso, repinta } = ay;

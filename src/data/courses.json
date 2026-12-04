@@ -1,10 +1,122 @@
 [
  {
+  "slug": "presupuestos-excel",
+  "codigo": "EXC-01",
+  "title": "Cómo crear presupuestos en Excel",
+  "modality": "open",
+  "tipo": "microcurso",
+  "hours": 3,
+  "featured": true,
+  "glyph": "sheet",
+  "tone": "b",
+  "audience": "public",
+  "level": "Básico",
+  "min": 60,
+  "progress": "percent",
+  "exam": false,
+  "postbeca": 100,
+  "convocatorias": [
+   {
+    "codigo": "1",
+    "plazas": 10
+   }
+  ],
+  "summary": "Microcurso práctico: organiza ingresos y gastos, calcula con fórmulas y entrega un presupuesto que se corrige automáticamente.",
+  "description": "Aprende a crear, organizar, calcular y presentar presupuestos con una hoja de cálculo: fórmulas, operaciones, tablas de ingresos y gastos, saldo y porcentaje de gasto. Terminas con el laboratorio LAB-EXC-01, el presupuesto de un evento ficticio que la plataforma corrige al subirlo comprobando las fórmulas, no solo las cifras. Funciona con Microsoft Excel o con LibreOffice Calc.",
+  "objectives": [
+   "Identificar los elementos principales de una hoja de cálculo",
+   "Introducir, organizar y dar formato a datos",
+   "Aplicar fórmulas y operaciones matemáticas",
+   "Crear tablas de ingresos y gastos",
+   "Calcular presupuestos, saldos y desviaciones",
+   "Elaborar un presupuesto completo y comprensible"
+  ],
+  "requirements": "Manejo básico de ordenador y una hoja de cálculo que guarde en .xlsx (Microsoft Excel o LibreOffice Calc, gratuito). No hace falta experiencia previa.",
+  "modules": [
+   {
+    "title": "Introducción a las hojas de cálculo",
+    "units": [
+     {
+      "title": "Qué es una hoja de cálculo",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Crear, organizar y dar formato",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Ejercicio 1: identifica los elementos",
+      "kind": "Cuestionario"
+     },
+     {
+      "title": "Actividad: completa tu primer presupuesto",
+      "kind": "Laboratorio"
+     }
+    ]
+   },
+   {
+    "title": "Fórmulas y operaciones",
+    "units": [
+     {
+      "title": "Fórmulas y operaciones básicas",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Funciones y referencias",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Ejercicios 2, 3 y 4",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Tablas de ingresos y gastos",
+    "units": [
+     {
+      "title": "Qué es un presupuesto",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Estructura de un presupuesto",
+      "kind": "Imágenes"
+     },
+     {
+      "title": "Ejercicios 5 y 6",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Práctica final",
+    "units": [
+     {
+      "title": "Caso práctico: jornada deportiva",
+      "kind": "Teoría"
+     },
+     {
+      "title": "LAB-EXC-01: presupuesto de un evento",
+      "kind": "Laboratorio"
+     },
+     {
+      "title": "Test final",
+      "kind": "Cuestionario"
+     },
+     {
+      "title": "Fuentes, créditos y avisos legales",
+      "kind": "Teoría"
+     }
+    ]
+   }
+  ]
+ },
+ {
   "slug": "fundamentos-de-redes",
   "title": "Fundamentos de redes",
   "modality": "cisco",
   "hours": 40,
-  "featured": true,
+  "featured": false,
   "glyph": "network",
   "tone": "c",
   "audience": "public",
@@ -72,14 +184,15 @@
      }
     ]
    }
-  ]
+  ],
+  "retirado": true
  },
  {
   "slug": "ciberseguridad-esencial",
   "title": "Ciberseguridad esencial",
   "modality": "cisco",
   "hours": 30,
-  "featured": true,
+  "featured": false,
   "glyph": "shield",
   "tone": "c",
   "audience": "public",
@@ -147,7 +260,8 @@
      }
     ]
    }
-  ]
+  ],
+  "retirado": true
  },
  {
   "slug": "python-esencial",
@@ -222,14 +336,15 @@
      }
     ]
    }
-  ]
+  ],
+  "retirado": true
  },
  {
   "slug": "primeros-pasos-con-ia",
   "title": "Primeros pasos con IA",
   "modality": "open",
   "hours": 8,
-  "featured": true,
+  "featured": false,
   "glyph": "spark",
   "tone": "a",
   "audience": "public",
@@ -289,7 +404,8 @@
      }
     ]
    }
-  ]
+  ],
+  "retirado": true
  },
  {
   "slug": "ofimatica-para-el-dia-a-dia",
@@ -356,7 +472,8 @@
      }
     ]
    }
-  ]
+  ],
+  "retirado": true
  },
  {
   "slug": "seguridad-digital-basica",
@@ -419,7 +536,8 @@
      }
     ]
    }
-  ]
+  ],
+  "retirado": true
  },
  {
   "slug": "introduccion-a-la-programacion",
@@ -490,7 +608,8 @@
      }
     ]
    }
-  ]
+  ],
+  "retirado": true
  },
  {
   "slug": "competencia-digital-para-el-empleo",
@@ -561,7 +680,8 @@
      }
     ]
    }
-  ]
+  ],
+  "retirado": true
  },
  {
   "slug": "primer-empleo-digital",
@@ -615,7 +735,8 @@
      }
     ]
    }
-  ]
+  ],
+  "retirado": true
  },
  {
   "slug": "marca-personal-online",
@@ -669,7 +790,8 @@
      }
     ]
    }
-  ]
+  ],
+  "retirado": true
  },
  {
   "slug": "emprendimiento-digital",
@@ -723,6 +845,7 @@
      }
     ]
    }
-  ]
+  ],
+  "retirado": true
  }
 ]

@@ -37,16 +37,18 @@ export function card(c, root, withId, decor = false) {
   const m = MOD[c.modality];
   return `<article class="course"${withId ? ` id="${esc(c.slug)}"` : ''}>` + coverHtml(c) +
     `<div class="body"><span class="tag ${m.cls}">${m.tag}</span><h3>${esc(c.title)}</h3><p>${esc(c.summary)}</p>` +
-    `<ul class="meta"><li>${c.hours} h orientativas</li><li>Certificado en PDF</li></ul>` +
-    `<p class="precio">${m.precio}</p>${decor ? '' : `<a class="btn sm" href="${root}cursos/${esc(c.slug)}.html">Ver detalle</a>`}</div></article>`;
+    `<ul class="meta"><li>${c.hours} h orientativas</li>${c.tipo === 'microcurso' ? '<li>Microcurso</li>' : ''}${c.postbeca ? `<li>PostBeca ${c.postbeca} Pz</li>` : ''}${plazas(c) ? `<li>${plazas(c)} plazas por convocatoria</li>` : '<li>Certificado en PDF</li>'}</ul>` +
+    `<p class="precio">${c.convocatorias?.length ? 'Gratis · plazas limitadas por convocatoria' : m.precio}</p>${decor ? '' : `<a class="btn sm" href="${root}cursos/${esc(c.slug)}.html">Ver detalle</a>`}</div></article>`;
 }
 
 const unidades = (c) => c.modules.reduce((n, m) => n + m.units.length, 0);
+const plazas = (c) => c.convocatorias?.[0]?.plazas || 0;
 const COMO = {
   open: 'Curso abierto y gratuito. Accede con Google o PlacetaID, apúntate y empieza cuando quieras.',
   convenio: 'Curso para grupos de centros con convenio. Necesitas el código de inscripción que te da tu centro o tu instructor. No se te cobra nada en la plataforma: la participación de la entidad se acuerda con PlacetaEDU.',
   cisco: 'Curso preparado con Cisco Networking Academy. Tras tu matrícula, el equipo de PlacetaEDU tramita tu alta en Cisco a mano y verás el estado en tus notificaciones. La matrícula Cisco depende del tipo de curso.'
 };
+const CONVOCATORIA = (c) => `${c.tipo === 'microcurso' ? 'Microcurso' : 'Curso'} gratuito por convocatorias de ${plazas(c)} plazas. Entra con Google o PlacetaID y apúntate a la convocatoria abierta: las plazas se asignan por orden de inscripción. ${c.postbeca ? `Al superarlo puedes recibir una PostBeca de hasta ${c.postbeca} Pz, repartida entre los módulos que apruebes, si tienes PlacetaID y cuenta vinculadas y según el presupuesto del fondo.` : ''} Cada convocatoria tiene su propio certificado.`;
 export function detalle(c, root, otros) {
   const m = MOD[c.modality], n = unidades(c);
   const temario = c.modules.map((mod, i) => `<details class="modulo-d"${i === 0 ? ' open' : ''}><summary><span>Módulo ${i + 1} · ${esc(mod.title)}</span><span class="cuenta">${mod.units.length} unidades</span></summary><ol>${mod.units.map((u) => `<li><span class="k k-${KIND[u.kind]}">${u.kind}</span>${esc(u.title)}</li>`).join('')}</ol></details>`).join('');
@@ -57,7 +59,7 @@ export function detalle(c, root, otros) {
   <p class="migas"><a href="${root}cursos.html">Cursos</a> › ${esc(c.title)}</p>
   <div class="d-cab"><div class="d-cover">${coverHtml(c)}</div>
     <div class="d-info"><span class="tag ${m.cls}">${m.tag}</span><h1>${esc(c.title)}</h1><p class="lead">${esc(c.summary)}</p>
-      <ul class="datos-c"><li><b>${c.hours} h</b><span>Duración orientativa</span></li><li><b>${n}</b><span>Unidades</span></li><li><b>${esc(c.level)}</b><span>Nivel</span></li><li><b>${c.min} / 100</b><span>Nota mínima</span></li></ul>
+      <ul class="datos-c"><li><b>${c.hours} h</b><span>Duración orientativa</span></li><li><b>${n}</b><span>Unidades</span></li><li><b>${esc(c.level)}</b><span>Nivel</span></li><li><b>${c.min} / 100</b><span>Nota mínima</span></li>${plazas(c) ? `<li><b>${plazas(c)}</b><span>Plazas por convocatoria</span></li>` : ''}${c.postbeca ? `<li><b>${c.postbeca} Pz</b><span>PostBeca</span></li>` : ''}</ul>
       <p class="d-cta"><a class="btn main" href="${root}campus.html?curso=${esc(c.slug)}">Empezar el curso</a><a class="btn" href="#temario">Ver el temario</a></p></div></div>
   <div class="d-cuerpo"><article>
     <h2>Sobre este curso</h2><p>${esc(c.description)}</p>
@@ -65,8 +67,8 @@ export function detalle(c, root, otros) {
     <h2 id="temario">Temario</h2><p class="mut">${n} unidades con ${kinds}${c.exam ? ' y un examen final' : ''}.</p>${temario}${c.exam ? '<p class="examen-d"><b>Examen final</b> con medidas contra el fraude y revisión de incidencias.</p>' : ''}
     <h2>Evaluación y certificado</h2><p>Para aprobar necesitas una nota media de al menos <b>${c.min} sobre 100</b>. Tu progreso se muestra ${prog}. Al aprobar, descargas tu certificado en PDF con un código de verificación${c.modality === 'cisco' ? '. El certificado de Cisco lo expide Cisco bajo sus condiciones' : ''}.</p>
     <h2>Requisitos</h2><p>${esc(c.requirements)}</p></article>
-  <aside class="d-lateral"><div class="panel"><h2>Cómo apuntarte</h2><p>${COMO[c.modality]}</p><p><a class="btn main" href="${root}campus.html?curso=${esc(c.slug)}">Acceder</a></p><p class="mut">¿Dudas? Mira el <a href="${root}ayuda/index.html">centro de ayuda</a>.</p></div></aside></div>
-  <h2 class="otros-t">Otros cursos</h2><div class="grid">${otros.map((o) => card(o, root, false)).join('')}</div>
+  <aside class="d-lateral"><div class="panel"><h2>Cómo apuntarte</h2><p>${c.convocatorias?.length ? CONVOCATORIA(c) : COMO[c.modality]}</p><p><a class="btn main" href="${root}campus.html?curso=${esc(c.slug)}">Acceder</a></p><p class="mut">¿Dudas? Mira el <a href="${root}ayuda/index.html">centro de ayuda</a>.</p></div></aside></div>
+  ${otros.length ? `<h2 class="otros-t">Otros cursos</h2><div class="grid">${otros.map((o) => card(o, root, false)).join('')}</div>` : ''}
 </div></section>`;
 }
 
@@ -101,16 +103,18 @@ function parse(raw) {
 
 export function build() {
   const courses = JSON.parse(readFileSync(join(SRC, 'data/courses.json'), 'utf8'));
-  const pub = courses.filter((c) => c.audience === 'public');
+  const pub = courses.filter((c) => c.audience === 'public' && !c.retirado);   // los retirados siguen para certificados y demo, no en el catalogo
   const certs = JSON.parse(readFileSync(join(SRC, 'data/certificados.json'), 'utf8'));
   rmSync(DIST, { recursive: true, force: true });
   for (const d of ['ejemplo', 'covers', 'legal', 'ayuda', 'demo', 'cursos', 'js']) mkdirSync(join(DIST, d), { recursive: true });
-  for (const f of ['css', 'img', 'fonts', 'js', 'embed', 'openapi', 'app', '.well-known']) if (existsSync(join(SRC, f))) cpSync(join(SRC, f), join(DIST, f), { recursive: true });
+  for (const f of ['css', 'img', 'fonts', 'js', 'embed', 'openapi', 'app', '.well-known', 'descargas']) if (existsSync(join(SRC, f))) cpSync(join(SRC, f), join(DIST, f), { recursive: true });
   for (const f of ['_headers', 'robots.txt', 'manifest.webmanifest']) if (existsSync(join(SRC, f))) cpSync(join(SRC, f), join(DIST, f));
 
   // Portadas autonomas (todas, incluidas las exclusivas, que consume la API)
   const roseta = readFileSync(join(SRC, 'img/rosette-edu.png')).toString('base64');
   for (const c of courses) writeFileSync(join(DIST, 'covers', c.slug + '.svg'), coverSvg(c, roseta));
+  // Cada convocatoria (slug-codigo) usa la portada de su curso base; las nuevas que cree administracion caen en la generica del campus.
+  for (const c of courses) for (const v of c.convocatorias || []) writeFileSync(join(DIST, 'covers', `${c.slug}-${v.codigo.toLowerCase()}.svg`), coverSvg(c, roseta));
 
   // Certificados PDF de ejemplo (descargables), uno por certificado de la demostracion
   for (const k of certs) {

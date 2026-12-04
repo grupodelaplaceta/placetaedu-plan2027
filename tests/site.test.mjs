@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build } from '../scripts/build.mjs';
+import { build, coverHtml } from '../scripts/build.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -38,7 +38,7 @@ test('los enlaces internos apuntan a archivos que existen', () => {
 });
 
 test('cada curso publico tiene portada plana con la roseta original y sale en el catalogo', () => {
-  const courses = JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8')).filter((c) => c.audience === 'public');
+  const courses = JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8')).filter((c) => c.audience === 'public' && !c.retirado);
   const cat = html('cursos.html');
   for (const c of courses) {
     assert.ok(cat.includes(`id="${c.slug}"`), c.slug);
@@ -46,7 +46,8 @@ test('cada curso publico tiene portada plana con la roseta original y sale en el
   }
   assert.ok(existsSync(join(DIST, 'img/rosette-edu.png')));
   assert.match(readFileSync(join(DIST, 'css/app.css'), 'utf8'), /rosette-edu\.png/);
-  assert.ok(courses.filter((c) => c.featured).length >= 3);
+  assert.ok(courses.filter((c) => c.featured).length >= 1);
+  for (const c of JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8')).filter((x) => x.retirado)) assert.ok(!cat.includes(`id="${c.slug}"`), `retirado en el catalogo: ${c.slug}`);
 });
 
 test('existen los cinco textos legales y el pie los enlaza', () => {
@@ -121,8 +122,6 @@ test('la aportacion de las entidades no es publica: ni importes ni rango en las 
     const h = html(f);
     assert.ok(!/1 € a 5 €|1 € y 5 €|entre 1 y 5|matrícula simbólica/i.test(h), `${f} muestra la cuota`);
   }
-  assert.match(html('cursos.html'), /Se acuerda con tu centro/);
-  assert.match(html('cursos.html'), /depende del tipo de curso/);
   assert.match(html('legal/condiciones.html'), /donativas/);
   assert.match(html('legal/condiciones.html'), /fines asociativos/);
 });
@@ -183,14 +182,15 @@ test('el js de demostracion no usa innerHTML ni eval', () => {
 
 test('las miniaturas generadas son identicas en catalogo, campus, notificaciones y curso', () => {
   const cat = html('cursos.html'), campus = html('demo/campus.html'), curso = html('demo/curso.html');
-  const cover = (slug) => cat.match(new RegExp(`id="${slug}"[^>]*>(<div class="cover[\\s\\S]*?</span></div>)`))[1];
+  const todos = JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8'));
+  const cover = (slug) => coverHtml(todos.find((c) => c.slug === slug));   // la demo conserva cursos ya retirados del catalogo
   for (const s of ['fundamentos-de-redes', 'primeros-pasos-con-ia', 'seguridad-digital-basica', 'introduccion-a-la-programacion', 'ciberseguridad-esencial']) {
     assert.ok(campus.includes(cover(s)), `campus sin la miniatura de ${s}`);
   }
   assert.ok(curso.includes(cover('fundamentos-de-redes')));
   assert.ok(!/cover chico/.test(campus));
-  const detalle = html('cursos/fundamentos-de-redes.html');
-  assert.ok(detalle.includes(cover('fundamentos-de-redes')), 'el detalle del curso usa otra miniatura');
+  const detalle = html('cursos/presupuestos-excel.html');
+  assert.ok(cat.includes(cover('presupuestos-excel')) && detalle.includes(cover('presupuestos-excel')), 'el detalle del curso usa otra miniatura');
 });
 
 test('interfaz de superficies solidas: sin bordes en tarjetas, paneles, campos ni botones', () => {
@@ -241,8 +241,8 @@ test('el campus muestra la gestion manual de Cisco y la ayuda la explica', () =>
 });
 
 test('cada curso publico tiene pagina de detalle con temario, evaluacion y modalidad', () => {
-  const courses = JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8')).filter((c) => c.audience === 'public');
-  assert.ok(courses.length >= 8);
+  const courses = JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8')).filter((c) => c.audience === 'public' && !c.retirado);
+  assert.ok(courses.length >= 1);
   for (const c of courses) {
     const f = `cursos/${c.slug}.html`;
     assert.ok(pages.includes(f), f);

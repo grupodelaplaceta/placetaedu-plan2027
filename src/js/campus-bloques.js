@@ -66,5 +66,21 @@ export function pintaBloque(b) {
     c.append(h('h4', null, 'Qué entregas'), h('p', null, l.entrega), h('h4', null, 'Cómo se califica')); const k = h('ul'); l.criterios.forEach((t) => k.append(h('li', null, t))); c.append(k);
     return c;
   }
+  if (b.fuentes) {   // recursos externos: se enlazan (no se copian), con titulo, autor y destino visibles
+    const u = h('ul', 'fuentes');
+    for (const f of b.fuentes) {
+      if (!/^https:\/\//.test(f.url || '')) continue;
+      const li = h('li'), a = h('a', null, f.titulo);
+      a.href = f.url; a.target = '_blank'; a.rel = 'noopener noreferrer external';
+      li.append(a, h('span', 'mut', ` · ${f.autor}${f.nota ? ` · ${f.nota}` : ''}`));
+      u.append(li);
+    }
+    return u;
+  }
+  if (b.descarga && /^\/descargas\/[\w.-]+$/.test(b.descarga.href || '')) {
+    const a = h('a', 'btn sm descarga', b.descarga.texto);
+    a.href = b.descarga.href; a.setAttribute('download', '');
+    const c = h('p'); c.append(a); return c;
+  }
   return h('span');
 }

@@ -7,6 +7,7 @@ import { vistaInstructor } from './campus-instructor.js';
 import { vistaAdmin } from './campus-admin.js';
 import { vistaCuenta } from './campus-cuenta.js';
 import { pintaBloque } from './campus-bloques.js';
+import { vistaLaboratorio } from './campus-laboratorio.js';
 
 const $ = (s) => document.querySelector(s);
 function el(tag, props = {}, ...hijos) {
@@ -63,6 +64,8 @@ function tarjeta(c, ...cuerpo) {
   const joven = c?.audience === 'placeta_joven';
   const [texto, cls] = MODALIDAD[c?.modality] || ['Curso', 'tag'];
   const portada = /^[a-z0-9-]{3,80}$/.test(c?.slug || '') ? el('img', { src: `covers/${c.slug}.svg`, alt: '', class: 'portada', loading: 'lazy' }) : null;
+  // Una convocatoria nueva (slug-codigo) sin portada propia usa la de su curso base.
+  if (portada && c.convocatoria) portada.addEventListener('error', () => { const base = c.slug.slice(0, -(String(c.convocatoria).length + 1)); if (!portada.src.endsWith(`/${base}.svg`)) portada.src = `covers/${base}.svg`; }, { once: true });
   portada?.addEventListener('error', () => portada.remove());
   return el('article', { class: 'tarjeta' }, portada, el('div', { class: 'tb' }, joven ? marcaJoven() : el('span', { class: cls, text: texto }), el('h3', { text: c?.title || 'Curso' }), ...cuerpo));
 }
@@ -109,7 +112,8 @@ const VISTAS = {
     caja.append(carrusel);
   },
   async catalogo(caja) {
-    const [cursos, ms, becas] = await Promise.all([client.select('courses', 'status=eq.published&select=id,slug,title,summary,modality,audience,hours&order=title'), matriculas(), cursosConBeca()]);
+    const [cursos, ms, becas] = await Promise.all([client.select('courses', 'status=eq.published&select=id,slug,title,summary,modality,audience,hours,convocatoria,max_seats,inscripcion_hasta,postbeca_prevista&order=title')
+      .catch(() => client.select('courses', 'status=eq.published&select=id,slug,title,summary,modality,audience,hours&order=title')), matriculas(), cursosConBeca()]);   // sin 0028: sin convocatorias
     const mios = new Set(ms.map((m) => m.course_id));
     const cod = el('input', { id: 'codigo', autocomplete: 'off', maxlength: '40' });
     caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Unirme con un código' }), el('label', { for: 'codigo', text: 'Código de inscripción de tu centro' }),
@@ -120,11 +124,19 @@ const VISTAS = {
     const rejilla = el('div', { class: 'rejilla' });
     // El curso de la direccion (?curso=slug) aparece primero.
     const pedido = new URLSearchParams(location.search).get('curso');
-    const abiertos = cursos.filter((c) => c.modality === 'open').sort((a, b) => (b.slug === pedido) - (a.slug === pedido));
+    // El curso pedido o sus convocatorias (slug-codigo) van primero.
+    const es = (c) => !!pedido && (c.slug === pedido || c.slug.startsWith(`${pedido}-`));
+    const abiertos = cursos.filter((c) => c.modality === 'open').sort((a, b) => es(b) - es(a));
+    const plazas = new Map(await Promise.all(abiertos.filter((c) => c.max_seats).map(async (c) => [c.id, await client.rpc('course_seats', { cid: c.id }).catch(() => null)])));
     for (const c of abiertos) {
-      const max = becas.get(c.id);
-      rejilla.append(tarjeta(c, p(c.summary), p(`${c.hours} h orientativas${max ? ` · PostBeca de hasta ${max} Pz` : ''}`, 'mut'),
-        mios.has(c.id) ? enlace('Entrar', `#curso/${c.id}`) : boton('Apuntarme', async () => { await client.rpc('enroll_open_course', { cid: c.id }); location.hash = `curso/${c.id}`; }, 'btn main sm')));
+      const max = becas.get(c.id) || (c.postbeca_prevista ? Number(c.postbeca_prevista) : 0), pl = plazas.get(c.id);
+      const cerrada = c.inscripcion_hasta && Date.parse(c.inscripcion_hasta) < Date.now(), llena = pl && pl.libres <= 0;
+      const datos = [`${c.hours} h orientativas`, max ? `PostBeca de hasta ${max} Pz` : '', pl ? `${pl.libres} de ${pl.max} plazas libres` : '',
+        c.inscripcion_hasta && !cerrada ? `inscripción hasta el ${fecha(c.inscripcion_hasta)}` : ''].filter(Boolean).join(' · ');
+      rejilla.append(tarjeta(c, p(c.summary), p(datos, 'mut'),
+        mios.has(c.id) ? enlace('Entrar', `#curso/${c.id}`)
+          : cerrada ? p('Inscripción cerrada', 'chip') : llena ? p('Convocatoria completa', 'chip')
+          : boton('Apuntarme', async () => { await client.rpc('enroll_open_course', { cid: c.id }); location.hash = `curso/${c.id}`; }, 'btn main sm')));
     }
     caja.append(rejilla);
     if (!abiertos.length) caja.append(p('Ahora mismo no hay cursos abiertos.'));
@@ -172,6 +184,10 @@ const VISTAS = {
     else {
       for (const b of a.content?.bloques || []) cuerpo.append(pintaBloque(b));
       if (!a.content?.bloques?.length) cuerpo.append(p('El contenido de esta unidad todavía se está preparando.', 'aviso'));
+      else if (a.content?.autocorreccion) {   // laboratorio corregido en el servidor: se puede volver a entregar para subir nota
+        if (d.hechas.has(a.id)) cuerpo.append(p('Laboratorio superado ✓ Puedes volver a entregarlo para mejorar tu nota.', 'res ok'));
+        vistaLaboratorio(cuerpo, a, { el, p, client, yo, alTerminar: async () => { liquida(); await pinta(); } });
+      }
       else if (d.hechas.has(a.id)) cuerpo.append(p('Unidad completada ✓', 'res ok'));
       else if (a.graded) cuerpo.append(p('Esta actividad la califica tu instructor.', 'mut'));
       else cuerpo.append(boton('Marcar como hecha', async () => { await client.insert('activity_progress', { user_id: yo.id, activity_id: a.id }); liquida(); await pinta(); }, 'btn main sm'));

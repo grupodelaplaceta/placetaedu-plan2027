@@ -18,6 +18,7 @@ export function contenidosSql(courses, contenidos) {
     if (!c) throw new Error('Curso desconocido: ' + k.curso);
     const curso = `(select id from public.courses where slug = ${q(c.slug)})`;
     const evaluables = c.modules.flatMap((m) => m.units).filter((u) => u.kind === 'Cuestionario').length;
+    const conPeso = Object.values(k.unidades).some((d) => d.peso != null);
     const usadas = new Set(); let pos = 0;
     c.modules.forEach((m, mi) => {
       const mid = uuid(`${c.slug}/m${mi}`);
@@ -28,7 +29,11 @@ export function contenidosSql(courses, contenidos) {
         usadas.add(u.title);
         const quiz = u.kind === 'Cuestionario', aid = uuid(`${c.slug}/a${pos}`);
         if (quiz !== Boolean(d.preguntas?.length) || (!quiz && !d.bloques?.length)) throw new Error(`Contenido incompatible con el tipo de «${u.title}»`);
-        out.push(`insert into public.activities (id, course_id, module_id, position, kind, title, content, graded, weight) values ('${aid}', ${curso}, '${mid}', ${pos}, '${KIND[u.kind]}', ${q(u.title)}, ${j(quiz ? {} : { bloques: d.bloques })}, ${quiz}, ${quiz ? (100 / evaluables).toFixed(2) : 0}) on conflict (id) do update set title = excluded.title, content = excluded.content, graded = excluded.graded, weight = excluded.weight;`);
+        if (d.autocorreccion && u.kind !== 'Laboratorio') throw new Error(`Solo un laboratorio se corrige automaticamente: «${u.title}»`);
+        // Con pesos en el contenido (por ejemplo 10/15/15/40/20), se usan tal cual; si no, los cuestionarios se reparten 100.
+        const calificada = quiz || Boolean(d.autocorreccion), peso = conPeso ? (d.peso ?? 0) : quiz ? Number((100 / evaluables).toFixed(2)) : 0;
+        const contenido = quiz ? {} : { ...(d.autocorreccion ? { autocorreccion: d.autocorreccion } : {}), bloques: d.bloques };
+        out.push(`insert into public.activities (id, course_id, module_id, position, kind, title, content, graded, weight, min_score) values ('${aid}', ${curso}, '${mid}', ${pos}, '${KIND[u.kind]}', ${q(u.title)}, ${j(contenido)}, ${calificada}, ${peso}, ${d.minimo ?? 'null'}) on conflict (id) do update set title = excluded.title, content = excluded.content, graded = excluded.graded, weight = excluded.weight, min_score = excluded.min_score;`);
         (d.preguntas || []).forEach((p, i) => {
           if (!(p.ok >= 0 && p.ok < p.o.length)) throw new Error('Respuesta fuera de rango: ' + p.q);
           const qid = uuid(`${c.slug}/a${pos}/q${i}`), ids = p.o.map((_, n) => 'abcdef'[n]);
@@ -40,6 +45,14 @@ export function contenidosSql(courses, contenidos) {
     });
     const sobran = Object.keys(k.unidades).filter((t) => !usadas.has(t));
     if (sobran.length) throw new Error('Contenido sin unidad en el temario: ' + sobran.join(', '));
+    if (conPeso) {
+      const total = Object.values(k.unidades).reduce((s, d) => s + (d.peso ?? 0), 0);
+      if (Math.abs(total - 100) > 0.01) throw new Error(`Los pesos de ${c.slug} suman ${total}, no 100`);
+    }
+    // Convocatorias del curso base: se crean una vez (copian el contenido de ese momento) y luego las gestiona administracion.
+    for (const v of c.convocatorias || []) {
+      out.push(`do $$ begin if not exists (select 1 from public.courses where convocatoria_de = ${curso} and lower(convocatoria) = lower(${q(v.codigo)})) then perform public.convocatoria_crea(${curso}, ${q(v.codigo)}, ${v.plazas}, ${v.hasta ? q(v.hasta) : 'null'}, ${c.postbeca ?? 'null'}); end if; end $$;`);
+    }
   }
   return out.concat('commit;', '').join('\n');
 }

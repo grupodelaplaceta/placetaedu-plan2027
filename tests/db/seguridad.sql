@@ -17,6 +17,8 @@ insert into public.courses (id, slug, title, summary, modality, status, owner_id
   ('10000000-0000-0000-0000-000000000001', 'curso-prueba', 'Curso de prueba', 's', 'open', 'published', '00000000-0000-0000-0000-00000000000b'),
   ('10000000-0000-0000-0000-000000000002', 'curso-ajeno', 'Curso ajeno', 's', 'cisco', 'published', null),
   ('10000000-0000-0000-0000-000000000003', 'sin-notas', 'Sin evaluables', 's', 'open', 'published', null);
+-- Los cursos retirados del catalogo (0028) siguen sirviendo como datos de prueba: se vuelven a publicar solo aqui.
+update public.courses set status = 'published' where status = 'archived' and owner_id is null;
 insert into public.activities (id, course_id, position, kind, title, graded, weight, min_score) values
   ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 0, 'quiz', 'Test', true, 50, 40),
   ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 1, 'lab', 'Lab', true, 50, null),
@@ -577,4 +579,63 @@ set role authenticated;
 select set_config('request.jwt.claims', '{"role":"authenticated","sub":"00000000-0000-0000-0000-000000000133"}', false);
 select t_ok(my_cuenta_joven() = 'PZ••77', 've su cuenta Joven oculta');
 select t_ok(t_falla($q$select postbeca_iban((select id from m))$q$), 'no lee ibanes');
+reset role;
+
+-- 0028: convocatorias (copias del curso base con plazas, plazo y PostBeca), alta con limite y laboratorio corregido en servidor
+create temp table cb as select id from courses where slug = 'presupuestos-excel';
+create temp table cv as select id from courses where convocatoria_de = (select id from cb) and convocatoria = '1';
+select t_ok((select status = 'draft' from courses where id = (select id from cb)), 'el curso base queda en borrador');
+select t_ok((select max_seats = 10 and status = 'published' and postbeca_prevista = 100 and title like '%Convocatoria 1' from courses where id = (select id from cv)), 'la convocatoria 1 tiene 10 plazas, PostBeca 100 y esta publicada');
+select t_ok((select count(*) from activities where course_id = (select id from cv)) = (select count(*) from activities where course_id = (select id from cb)) and (select count(*) from modules where course_id = (select id from cv)) = 4, 'copia modulos y unidades');
+select t_ok((select count(*) from quiz_answer_keys k join quiz_questions q on q.id = k.question_id join activities a on a.id = q.activity_id where a.course_id = (select id from cv))
+  = (select count(*) from quiz_answer_keys k join quiz_questions q on q.id = k.question_id join activities a on a.id = q.activity_id where a.course_id = (select id from cb)), 'copia preguntas y claves');
+select t_ok((select count(*) = 0 from activities a join modules m on m.id = a.module_id where a.course_id = (select id from cv) and m.course_id <> a.course_id), 'cada unidad cuelga de un modulo de su convocatoria');
+select t_ok((select count(*) = 1 from activities where course_id = (select id from cv) and graded and content ->> 'autocorreccion' = 'LAB-EXC-01' and weight = 40 and min_score = 50), 'el laboratorio se corrige solo, pesa 40 y pide 50');
+select t_ok((select sum(weight) = 100 from activities where course_id = (select id from cv)), 'los pesos suman 100');
+create temp table lab as select id from activities where course_id = (select id from cv) and content ? 'autocorreccion';
+insert into public.users (id, email) select ('00000000-0000-0000-0000-0000000e00' || lpad(g::text, 2, '0'))::uuid, 'plaza' || g || '@ejemplo.org' from generate_series(1, 12) g;
+insert into public.registrations (user_id, first_name, last_name, birth_date) select id, 'Plaza', 'De Prueba', date '2000-01-01' from public.users where email like 'plaza%';
+insert into public.user_roles values ('00000000-0000-0000-0000-0000000e0012', 'admin');
+grant select on cb, cv, lab to authenticated, service_role;
+set role authenticated;
+select t_como('00000000-0000-0000-0000-0000000e0001');
+select t_ok(enroll_open_course((select id from cb)) is null, 'el curso base no admite matriculas');
+do $$ begin for g in 1..10 loop perform t_como(('00000000-0000-0000-0000-0000000e00' || lpad(g::text, 2, '0'))::uuid); perform enroll_open_course((select id from cv)); end loop; end $$;
+select t_como('00000000-0000-0000-0000-0000000e0011');
+select t_ok(t_falla($q$select enroll_open_course((select id from cv))$q$), 'la plaza 11 no entra: convocatoria completa');
+select t_ok((select (course_seats((select id from cv)) ->> 'libres')::int = 0), 'quedan 0 plazas');
+select t_como('00000000-0000-0000-0000-0000000e0001');
+select t_ok(not t_falla($q$select enroll_open_course((select id from cv))$q$), 'quien ya tiene plaza puede volver a entrar');
+select t_ok(t_falla($q$select admin_crea_convocatoria((select id from cb), '2', 5, null, null)$q$), 'solo administracion crea convocatorias');
+select t_como('00000000-0000-0000-0000-0000000e0012', '{"aal":"aal2"}');
+select t_ok(admin_crea_convocatoria((select id from cb), '2', 5, now() - interval '1 minute', 80) is not null, 'administracion crea la convocatoria 2');
+select t_ok(t_falla($q$select admin_crea_convocatoria((select id from cb), '2', 5, null, null)$q$), 'no repite codigo');
+select t_ok(t_falla($q$select admin_crea_convocatoria((select id from cv), '3', 5, null, null)$q$), 'una convocatoria no es curso base');
+select t_ok(t_falla($q$select admin_ajusta_convocatoria((select id from cv), 9, null)$q$), 'no baja plazas por debajo de las ocupadas');
+select admin_ajusta_convocatoria((select id from cv), 11, null);
+select t_ok((select count(*) = 2 from admin_convocatorias() where base = (select id from cb)), 'lista las convocatorias');
+select t_como('00000000-0000-0000-0000-0000000e0011');
+select t_ok(t_falla($q$select enroll_open_course((select id from courses where convocatoria_de = (select id from cb) and convocatoria = '2'))$q$), 'con la inscripcion cerrada no entra');
+select t_ok(enroll_open_course((select id from cv)) is not null, 'al ampliar plazas entra la 11');
+select t_ok(t_falla($q$select lab_xlsx_registra(repeat('1', 64), (select id from lab), 100, '[]', repeat('a', 64))$q$), 'un cliente no registra notas de laboratorio');
+select t_ok(t_falla($q$insert into activity_progress (user_id, activity_id) values (auth.uid(), (select id from lab))$q$), 'el laboratorio no se marca como hecho a mano');
+reset role;
+insert into public.sessions (token_hash, user_id, expires_at) values (repeat('1', 64), '00000000-0000-0000-0000-0000000e0001', now() + interval '1 hour'),
+  (repeat('2', 64), '00000000-0000-0000-0000-0000000e0002', now() + interval '1 hour'), (repeat('3', 64), '00000000-0000-0000-0000-0000000e0012', now() + interval '1 hour');
+select set_config('request.jwt.claims', '{"role":"service_role"}', false);
+set role service_role;
+select t_ok(lab_xlsx_contexto(repeat('1', 64), (select id from lab)) = 'LAB-EXC-01', 'la API sabe que corrector usar');
+select t_ok(t_falla($q$select lab_xlsx_contexto(repeat('3', 64), (select id from lab))$q$), 'sin matricula no se entrega');
+select t_ok(t_falla($q$select lab_xlsx_contexto(repeat('1', 64), (select id from activities where course_id = (select id from cv) and kind = 'theory' limit 1))$q$), 'solo actividades con correccion automatica');
+select t_ok((lab_xlsx_registra(repeat('1', 64), (select id from lab), 40, '[]', repeat('b', 64)) ->> 'passed')::boolean is false, 'con 40 no supera');
+select t_ok((lab_xlsx_registra(repeat('1', 64), (select id from lab), 82.5, '[{"id":"hojas"}]', repeat('a', 64)) ->> 'passed')::boolean, 'con 82,5 supera');
+select t_ok((lab_xlsx_registra(repeat('1', 64), (select id from lab), 60, '[]', repeat('c', 64)) ->> 'passed')::boolean, 'otra entrega peor');
+select t_ok((lab_xlsx_registra(repeat('2', 64), (select id from lab), 100, '[]', repeat('a', 64)) ->> 'copia')::boolean, 'el mismo archivo de otra persona es copia');
+reset role;
+select t_ok((select score = 82.5 from activity_progress where user_id = '00000000-0000-0000-0000-0000000e0001' and activity_id = (select id from lab)), 'se conserva la mejor nota');
+select t_ok((select count(*) = 0 from activity_progress where user_id = '00000000-0000-0000-0000-0000000e0002' and activity_id = (select id from lab)), 'la copia no cuenta');
+select t_ok((select count(*) = 1 from audit_log where action = 'lab.copia'), 'la copia queda registrada para revisarla');
+set role authenticated;
+select t_como('00000000-0000-0000-0000-0000000e0002');
+select t_ok((select count(*) = 1 from lab_xlsx_attempts), 'cada persona ve solo sus entregas');
 reset role;

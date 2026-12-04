@@ -3,6 +3,9 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 
+- **Convocatorias** (`0028_curso_excel.sql`, propuesta, ADR 0006): cada edición de un curso es una copia publicada con sus plazas, fecha límite de inscripción y fondo de PostBeca; matrículas, notas y certificados no se mezclan. Administración → **Convocatorias** para crearlas, ampliar plazas o cerrar la inscripción.
+- Nuevo microcurso **Cómo crear presupuestos en Excel** (EXC-01): 4 módulos, ejercicios autocorregidos (10/15/15), laboratorio LAB-EXC-01 (40) y test final (20); PostBeca de 100 Pz; convocatoria 1 con 10 plazas. Fuentes (Microsoft Support y LibreOffice) enlazadas con autoría y avisos de marcas. Se retiran (archivan) los 11 cursos anteriores.
+- **LAB-EXC-01 corregido en el servidor** (`/api/laboratorio`): recalcula el libro .xlsx, exige fórmulas que respondan a cambios de datos, rúbrica de 100 puntos con comentarios, mejor nota, 20 entregas al día y detección de archivos copiados. Plantilla en `/descargas/LAB-EXC-01_plantilla.xlsx`.
 - Despliegue: las 6 rutas de `/api/auth/*` se sirven desde una sola función (`api/auth.mjs` + reescritura) para caber en el límite de 12 funciones del plan Hobby de Vercel. Las URLs no cambian. Test que impide volver a superar el límite.
 - Catálogo y portada: portadas más bajas en móvil (menos scroll), contraste AA en la etiqueta de cuestionario y encabezados en orden.
 - Administración → **Curso con IA** (sistema DEVAI): se describe el curso en un prompt y se genera teoría, vídeo (guion), diagramas, laboratorios, cuestionarios y examen. Validación estricta, vista previa y guardado como **borrador** (nunca publica). También admite pegar JSON de otra IA. Requiere `ANTHROPIC_API_KEY` y `0027_cursos_ia.sql` (propuesta, sin aplicar ni probar en Postgres).

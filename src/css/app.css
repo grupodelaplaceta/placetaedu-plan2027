@@ -484,3 +484,13 @@ tr.nuevo td{background:#fff1c4}code{background:var(--soft);padding:1px 6px;borde
 
 /* Móvil: portadas de curso más bajas para ver más cursos sin tanto scroll */
 @media (max-width:600px){.grid .course .cover{aspect-ratio:12/5}.grid .course .cover .glyph{width:24%}.grid .course .body{padding:16px 18px 20px}}
+
+/* Laboratorio corregido automaticamente: entrega, informe por criterios y fuentes enlazadas */
+.entrega-lab{margin-top:18px}.entrega-lab .subida{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.entrega-lab .subida label{flex-basis:100%;font-weight:700}
+.informe-lab .tabla-wrap{overflow-x:auto}
+.rubrica,.tabla-wrap .rubrica{width:100%;min-width:0;table-layout:fixed}.rubrica th,.rubrica td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+.rubrica th:nth-child(1){width:32%}.rubrica th:nth-child(2){width:14%}
+.rubrica tr.ok td:nth-child(2){color:var(--ok);font-weight:700}.rubrica tr.mal td:nth-child(2){color:#a1261b;font-weight:700}
+.hist-lab{margin-top:10px}
+.fuentes{padding-left:1.2em}.fuentes li{margin:6px 0}.fuentes a{font-weight:700}
+@media (max-width:600px){.rubrica,.rubrica tbody,.rubrica tr,.rubrica td{display:block;width:auto}.rubrica tr:first-child{display:none}.rubrica tr{padding:8px 0;border-bottom:1px solid var(--line)}.rubrica td:nth-child(2)::before{content:"Puntos: "}}
