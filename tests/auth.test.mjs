@@ -2,9 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac, generateKeyPairSync, verify, createHash } from 'node:crypto';
 import { firmaToken, sha256 } from '../api/_lib/auth/comun.mjs';
-import { handle as google } from '../api/auth/google.mjs';
-import { handle as callback } from '../api/auth/callback.mjs';
-import { handle as sesion } from '../api/auth/sesion.mjs';
+import { handle as google } from '../api/_lib/rutas/auth/google.mjs';
+import { handle as callback } from '../api/_lib/rutas/auth/callback.mjs';
+import { handle as sesion } from '../api/_lib/rutas/auth/sesion.mjs';
 
 const SITE = 'https://edu.example.org', UID = '123e4567-e89b-12d3-a456-426614174000';
 const ENV = { PUBLIC_SITE_URL: SITE, GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'sec', PUBLIC_SUPABASE_URL: 'https://abc.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'srv', SUPABASE_JWT_SECRET: 'x'.repeat(40) };

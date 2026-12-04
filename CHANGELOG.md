@@ -3,6 +3,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 
+- Despliegue: las 6 rutas de `/api/auth/*` se sirven desde una sola función (`api/auth.mjs` + reescritura) para caber en el límite de 12 funciones del plan Hobby de Vercel. Las URLs no cambian. Test que impide volver a superar el límite.
 - Catálogo y portada: portadas más bajas en móvil (menos scroll), contraste AA en la etiqueta de cuestionario y encabezados en orden.
 - Administración → **Curso con IA** (sistema DEVAI): se describe el curso en un prompt y se genera teoría, vídeo (guion), diagramas, laboratorios, cuestionarios y examen. Validación estricta, vista previa y guardado como **borrador** (nunca publica). También admite pegar JSON de otra IA. Requiere `ANTHROPIC_API_KEY` y `0027_cursos_ia.sql` (propuesta, sin aplicar ni probar en Postgres).
 - Pantalla del curso en el campus: índice a la izquierda con unidad actual y completadas, cabecera con progreso, botones Anterior y Siguiente (la pantalla vuelve arriba al cambiar de unidad) y, en móvil, la unidad antes que el índice. Cuestionarios en tarjetas.

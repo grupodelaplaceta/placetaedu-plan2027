@@ -1,5 +1,5 @@
 // GET /api/auth/sesion: devuelve la persona y un token corto. POST: cierra la sesion (solo desde el propio sitio).
-import { SEGUNDOS_TOKEN, azar, configurado, cookie, firmaToken, json, leeCookie, rpc, sha256, sitio } from '../_lib/auth/comun.mjs';
+import { SEGUNDOS_TOKEN, azar, configurado, cookie, firmaToken, json, leeCookie, rpc, sha256, sitio } from '../../auth/comun.mjs';
 
 // Acceso para la revision de Google Play (pulsacion larga en la app): cuenta de prueba de estudiante, sin contrasena.
 // Solo existe mientras REVISION_HASTA (AAAA-MM-DD) no haya pasado. Quien conozca el gesto puede entrar en esa cuenta:

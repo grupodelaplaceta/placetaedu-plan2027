@@ -1,8 +1,8 @@
 // GET /api/auth/google: inicia el acceso con Google (codigo de autorizacion + PKCE + state + nonce).
 import { createHash } from 'node:crypto';
-import { azar, configurado, cookie, json, redirige, sitio } from '../_lib/auth/comun.mjs';
+import { azar, configurado, cookie, json, redirige, sitio } from '../../auth/comun.mjs';
 
-import { RETO } from '../_lib/auth/app.mjs';
+import { RETO } from '../../auth/app.mjs';
 
 export async function handle(request, env = process.env) {
   if (request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405);

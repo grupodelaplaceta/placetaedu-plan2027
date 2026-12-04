@@ -1,7 +1,7 @@
 // GET /api/auth/placetaid/callback: canjea el codigo de PlacetaID v27 en el servidor y vincula el DIP o abre sesion.
 // Solo vale lo que responde PlacetaID al canje; cualquier otro dato de la direccion se ignora.
-import { HORAS_SESION, azar, cookie, json, leeCookie, redirige, rpc, sha256, sitio } from '../../_lib/auth/comun.mjs';
-import { DIP, SIN_TOKEN, guarda, hayPlacetaId, llama, sesionDe, urlAcceso } from '../../_lib/placeta/comun.mjs';
+import { HORAS_SESION, azar, cookie, json, leeCookie, redirige, rpc, sha256, sitio } from '../../../auth/comun.mjs';
+import { DIP, SIN_TOKEN, guarda, hayPlacetaId, llama, sesionDe, urlAcceso } from '../../../placeta/comun.mjs';
 
 export async function handle(request, env = process.env, fetchImpl = globalThis.fetch, ahora = Date.now) {
   if (request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405);

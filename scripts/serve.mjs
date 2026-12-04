@@ -4,12 +4,12 @@ import { readFile } from 'node:fs/promises';
 import { join, dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { handle } from '../api/pathways.mjs';
-import { handle as google } from '../api/auth/google.mjs';
-import { handle as callback } from '../api/auth/callback.mjs';
-import { handle as sesion } from '../api/auth/sesion.mjs';
-import { handle as mfa } from '../api/auth/mfa.mjs';
-import { handle as placetaid } from '../api/auth/placetaid.mjs';
-import { handle as placetaidVuelta } from '../api/auth/placetaid/callback.mjs';
+import { handle as google } from '../api/_lib/rutas/auth/google.mjs';
+import { handle as callback } from '../api/_lib/rutas/auth/callback.mjs';
+import { handle as sesion } from '../api/_lib/rutas/auth/sesion.mjs';
+import { handle as mfa } from '../api/_lib/rutas/auth/mfa.mjs';
+import { handle as placetaid } from '../api/_lib/rutas/auth/placetaid.mjs';
+import { handle as placetaidVuelta } from '../api/_lib/rutas/auth/placetaid/callback.mjs';
 import { handle as cuenta } from '../api/cuenta.mjs';
 import { handle as postbecas } from '../api/postbecas.mjs';
 

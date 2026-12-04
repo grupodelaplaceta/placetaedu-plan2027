@@ -1,6 +1,6 @@
 // GET /api/auth/callback: canjea el codigo, comprueba la identidad y abre la sesion.
-import { RETO, abre, paginaVuelta, sella } from '../_lib/auth/app.mjs';
-import { HORAS_SESION, azar, configurado, cookie, json, leeCookie, redirige, rpc, sha256, sitio } from '../_lib/auth/comun.mjs';
+import { RETO, abre, paginaVuelta, sella } from '../../auth/app.mjs';
+import { HORAS_SESION, azar, configurado, cookie, json, leeCookie, redirige, rpc, sha256, sitio } from '../../auth/comun.mjs';
 
 // El id_token llega directamente de Google por TLS a cambio del secreto del cliente; aun asi se validan sus datos.
 export function identidad(idToken, { clientId, nonce, ahora = Date.now() }) {

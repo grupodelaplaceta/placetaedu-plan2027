@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { base32, codigo, comprueba, cifra, descifra } from '../api/_lib/auth/totp.mjs';
-import { handle as mfa } from '../api/auth/mfa.mjs';
-import { handle as sesion } from '../api/auth/sesion.mjs';
+import { handle as mfa } from '../api/_lib/rutas/auth/mfa.mjs';
+import { handle as sesion } from '../api/_lib/rutas/auth/sesion.mjs';
 import { actualizacion, completa } from '../scripts/gen-compartida.mjs';
 
 const SITE = 'https://edu.example.org', UID = '123e4567-e89b-12d3-a456-426614174000';

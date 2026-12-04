@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { handle as google } from '../api/auth/google.mjs';
-import { handle as callback } from '../api/auth/callback.mjs';
+import { handle as google } from '../api/_lib/rutas/auth/google.mjs';
+import { handle as callback } from '../api/_lib/rutas/auth/callback.mjs';
 
-import { handle as sesionApi } from '../api/auth/sesion.mjs';
+import { handle as sesionApi } from '../api/_lib/rutas/auth/sesion.mjs';
 
 const SITE = 'https://edu.example.org';
 const ENV = { PUBLIC_SITE_URL: SITE, GOOGLE_CLIENT_ID: 'cid', GOOGLE_CLIENT_SECRET: 'sec', PUBLIC_SUPABASE_URL: 'https://abc.supabase.co', SUPABASE_SERVICE_ROLE_KEY: 'srv', SUPABASE_JWT_SECRET: 'x'.repeat(40) };

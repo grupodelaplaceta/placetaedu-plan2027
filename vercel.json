@@ -111,6 +111,7 @@
     }
   ],
   "rewrites": [
+    { "source": "/api/auth/:ruta*", "destination": "/api/auth?ruta=:ruta*" },
     { "source": "/img/miniaturas/:archivo", "destination": "/img/miniaturas/generica.png" },
     {
       "source": "/pathways",

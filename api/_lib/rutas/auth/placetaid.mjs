@@ -1,6 +1,6 @@
 // GET /api/auth/placetaid[?modo=vincular]: envia a la pasarela de PlacetaID (con state ligado a este navegador).
-import { azar, cookie, json, redirige, sitio } from '../_lib/auth/comun.mjs';
-import { hayPlacetaId, sesionDe, urlAcceso } from '../_lib/placeta/comun.mjs';
+import { azar, cookie, json, redirige, sitio } from '../../auth/comun.mjs';
+import { hayPlacetaId, sesionDe, urlAcceso } from '../../placeta/comun.mjs';
 
 export async function handle(request, env = process.env) {
   if (request.method !== 'GET') return json({ error: 'method_not_allowed' }, 405);

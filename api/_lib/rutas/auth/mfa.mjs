@@ -2,8 +2,8 @@
 //   { "accion": "iniciar" }                       genera la clave (si aun no hay una confirmada)
 //   { "accion": "verificar", "codigo": "123456" } valida el codigo y eleva la sesion durante 1 hora
 import { randomBytes } from 'node:crypto';
-import { configurado, json, leeCookie, rpc, sha256, sitio } from '../_lib/auth/comun.mjs';
-import { base32, cifra, comprueba, descifra, mfaConfigurado } from '../_lib/auth/totp.mjs';
+import { configurado, json, leeCookie, rpc, sha256, sitio } from '../../auth/comun.mjs';
+import { base32, cifra, comprueba, descifra, mfaConfigurado } from '../../auth/totp.mjs';
 
 export async function handle(request, env = process.env, fetchImpl = globalThis.fetch, ahora = Date.now) {
   if (request.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);

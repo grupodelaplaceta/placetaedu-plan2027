@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { handle as inicio } from '../api/auth/placetaid.mjs';
-import { handle as vuelta } from '../api/auth/placetaid/callback.mjs';
+import { handle as inicio } from '../api/_lib/rutas/auth/placetaid.mjs';
+import { handle as vuelta } from '../api/_lib/rutas/auth/placetaid/callback.mjs';
 import { handle as cuenta } from '../api/cuenta.mjs';
 import { handle as postbecas, sincroniza, viernesSiguiente } from '../api/postbecas.mjs';
 import { handle as diario } from '../api/cron/postbecas.mjs';
