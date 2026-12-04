@@ -4526,6 +4526,15 @@ revoke execute on function placetaedu.email_set_news(uuid, boolean), placetaedu.
 grant execute on function placetaedu.auth_selector_set(text, text, boolean), placetaedu.auth_account_save(text, text, text, text, text) to edu_server;
 revoke execute on function placetaedu.auth_selector_set(text, text, boolean), placetaedu.auth_account_save(text, text, text, text, text) from edu_user;
 
+grant execute on function placetaedu.curso_ia_actor(text), placetaedu.curso_ia_cuota(text), placetaedu.curso_ia_guarda(text, jsonb) to edu_server;
+revoke execute on function placetaedu.curso_ia_actor(text), placetaedu.curso_ia_cuota(text), placetaedu.curso_ia_guarda(text, jsonb) from edu_user;
+
+grant execute on function placetaedu.lab_contexto(text, uuid), placetaedu.lab_registra(text, uuid, numeric, jsonb, text) to edu_server;
+revoke execute on function placetaedu.lab_contexto(text, uuid), placetaedu.lab_registra(text, uuid, numeric, jsonb, text) from edu_user;
+
+grant execute on function placetaedu.support_escalate() to edu_server;
+revoke execute on function placetaedu.support_escalate() from edu_user;
+
 revoke execute on function placetaedu.auth_google_login(text, text, text, text, int), placetaedu.auth_session(text), placetaedu.auth_logout(text),
   placetaedu.enqueue_inactivity_reminders(int, int), placetaedu.claim_email_batch(int, int, int), placetaedu.email_requeue_stuck(),
   placetaedu.email_mark(uuid, text, text), placetaedu.email_release(uuid, timestamptz), placetaedu.email_set_reminders(uuid, boolean) from edu_user;

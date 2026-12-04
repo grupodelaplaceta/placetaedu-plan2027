@@ -3,6 +3,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 
+- SQL listo para Supabase: `supabase/aplicar-0027-0029.sql` (esquema public, todo o nada) y, para la base compartida, `actualizar-0027`/`0028`/`0029`, `actualizar-todo.sql` hasta 0029 y `actualizar-contenidos.sql`.
 - **PostBeca solo con PlacetaID**: sin PlacetaID vinculado (o sin entrar con él) no se muestran importes ni condiciones de PostBeca en el campus, en los contenidos ni en la web pública; en su lugar, la invitación «¿Formas parte de Grupo de La Placeta? Podrías ganar Placetas» con el aviso legal y enlace a Condiciones de uso, apartado 4. El menú pasa a «PlacetaID». Los vouchers ya ganados se siguen mostrando a su titular.
 - Interfaz: en el curso, la invitación, Cisco opcional y Soporte van en una fila bajo el contenido; tablas de teoría ajustadas al ancho; los cursos propios con Cisco opcional se etiquetan «Incluye Cisco».
 - **Soporte al estudiante** (`0029_soporte_cisco.sql`, propuesta, ADR 0007): chat por curso; administración responde desde Administración → **Soporte** (aviso en el campus y por correo) y recibe un correo si un mensaje lleva más de 24 h sin respuesta.

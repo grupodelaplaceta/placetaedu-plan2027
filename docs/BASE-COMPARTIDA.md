@@ -27,4 +27,9 @@ Sin logos de centros (usarían `storage`): los certificados salen sin logo. Las 
 `npm run test:db:compartida` en un PostgreSQL desechable con tablas ajenas simuladas. No cubre la API de Supabase ni la admisión de los roles propios por su pasarela.
 
 ## Actualización 0012 (panel de administración)
-En una instalación ya hecha, tras una copia de seguridad, ejecutar en el SQL Editor `supabase/compartida/actualizar-todo.sql`: aplica solo lo que falte de `0012`–`0026`, se puede repetir y es todo o nada. Los archivos `actualizar-00NN.sql` sueltos hacen lo mismo paso a paso. Ver [ACCESO.md](ACCESO.md) y [POSTBECAS.md](POSTBECAS.md).
+En una instalación ya hecha, tras una copia de seguridad, ejecutar en el SQL Editor `supabase/compartida/actualizar-todo.sql`: aplica solo lo que falte de `0012`–`0029`, se puede repetir y es todo o nada. Los archivos `actualizar-00NN.sql` sueltos hacen lo mismo paso a paso. Ver [ACCESO.md](ACCESO.md) y [POSTBECAS.md](POSTBECAS.md).
+
+## Actualización 0027–0029 y cursos nuevos
+- Esquema **public** (Supabase estándar): `supabase/aplicar-0027-0029.sql` aplica 0027, 0028 y 0029 y después los cursos y contenidos, en una sola transacción. Exige estar en 0026 y no se aplica dos veces.
+- Esquema **placetaedu** (compartida): `actualizar-todo.sql` (hasta 0029) y después `actualizar-contenidos.sql` (se puede repetir).
+- Probado en PostgreSQL 16 desechable partiendo de una base en 0026 con los cursos anteriores (`test-db-compartida.sh actualizacion` y una prueba equivalente en public).

@@ -2008,4 +2008,569 @@ $q0026$;
   else raise notice '0026 ya estaba aplicada';
   end if;
 end $m0026$;
+-- ===== 0027 (cursos con IA)
+do $m0027$ begin
+  if to_regclass('placetaedu.curso_ia_usos') is null then
+    execute $q0027$
+set local search_path = placetaedu, extensions;
+-- PlacetaEDU · cursos nuevos con IA: la API valida el curso y esta funcion lo crea como BORRADOR de forma atomica.
+-- ESTADO: pendiente de aprobacion (docs/decisions/0006), sin aplicar en Supabase; revisar y probar en PostgreSQL desechable.
+-- Reversion: 0027_cursos_ia.down.sql. Solo la usa el servidor (edu_server); quien llama se identifica con el hash de su sesion.
+
+create table placetaedu.curso_ia_usos (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references placetaedu.users (id) on delete cascade,
+  at timestamptz not null default now()
+);
+create index on placetaedu.curso_ia_usos (user_id, at);
+alter table placetaedu.curso_ia_usos enable row level security;   -- sin politicas: solo edu_server
+
+-- Quien puede crear cursos: administracion con segundo factor, o instructores. Devuelve su id o nulo.
+create function placetaedu.curso_ia_actor(hash text) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare uid uuid;
+begin
+  if coalesce(placetaedu.role(), '') <> 'edu_server' then raise exception 'Solo servidor' using errcode = '42501'; end if;
+  select s.user_id into uid from placetaedu.sessions s join placetaedu.profiles p on p.id = s.user_id and p.status = 'active'
+   where s.token_hash = hash and s.expires_at > now();
+  if uid is null then return null; end if;
+  if exists (select 1 from placetaedu.user_roles r where r.user_id = uid and r.role = 'admin') then
+    return case when placetaedu.auth_session_aal(hash) then uid end;
+  end if;
+  if exists (select 1 from placetaedu.user_roles r where r.user_id = uid and r.role = 'instructor') then return uid; end if;
+  return null;
+end $$;
+
+-- Limite diario: 40 generaciones administracion, 10 instructores.
+create function placetaedu.curso_ia_cuota(hash text) returns int
+language plpgsql security definer set search_path = '' as $$
+declare uid uuid; limite int; usados int;
+begin
+  uid := placetaedu.curso_ia_actor(hash);
+  if uid is null then raise exception 'No autorizado' using errcode = '42501'; end if;
+  limite := case when exists (select 1 from placetaedu.user_roles r where r.user_id = uid and r.role = 'admin') then 40 else 10 end;
+  perform pg_advisory_xact_lock(hashtextextended('curso_ia:' || uid::text, 0));
+  select count(*) into usados from placetaedu.curso_ia_usos where user_id = uid and at > now() - interval '24 hours';
+  if usados >= limite then raise exception 'Has llegado al limite diario de cursos con IA (%)', limite using errcode = 'P0001'; end if;
+  insert into placetaedu.curso_ia_usos (user_id) values (uid);
+  return limite - usados - 1;
+end $$;
+
+-- spec: curso validado por la API (api/_lib/cursos/esquema.mjs, funcion aGuardar). Crea curso, modulos, unidades,
+-- cuestionarios con clave, examen y registro de auditoria, todo en BORRADOR y a nombre de quien lo crea.
+create function placetaedu.curso_ia_guarda(hash text, spec jsonb) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare uid uuid; cid uuid; mid uuid; aid uuid; qid uuid; eid uuid; m jsonb; u jsonb; q jsonb; pos int := 0; mi int := 0; qi int;
+        ids text[] := array['a','b','c','d','e','f']; total numeric := 0; graded boolean;
+begin
+  uid := placetaedu.curso_ia_actor(hash);
+  if uid is null then raise exception 'No autorizado' using errcode = '42501'; end if;
+  if jsonb_typeof(spec -> 'modulos') is distinct from 'array' or jsonb_array_length(spec -> 'modulos') not between 1 and 12 then
+    raise exception 'Curso no valido' using errcode = 'P0001'; end if;
+  insert into placetaedu.courses (slug, title, summary, modality, status, hours, owner_id, description, objectives, syllabus, audience)
+  values (spec ->> 'slug', spec ->> 'titulo', spec ->> 'resumen', 'open', 'draft', (spec ->> 'horas')::int, uid, coalesce(spec ->> 'descripcion', ''),
+          spec -> 'objetivos', spec -> 'temario', 'public') returning id into cid;
+  for m in select * from jsonb_array_elements(spec -> 'modulos') loop
+    insert into placetaedu.modules (course_id, position, title) values (cid, mi, m ->> 'titulo') returning id into mid;
+    mi := mi + 1;
+    for u in select * from jsonb_array_elements(m -> 'unidades') loop
+      graded := (u ->> 'kind') in ('quiz', 'lab');
+      insert into placetaedu.activities (course_id, module_id, position, kind, title, content, required, graded, weight, min_score)
+      values (cid, mid, pos, (u ->> 'kind')::placetaedu.activity_kind, u ->> 'titulo',
+              case when u ->> 'kind' = 'quiz' then '{}'::jsonb else jsonb_build_object('bloques', u -> 'bloques') end,
+              true, graded, (u ->> 'peso')::numeric, case when graded then 60 end) returning id into aid;
+      total := total + (u ->> 'peso')::numeric;
+      pos := pos + 1;
+      if u ->> 'kind' = 'quiz' then
+        qi := 0;
+        for q in select * from jsonb_array_elements(u -> 'preguntas') loop
+          insert into placetaedu.quiz_questions (activity_id, position, prompt, options)
+          values (aid, qi, q ->> 'p', (select jsonb_agg(jsonb_build_object('id', ids[o.i::int], 'text', o.t) order by o.i) from jsonb_array_elements_text(q -> 'o') with ordinality as o(t, i)))
+          returning id into qid;
+          insert into placetaedu.quiz_answer_keys (question_id, correct_option_id, explanation) values (qid, ids[(q ->> 'ok')::int + 1], coalesce(q ->> 'e', ''));
+          qi := qi + 1;
+        end loop;
+      end if;
+    end loop;
+  end loop;
+  if spec ? 'examen' then
+    total := total + (spec -> 'examen' ->> 'peso')::numeric;
+    insert into placetaedu.exams (course_id, duration_minutes, question_count, max_attempts, weight, min_score)
+    values (cid, (spec -> 'examen' ->> 'minutos')::int, (spec -> 'examen' ->> 'por_intento')::int, (spec -> 'examen' ->> 'intentos')::int, (spec -> 'examen' ->> 'peso')::numeric, 60)
+    returning id into eid;
+    for q in select * from jsonb_array_elements(spec -> 'examen' -> 'preguntas') loop
+      insert into placetaedu.exam_questions (exam_id, prompt, options)
+      values (eid, q ->> 'p', (select jsonb_agg(jsonb_build_object('id', ids[o.i::int], 'text', o.t) order by o.i) from jsonb_array_elements_text(q -> 'o') with ordinality as o(t, i)))
+      returning id into qid;
+      insert into placetaedu.exam_answer_keys (question_id, correct_option_id) values (qid, ids[(q ->> 'ok')::int + 1]);
+    end loop;
+  end if;
+  if total > 100.01 then raise exception 'Los pesos suman mas de 100' using errcode = 'P0001'; end if;
+  insert into placetaedu.audit_log (actor_id, action, entity, entity_id, detail)
+  values (uid, 'course.ai_draft', 'course', cid::text, jsonb_build_object('unidades', pos, 'origen', coalesce(spec -> 'origen', '{}'::jsonb)));
+  return cid;
+end $$;
+
+revoke all on function placetaedu.curso_ia_actor(text), placetaedu.curso_ia_cuota(text), placetaedu.curso_ia_guarda(text, jsonb) from public, anon, edu_user;
+grant execute on function placetaedu.curso_ia_actor(text), placetaedu.curso_ia_cuota(text), placetaedu.curso_ia_guarda(text, jsonb) to edu_server;
+
+revoke execute on function placetaedu.curso_ia_actor(text), placetaedu.curso_ia_cuota(text), placetaedu.curso_ia_guarda(text, jsonb) from edu_user;
+$q0027$;
+    raise notice 'Aplicada 0027';
+  else raise notice '0027 ya estaba aplicada';
+  end if;
+end $m0027$;
+-- ===== 0028 (convocatorias, plazas y laboratorios)
+do $m0028$ begin
+  if to_regclass('placetaedu.lab_attempts') is null then
+    execute $q0028$
+set local search_path = placetaedu, extensions;
+-- PlacetaEDU · convocatorias (plazas, plazo y PostBeca por edicion), laboratorio corregido
+-- automaticamente (LAB-EXC-01) y retirada de los cursos anteriores (se ARCHIVAN, no se borran: matriculas,
+-- notas y certificados se conservan).
+-- ESTADO: propuesta pendiente de aprobacion humana (DEVAI). Sin aplicar ni probar en Supabase.
+-- Reversion: 0028_curso_excel.down.sql. El curso base, sus contenidos y la primera convocatoria llegan con las semillas.
+
+-- 1. Convocatorias. Un curso base (en borrador, con el contenido) se publica por convocatorias: cada una es una copia
+-- del curso con su codigo, sus plazas, su fecha limite de inscripcion y su propio fondo de PostBeca (course_funds).
+-- Asi cada edicion tiene matriculas, notas, pagos y certificados separados: el certificado lleva la convocatoria en el titulo.
+alter table placetaedu.courses add column max_seats int check (max_seats > 0),
+  add column convocatoria_de uuid references placetaedu.courses (id) on delete restrict,
+  add column convocatoria text check (convocatoria ~ '^[0-9A-Za-z-]{1,20}$'),
+  add column inscripcion_hasta timestamptz,
+  add column postbeca_prevista numeric(12,2) check (postbeca_prevista > 0 and postbeca_prevista <= 300),
+  add constraint courses_convocatoria check ((convocatoria_de is null) = (convocatoria is null));
+create unique index courses_convocatoria_unica on placetaedu.courses (convocatoria_de, lower(convocatoria)) where convocatoria_de is not null;
+
+create or replace function placetaedu.enroll_open_course(cid uuid) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare eid uuid; c placetaedu.courses; ocupadas int;
+begin
+  if placetaedu.uid() is null then raise exception 'No autenticado' using errcode = '28000'; end if;
+  select * into c from placetaedu.courses where id = cid for update;   -- serializa las altas del mismo curso
+  if not found then return null; end if;
+  if not exists (select 1 from placetaedu.enrollments where course_id = cid and user_id = placetaedu.uid()) then
+    if c.inscripcion_hasta is not null and c.inscripcion_hasta < now() then raise exception 'La inscripcion de esta convocatoria esta cerrada' using errcode = 'P0001'; end if;
+    if c.max_seats is not null then
+      select count(*) into ocupadas from placetaedu.enrollments where course_id = cid and status in ('pending_payment', 'active', 'completed');
+      if ocupadas >= c.max_seats then raise exception 'Convocatoria completa: no quedan plazas' using errcode = 'P0001'; end if;
+    end if;
+  end if;
+  insert into placetaedu.enrollments (course_id, user_id, status)
+  select c.id, placetaedu.uid(), 'active'
+   where (c.modality = 'open' or (c.modality = 'cisco' and c.convocatoria_de is not null))   -- las convocatorias con Cisco incluido tambien admiten alta directa
+     and c.status = 'published'
+     and (c.audience = 'public' or c.audience::text = any ((select p.programs from placetaedu.profiles p where p.id = placetaedu.uid())::text[]))
+  on conflict (course_id, user_id) do nothing
+  returning id into eid;
+  return eid;
+end $$;
+
+-- Plazas libres de un curso publicado (para el catalogo). Nulo si no tiene limite.
+create function placetaedu.course_seats(cid uuid) returns jsonb
+language sql stable security definer set search_path = '' as $$
+  select case when c.max_seats is null then null else jsonb_build_object('max', c.max_seats,
+    'libres', greatest(c.max_seats - (select count(*) from placetaedu.enrollments e where e.course_id = c.id and e.status in ('pending_payment', 'active', 'completed')), 0)) end
+  from placetaedu.courses c where c.id = cid and c.status = 'published';
+$$;
+revoke all on function placetaedu.course_seats(uuid) from public;
+grant execute on function placetaedu.course_seats(uuid) to edu_user;
+
+-- Copia el curso base con modulos, unidades, cuestionarios (con su clave) y examen. Uso interno (semilla y administracion).
+create function placetaedu.convocatoria_crea(base uuid, codigo text, plazas int, hasta timestamptz, postbeca numeric) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare b placetaedu.courses; nid uuid := gen_random_uuid(); x record; y record; nuevo uuid; mapa jsonb := '{}'::jsonb; ex uuid;
+begin
+  select * into b from placetaedu.courses where id = base;
+  if not found or b.convocatoria_de is not null then raise exception 'Curso base no valido' using errcode = 'P0001'; end if;
+  if codigo is null or codigo !~ '^[0-9A-Za-z-]{1,20}$' then raise exception 'Codigo de convocatoria no valido' using errcode = 'P0001'; end if;
+  if plazas is null or plazas not between 1 and 1000 then raise exception 'Numero de plazas no valido' using errcode = 'P0001'; end if;
+  insert into placetaedu.courses select (jsonb_populate_record(null::placetaedu.courses, to_jsonb(b) || jsonb_build_object(
+    'id', nid, 'slug', left(b.slug, 70) || '-' || lower(codigo), 'title', left(b.title, 130) || ' · Convocatoria ' || codigo, 'status', 'published',
+    'convocatoria_de', b.id, 'convocatoria', codigo, 'max_seats', plazas, 'inscripcion_hasta', hasta, 'postbeca_prevista', coalesce(postbeca, b.postbeca_prevista),
+    'created_at', now(), 'announced_at', null))).*;
+  for x in select * from placetaedu.modules where course_id = base loop
+    nuevo := gen_random_uuid(); mapa := mapa || jsonb_build_object(x.id::text, nuevo);
+    insert into placetaedu.modules select (jsonb_populate_record(null::placetaedu.modules, to_jsonb(x) || jsonb_build_object('id', nuevo, 'course_id', nid))).*;
+  end loop;
+  for x in select * from placetaedu.activities where course_id = base loop
+    nuevo := gen_random_uuid();
+    insert into placetaedu.activities select (jsonb_populate_record(null::placetaedu.activities, to_jsonb(x) || jsonb_build_object('id', nuevo, 'course_id', nid, 'module_id', mapa ->> (to_jsonb(x) ->> 'module_id')))).*;
+    insert into placetaedu.quiz_questions select (jsonb_populate_record(null::placetaedu.quiz_questions, to_jsonb(q) || jsonb_build_object('id', gen_random_uuid(), 'activity_id', nuevo))).*
+      from placetaedu.quiz_questions q where q.activity_id = x.id;
+  end loop;
+  -- claves: se enlazan por posicion dentro de cada actividad copiada
+  insert into placetaedu.quiz_answer_keys select (jsonb_populate_record(null::placetaedu.quiz_answer_keys, to_jsonb(k) || jsonb_build_object('question_id', nq.id))).*
+    from placetaedu.activities na join placetaedu.activities oa on oa.course_id = base and oa.position = na.position
+    join placetaedu.quiz_questions oq on oq.activity_id = oa.id join placetaedu.quiz_answer_keys k on k.question_id = oq.id
+    join placetaedu.quiz_questions nq on nq.activity_id = na.id and nq.position = oq.position
+   where na.course_id = nid;
+  select * into x from placetaedu.exams where course_id = base;   -- como mucho un examen por curso
+  if found then
+    ex := gen_random_uuid();
+    insert into placetaedu.exams select (jsonb_populate_record(null::placetaedu.exams, to_jsonb(x) || jsonb_build_object('id', ex, 'course_id', nid))).*;
+    for y in select q.*, k.correct_option_id as clave from placetaedu.exam_questions q left join placetaedu.exam_answer_keys k on k.question_id = q.id where q.exam_id = x.id loop
+      nuevo := gen_random_uuid();
+      insert into placetaedu.exam_questions select (jsonb_populate_record(null::placetaedu.exam_questions, (to_jsonb(y) - 'clave') || jsonb_build_object('id', nuevo, 'exam_id', ex))).*;
+      if y.clave is not null then insert into placetaedu.exam_answer_keys (question_id, correct_option_id) values (nuevo, y.clave); end if;
+    end loop;
+  end if;
+  return nid;
+end $$;
+revoke all on function placetaedu.convocatoria_crea(uuid, text, int, timestamptz, numeric) from public, anon, edu_user;
+
+create function placetaedu.admin_crea_convocatoria(base uuid, codigo text, plazas int, hasta timestamptz, postbeca numeric) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare nid uuid;
+begin
+  perform placetaedu.require_admin();
+  nid := placetaedu.convocatoria_crea(base, codigo, plazas, hasta, postbeca);
+  perform placetaedu.write_audit('course.convocatoria', 'course', nid::text, jsonb_build_object('base', base, 'codigo', codigo, 'plazas', plazas, 'hasta', hasta, 'postbeca', postbeca));
+  return nid;
+end $$;
+
+-- Cambiar plazas (nunca por debajo de las ocupadas) o la fecha limite de inscripcion de una convocatoria.
+create function placetaedu.admin_ajusta_convocatoria(cid uuid, plazas int, hasta timestamptz) returns void
+language plpgsql security definer set search_path = '' as $$
+declare ocupadas int;
+begin
+  perform placetaedu.require_admin();
+  if not exists (select 1 from placetaedu.courses where id = cid and convocatoria_de is not null) then raise exception 'No es una convocatoria' using errcode = 'P0001'; end if;
+  select count(*) into ocupadas from placetaedu.enrollments where course_id = cid and status in ('pending_payment', 'active', 'completed');
+  if plazas is null or plazas not between 1 and 1000 or plazas < ocupadas then raise exception 'Plazas no validas: hay % ocupadas', ocupadas using errcode = 'P0001'; end if;
+  update placetaedu.courses set max_seats = plazas, inscripcion_hasta = hasta where id = cid;
+  perform placetaedu.write_audit('course.convocatoria_ajuste', 'course', cid::text, jsonb_build_object('plazas', plazas, 'hasta', hasta));
+end $$;
+
+create function placetaedu.admin_convocatorias() returns table (id uuid, base uuid, curso text, codigo text, estado text, plazas int, ocupadas int, hasta timestamptz,
+  postbeca_prevista numeric, fondo uuid, importe numeric, certificados int, creada timestamptz)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform placetaedu.require_admin();
+  return query select c.id, c.convocatoria_de, b.title, c.convocatoria, c.status::text, c.max_seats,
+    (select count(*)::int from placetaedu.enrollments e where e.course_id = c.id and e.status in ('pending_payment', 'active', 'completed')),
+    c.inscripcion_hasta, c.postbeca_prevista, f.fondo, f.importe, (select count(*)::int from placetaedu.certificates k where k.course_id = c.id), c.created_at
+    from placetaedu.courses c join placetaedu.courses b on b.id = c.convocatoria_de left join placetaedu.course_funds f on f.course_id = c.id
+   order by b.title, c.created_at;
+end $$;
+revoke all on function placetaedu.admin_crea_convocatoria(uuid, text, int, timestamptz, numeric), placetaedu.admin_ajusta_convocatoria(uuid, int, timestamptz), placetaedu.admin_convocatorias() from public, anon;
+grant execute on function placetaedu.admin_crea_convocatoria(uuid, text, int, timestamptz, numeric), placetaedu.admin_ajusta_convocatoria(uuid, int, timestamptz), placetaedu.admin_convocatorias() to edu_user;
+
+-- 2. Laboratorios corregidos por el servidor (content.autocorreccion): archivo .xlsx (LAB-EXC-01) o respuestas de un laboratorio interactivo (LAB-CIB-*).
+create table placetaedu.lab_attempts (
+  id bigint generated always as identity primary key,
+  activity_id uuid not null references placetaedu.activities (id) on delete cascade,
+  user_id uuid not null references placetaedu.users (id) on delete cascade,
+  score numeric(5,2) not null check (score between 0 and 100),
+  passed boolean not null,
+  detail jsonb not null default '[]'::jsonb check (jsonb_typeof(detail) = 'array'),
+  file_sha256 text check (file_sha256 is null or file_sha256 ~ '^[0-9a-f]{64}$'),   -- solo entregas de archivo (.xlsx); nulo en laboratorios interactivos
+  copia boolean not null default false,   -- el mismo archivo ya lo entrego otra persona: no cuenta y se revisa
+  at timestamptz not null default now()
+);
+create index on placetaedu.lab_attempts (user_id, activity_id, at);
+create index on placetaedu.lab_attempts (activity_id, file_sha256);
+alter table placetaedu.lab_attempts enable row level security;
+revoke all on placetaedu.lab_attempts from anon, edu_user;
+grant select on placetaedu.lab_attempts to edu_user;
+create policy lab_attempts_select_own on placetaedu.lab_attempts for select to edu_user
+  using (user_id = placetaedu.uid() or placetaedu.has_role('admin') or exists (select 1 from placetaedu.activities a where a.id = activity_id and placetaedu.is_course_owner(a.course_id)));
+
+-- Comprueba que quien entrega (por el hash de su sesion) esta matriculado y que la actividad se corrige sola.
+-- Devuelve el tipo de correccion (por ejemplo, LAB-EXC-01). Maximo 20 entregas en 24 horas.
+create function placetaedu.lab_contexto(hash text, aid uuid) returns text
+language plpgsql security definer set search_path = '' as $$
+declare uid uuid; a placetaedu.activities; usados int;
+begin
+  if coalesce(placetaedu.role(), '') <> 'edu_server' then raise exception 'Solo servidor' using errcode = '42501'; end if;
+  uid := placetaedu.session_user_id(hash);
+  if uid is null then raise exception 'Sin sesion' using errcode = '28000'; end if;
+  select * into a from placetaedu.activities where id = aid and kind = 'lab' and graded and content ? 'autocorreccion';
+  if not found then raise exception 'Esta actividad no se corrige automaticamente' using errcode = 'P0002'; end if;
+  if not exists (select 1 from placetaedu.enrollments e join placetaedu.courses c on c.id = e.course_id
+                  where e.course_id = a.course_id and e.user_id = uid and e.status in ('active', 'completed') and c.status = 'published') then
+    raise exception 'No estas matriculado en este curso' using errcode = '42501'; end if;
+  select count(*) into usados from placetaedu.lab_attempts where user_id = uid and activity_id = aid and at > now() - interval '24 hours';
+  if usados >= 20 then raise exception 'Has llegado a las 20 entregas de hoy. Vuelve a intentarlo manana.' using errcode = 'P0001'; end if;
+  return a.content ->> 'autocorreccion';
+end $$;
+
+-- Guarda la entrega corregida por la API. Se conserva la mejor nota; con la minima, la unidad queda completada.
+create function placetaedu.lab_registra(hash text, aid uuid, nota numeric, detalle jsonb, sha text) returns jsonb
+language plpgsql security definer set search_path = '' as $$
+declare uid uuid; a placetaedu.activities; minimo numeric; pasa boolean; copia boolean;
+begin
+  perform placetaedu.lab_contexto(hash, aid);
+  uid := placetaedu.session_user_id(hash);
+  if nota is null or nota < 0 or nota > 100 then raise exception 'Nota no valida' using errcode = 'P0001'; end if;
+  select * into a from placetaedu.activities where id = aid;
+  select coalesce(a.min_score, c.passing_grade) into minimo from placetaedu.courses c where c.id = a.course_id;
+  perform pg_advisory_xact_lock(hashtextextended('lab:' || uid::text || aid::text, 0));
+  copia := sha is not null and exists (select 1 from placetaedu.lab_attempts t where t.activity_id = aid and t.file_sha256 = sha and t.user_id <> uid);
+  pasa := not copia and nota >= minimo;
+  insert into placetaedu.lab_attempts (activity_id, user_id, score, passed, detail, file_sha256, copia) values (aid, uid, round(nota, 2), pasa, coalesce(detalle, '[]'::jsonb), sha, copia);
+  if pasa then
+    insert into placetaedu.activity_progress (user_id, activity_id, score) values (uid, aid, round(nota, 2))
+    on conflict (user_id, activity_id) do update set score = greatest(placetaedu.activity_progress.score, excluded.score);
+  end if;
+  if copia then perform placetaedu.write_audit('lab.copia', 'activity', aid::text, jsonb_build_object('user', uid, 'sha256', sha)); end if;
+  return jsonb_build_object('score', round(nota, 2), 'minimum', minimo, 'passed', pasa, 'copia', copia);
+end $$;
+revoke all on function placetaedu.lab_contexto(text, uuid), placetaedu.lab_registra(text, uuid, numeric, jsonb, text) from public, anon, edu_user;
+grant execute on function placetaedu.lab_contexto(text, uuid), placetaedu.lab_registra(text, uuid, numeric, jsonb, text) to edu_server;
+
+-- 3. Retirada de los cursos anteriores del catalogo (archivados: siguen sus matriculas, notas y certificados).
+update placetaedu.courses set status = 'archived'
+ where owner_id is null and slug in ('fundamentos-de-redes', 'ciberseguridad-esencial', 'python-esencial', 'primeros-pasos-con-ia', 'ofimatica-para-el-dia-a-dia',
+   'seguridad-digital-basica', 'introduccion-a-la-programacion', 'competencia-digital-para-el-empleo', 'primer-empleo-digital', 'marca-personal-online', 'emprendimiento-digital');
+
+revoke execute on function placetaedu.lab_contexto(text, uuid), placetaedu.lab_registra(text, uuid, numeric, jsonb, text) from edu_user;
+$q0028$;
+    raise notice 'Aplicada 0028';
+  else raise notice '0028 ya estaba aplicada';
+  end if;
+end $m0028$;
+-- ===== 0029 (soporte y Cisco a peticion)
+do $m0029$ begin
+  if to_regclass('placetaedu.support_threads') is null then
+    execute $q0029$
+set local search_path = placetaedu, extensions;
+-- PlacetaEDU · chat de soporte por curso y alta en Cisco a peticion del alumnado.
+-- ESTADO: propuesta pendiente de aprobacion humana (DEVAI, ADR 0007). Sin aplicar en Supabase.
+-- Reversion: 0029_soporte_cisco.down.sql.
+
+-- 1. Soporte: un hilo por persona y curso. Escribe el alumnado matriculado; responde administracion.
+-- Si un mensaje pasa 24 horas sin respuesta, se avisa por correo a administracion (y cada 24 horas mientras siga sin respuesta).
+create table placetaedu.support_threads (
+  id uuid primary key default gen_random_uuid(),
+  course_id uuid not null references placetaedu.courses (id) on delete cascade,
+  user_id uuid not null references placetaedu.users (id) on delete cascade,
+  status text not null default 'abierto' check (status in ('abierto', 'cerrado')),
+  pending_since timestamptz,            -- primer mensaje del alumno aun sin respuesta
+  escalated_at timestamptz,             -- ultimo aviso por correo a administracion
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (course_id, user_id)
+);
+create index on placetaedu.support_threads (pending_since) where pending_since is not null;
+create table placetaedu.support_messages (
+  id bigint generated always as identity primary key,
+  thread_id uuid not null references placetaedu.support_threads (id) on delete cascade,
+  author_id uuid references placetaedu.users (id) on delete set null,
+  from_staff boolean not null,
+  body text not null check (char_length(body) between 1 and 2000),
+  created_at timestamptz not null default now()
+);
+create index on placetaedu.support_messages (thread_id, created_at);
+alter table placetaedu.support_threads enable row level security;
+alter table placetaedu.support_messages enable row level security;
+revoke all on placetaedu.support_threads, placetaedu.support_messages from anon, edu_user;
+grant select on placetaedu.support_threads, placetaedu.support_messages to edu_user;
+create policy support_threads_select on placetaedu.support_threads for select to edu_user using (user_id = placetaedu.uid() or placetaedu.has_role('admin'));
+create policy support_messages_select on placetaedu.support_messages for select to edu_user
+  using (exists (select 1 from placetaedu.support_threads t where t.id = thread_id and (t.user_id = placetaedu.uid() or placetaedu.has_role('admin'))));
+
+create function placetaedu.support_send(cid uuid, texto text) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare tid uuid; recientes int; t text := btrim(coalesce(texto, ''));
+begin
+  if placetaedu.uid() is null then raise exception 'No autenticado' using errcode = '28000'; end if;
+  if char_length(t) not between 1 and 2000 then raise exception 'Escribe un mensaje de hasta 2000 caracteres' using errcode = 'P0001'; end if;
+  if not exists (select 1 from placetaedu.enrollments where course_id = cid and user_id = placetaedu.uid() and status in ('active', 'completed')) then
+    raise exception 'Solo puedes escribir a soporte de tus cursos' using errcode = '42501'; end if;
+  select count(*) into recientes from placetaedu.support_messages m join placetaedu.support_threads h on h.id = m.thread_id
+   where h.user_id = placetaedu.uid() and not m.from_staff and m.created_at > now() - interval '1 hour';
+  if recientes >= 20 then raise exception 'Has enviado muchos mensajes en poco tiempo. Espera un poco.' using errcode = 'P0001'; end if;
+  insert into placetaedu.support_threads (course_id, user_id) values (cid, placetaedu.uid())
+  on conflict (course_id, user_id) do update set status = 'abierto', updated_at = now() returning id into tid;
+  insert into placetaedu.support_messages (thread_id, author_id, from_staff, body) values (tid, placetaedu.uid(), false, t);
+  update placetaedu.support_threads set pending_since = coalesce(pending_since, now()), updated_at = now() where id = tid;
+  return tid;
+end $$;
+
+create function placetaedu.admin_support_reply(tid uuid, texto text) returns void
+language plpgsql security definer set search_path = '' as $$
+declare h placetaedu.support_threads; c text; t text := btrim(coalesce(texto, '')); mid bigint;   -- mid: id del mensaje, para el registro
+begin
+  perform placetaedu.require_admin();
+  if char_length(t) not between 1 and 2000 then raise exception 'Escribe una respuesta de hasta 2000 caracteres' using errcode = 'P0001'; end if;
+  select * into h from placetaedu.support_threads where id = tid;
+  if not found then raise exception 'Conversacion no valida' using errcode = 'P0002'; end if;
+  select title into c from placetaedu.courses where id = h.course_id;
+  insert into placetaedu.support_messages (thread_id, author_id, from_staff, body) values (tid, placetaedu.uid(), true, t) returning id into mid;
+  update placetaedu.support_threads set pending_since = null, escalated_at = null, updated_at = now() where id = tid;
+  -- El aviso tambien sale por correo (trigger de notificaciones, 0024).
+  insert into placetaedu.notifications (user_id, kind, title, body, data)
+  values (h.user_id, 'system', 'Soporte ha respondido: «' || c || '»', left(t, 900), jsonb_build_object('curso', h.course_id, 'soporte', tid));
+  perform placetaedu.write_audit('support.reply', 'support', tid::text, jsonb_build_object('mensaje', mid));
+end $$;
+
+create function placetaedu.admin_support_close(tid uuid) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  perform placetaedu.require_admin();
+  update placetaedu.support_threads set status = 'cerrado', pending_since = null, escalated_at = null, updated_at = now() where id = tid;
+  if not found then raise exception 'Conversacion no valida' using errcode = 'P0002'; end if;
+  perform placetaedu.write_audit('support.close', 'support', tid::text, '{}'::jsonb);
+end $$;
+
+create function placetaedu.admin_support_threads() returns table (id uuid, curso text, alumno text, correo text, estado text, pendiente_desde timestamptz,
+  avisado timestamptz, mensajes int, ultimo text, actualizado timestamptz)
+language plpgsql stable security definer set search_path = '' as $$
+begin
+  perform placetaedu.require_admin();
+  return query select h.id, c.title, coalesce(nullif(btrim(r.first_name || ' ' || r.last_name), ''), p.display_name), p.email, h.status, h.pending_since, h.escalated_at,
+    (select count(*)::int from placetaedu.support_messages m where m.thread_id = h.id),
+    (select left(m.body, 160) from placetaedu.support_messages m where m.thread_id = h.id order by m.created_at desc limit 1), h.updated_at
+    from placetaedu.support_threads h join placetaedu.courses c on c.id = h.course_id join placetaedu.profiles p on p.id = h.user_id
+    left join placetaedu.registrations r on r.user_id = h.user_id
+   order by (h.pending_since is null), h.pending_since, h.updated_at desc;
+end $$;
+
+-- Lo llama el servidor al procesar la cola de correo (cron y cada accion del campus). Devuelve cuantos hilos ha avisado.
+create function placetaedu.support_escalate() returns int
+language plpgsql security definer set search_path = '' as $$
+declare h record; n int := 0; dirigido int;
+begin
+  if coalesce(placetaedu.role(), '') <> 'edu_server' then raise exception 'Solo servidor' using errcode = '42501'; end if;
+  for h in select t.id, t.pending_since, c.title, coalesce(nullif(btrim(r.first_name || ' ' || r.last_name), ''), p.display_name) as alumno
+             from placetaedu.support_threads t join placetaedu.courses c on c.id = t.course_id join placetaedu.profiles p on p.id = t.user_id
+             left join placetaedu.registrations r on r.user_id = t.user_id
+            where t.status = 'abierto' and t.pending_since < now() - interval '24 hours'
+              and (t.escalated_at is null or t.escalated_at < now() - interval '24 hours')
+            for update of t skip locked loop
+    select count(*) into dirigido from (
+      select placetaedu.queue_email(a.user_id, 'aviso', 1::smallint,
+        jsonb_build_object('titulo', 'Soporte sin responder desde hace más de 24 horas', 'texto',
+          h.alumno || ' escribió a soporte del curso «' || h.title || '» el ' || to_char(h.pending_since at time zone 'Europe/Madrid', 'DD/MM/YYYY "a las" HH24:MI') ||
+          ' y todavía no tiene respuesta.' || chr(10) || 'Respóndele en Administración → Soporte.'),
+        'soporte-24h:' || h.id || ':' || a.user_id || ':' || to_char(now(), 'YYYYMMDDHH24'))
+        from placetaedu.user_roles a join placetaedu.profiles p on p.id = a.user_id and p.status = 'active' and p.email is not null
+       where a.role = 'admin') q;
+    update placetaedu.support_threads set escalated_at = now() where id = h.id;
+    n := n + 1;
+  end loop;
+  return n;
+end $$;
+
+revoke all on function placetaedu.support_send(uuid, text), placetaedu.admin_support_reply(uuid, text), placetaedu.admin_support_close(uuid), placetaedu.admin_support_threads(), placetaedu.support_escalate() from public, anon;
+grant execute on function placetaedu.support_send(uuid, text), placetaedu.admin_support_reply(uuid, text), placetaedu.admin_support_close(uuid), placetaedu.admin_support_threads() to edu_user;
+revoke all on function placetaedu.support_escalate() from edu_user;
+grant execute on function placetaedu.support_escalate() to edu_server;
+
+-- 2. Cisco a peticion: en las convocatorias con Cisco incluido el alta no se crea al matricularse; la pide la persona
+-- (con su correo registrado y su nombre legal), administracion recibe un correo, la da de alta en NetAcad y el sistema
+-- le envia a la persona el correo con las instrucciones de acceso.
+alter table placetaedu.cisco_enrollments add column legal_name text check (char_length(legal_name) <= 130),
+  add column contact_email text check (contact_email is null or contact_email ~ '^[^@[:space:]<>",;]+@[^@[:space:]<>",;]+[.][^@[:space:]<>",;]+$'),
+  add column consent_at timestamptz;
+
+create or replace function placetaedu.on_enrollment_cisco() returns trigger
+language plpgsql security definer set search_path = '' as $$
+declare t text;
+begin
+  -- Cursos Cisco de siempre: alta automatica. Convocatorias con Cisco incluido: solo si la persona lo solicita (cisco_solicita).
+  select title into t from placetaedu.courses where id = new.course_id and modality = 'cisco' and convocatoria_de is null;
+  if t is not null then
+    insert into placetaedu.cisco_enrollments (enrollment_id, status, requested_at) values (new.id, 'pending', now()) on conflict do nothing;
+    insert into placetaedu.notifications (user_id, kind, title, body)
+    values (new.user_id, 'cisco_pending', 'Hemos recibido tu solicitud de alta en Cisco',
+            'El equipo de PlacetaEDU tramitará tu alta en «' || t || '» y te avisaremos aquí cuando esté hecha.');
+  end if;
+  return new;
+end $$;
+
+-- Requisitos y estado para la pantalla del curso.
+create function placetaedu.my_cisco(eid uuid) returns jsonb
+language plpgsql stable security definer set search_path = '' as $$
+declare e placetaedu.enrollments; k placetaedu.cisco_enrollments; correo text; nombre text;
+begin
+  select * into e from placetaedu.enrollments where id = eid and user_id = placetaedu.uid();
+  if not found then return null; end if;
+  if not exists (select 1 from placetaedu.courses where id = e.course_id and modality = 'cisco') then return null; end if;
+  select * into k from placetaedu.cisco_enrollments where enrollment_id = eid;
+  select p.email into correo from placetaedu.profiles p where p.id = placetaedu.uid();
+  select btrim(r.first_name || ' ' || r.last_name) into nombre from placetaedu.registrations r where r.user_id = placetaedu.uid();
+  return jsonb_build_object('estado', coalesce(k.status::text, 'sin_solicitar'), 'solicitada', k.requested_at, 'usuario', k.cisco_username, 'clase', k.class_ref,
+    'error', k.error_message, 'correo', correo, 'nombre', nombre, 'pasado', exists (select 1 from placetaedu.cisco_passed x where x.enrollment_id = eid));
+end $$;
+
+create function placetaedu.cisco_solicita(eid uuid, confirmo boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+declare e placetaedu.enrollments; c placetaedu.courses; correo text; nombre text; actual placetaedu.cisco_status;
+begin
+  if placetaedu.uid() is null then raise exception 'No autenticado' using errcode = '28000'; end if;
+  select * into e from placetaedu.enrollments where id = eid and user_id = placetaedu.uid() and status in ('active', 'completed');
+  if not found then raise exception 'Matricula no valida' using errcode = 'P0002'; end if;
+  select * into c from placetaedu.courses where id = e.course_id;
+  if c.modality <> 'cisco' then raise exception 'Este curso no incluye Cisco' using errcode = 'P0001'; end if;
+  if confirmo is not true then raise exception 'Confirma que tu nombre es el legal y que el correo es tuyo' using errcode = 'P0001'; end if;
+  select p.email into correo from placetaedu.profiles p where p.id = placetaedu.uid() and p.status = 'active';
+  if correo is null or correo !~ '^[^@[:space:]<>",;]+@[^@[:space:]<>",;]+[.][^@[:space:]<>",;]+$' or correo ~ '[.]invalid$' then
+    raise exception 'Necesitas un correo registrado en tu cuenta para el alta en Cisco' using errcode = 'P0001'; end if;
+  select btrim(r.first_name || ' ' || r.last_name) into nombre from placetaedu.registrations r where r.user_id = placetaedu.uid();
+  if nombre is null or char_length(nombre) < 3 then raise exception 'Completa tu nombre y apellidos legales en tu cuenta' using errcode = 'P0001'; end if;
+  select status into actual from placetaedu.cisco_enrollments where enrollment_id = eid;
+  if actual = 'active' then raise exception 'Ya tienes el alta en Cisco' using errcode = 'P0001'; end if;
+  if actual in ('pending', 'requested') then raise exception 'Tu solicitud ya está en trámite' using errcode = 'P0001'; end if;
+  insert into placetaedu.cisco_enrollments (enrollment_id, status, requested_at, legal_name, contact_email, consent_at)
+  values (eid, 'pending', now(), nombre, correo, now())
+  on conflict (enrollment_id) do update set status = 'pending', requested_at = now(), legal_name = excluded.legal_name, contact_email = excluded.contact_email,
+    consent_at = now(), error_message = null, updated_at = now();
+  insert into placetaedu.notifications (user_id, kind, title, body, data)
+  values (placetaedu.uid(), 'cisco_pending', 'Solicitud de alta en Cisco enviada', 'Administración te dará de alta en Cisco Networking Academy y te enviará por correo las instrucciones de acceso.', jsonb_build_object('curso', c.id));
+  perform placetaedu.queue_email(a.user_id, 'aviso', 1::smallint,
+    jsonb_build_object('titulo', 'Nueva solicitud de alta en Cisco', 'texto',
+      'Nombre legal: ' || nombre || chr(10) || 'Correo registrado: ' || correo || chr(10) || 'Curso: ' || c.title || chr(10) ||
+      'Da de alta a esta persona en Cisco Networking Academy con ese correo y confírmalo en Administración → Altas Cisco: el sistema le enviará las instrucciones de acceso.'),
+    'cisco-solicitud:' || eid || ':' || a.user_id || ':' || to_char(now(), 'YYYYMMDDHH24MISS'))
+    from placetaedu.user_roles a join placetaedu.profiles p on p.id = a.user_id and p.status = 'active' and p.email is not null where a.role = 'admin';
+  perform placetaedu.write_audit('cisco.request', 'enrollment', eid::text, jsonb_build_object('curso', c.id));
+end $$;
+revoke all on function placetaedu.my_cisco(uuid), placetaedu.cisco_solicita(uuid, boolean) from public, anon;
+grant execute on function placetaedu.my_cisco(uuid), placetaedu.cisco_solicita(uuid, boolean) to edu_user;
+
+-- El alta queda hecha con el correo de la persona; el correo de instrucciones puede llevar indicaciones de administracion.
+create or replace function placetaedu.staff_cisco_update(eid uuid, nuevo placetaedu.cisco_status, usuario text, clase text, mensaje text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare e placetaedu.enrollments; t text; k placetaedu.cisco_enrollments;
+begin
+  perform placetaedu.require_admin();
+  select * into e from placetaedu.enrollments where id = eid;
+  select title into t from placetaedu.courses where id = e.course_id;
+  if not found or t is null then raise exception 'Matricula no valida' using errcode = 'P0002'; end if;
+  select * into k from placetaedu.cisco_enrollments where enrollment_id = eid;
+  if nuevo = 'active' and (usuario is null or clase is null) then raise exception 'Faltan usuario y clase de Cisco' using errcode = 'P0001'; end if;
+  if nuevo = 'active' and k.contact_email is not null and lower(usuario) <> lower(k.contact_email) then
+    raise exception 'El usuario de Cisco debe ser el correo registrado de la persona (%)', k.contact_email using errcode = 'P0001'; end if;
+  if nuevo = 'error' and (mensaje is null or char_length(mensaje) = 0) then raise exception 'Indica el motivo del error' using errcode = 'P0001'; end if;
+  update placetaedu.cisco_enrollments set status = nuevo, cisco_username = usuario, class_ref = clase,
+         error_message = case when nuevo = 'error' then mensaje end, updated_at = now() where enrollment_id = eid;
+  insert into placetaedu.notifications (user_id, kind, title, body, data)
+  select e.user_id,
+         case nuevo when 'active' then 'cisco_enrolled' when 'error' then 'cisco_error' else 'cisco_pending' end::placetaedu.notification_kind,
+         case nuevo when 'active' then 'Ya estás dado de alta en «' || t || '»' when 'error' then 'Tu alta en «' || t || '» necesita una corrección' else 'Tu alta en «' || t || '» sigue en trámite' end,
+         case nuevo when 'active' then 'El equipo de PlacetaEDU ha completado tu alta en Cisco Networking Academy. Te hemos enviado por correo las instrucciones de acceso.' when 'error' then left(mensaje, 900) else 'Seguimos tramitándola.' end,
+         jsonb_build_object('usuario', usuario, 'clase', clase);
+  if nuevo = 'active' then
+    perform placetaedu.queue_email(e.user_id, 'cisco_alta', 1::smallint, jsonb_build_object('curso', t, 'usuario', usuario, 'clase', clase, 'fecha', to_char(now(), 'YYYY-MM-DD'),
+      'instrucciones', nullif(left(btrim(coalesce(mensaje, '')), 1500), '')), 'cisco:' || eid || ':' || to_char(now(), 'YYYYMMDDHH24MISS'));
+  end if;
+  perform placetaedu.write_audit('cisco.' || nuevo, 'enrollment', eid::text, jsonb_build_object('clase', clase));
+end $$;
+
+create or replace view placetaedu.cisco_queue with (security_invoker = true) as
+  select c.enrollment_id, c.status, c.requested_at, c.updated_at, c.error_message,
+         p.display_name as student, p.email, p.dip, co.title as course_title, e.group_id, c.legal_name, c.contact_email, c.consent_at
+    from placetaedu.cisco_enrollments c
+    join placetaedu.enrollments e on e.id = c.enrollment_id
+    join placetaedu.profiles p on p.id = e.user_id
+    join placetaedu.courses co on co.id = e.course_id;
+
+revoke execute on function placetaedu.support_escalate() from edu_user;
+$q0029$;
+    raise notice 'Aplicada 0029';
+  else raise notice '0029 ya estaba aplicada';
+  end if;
+end $m0029$;
 commit;

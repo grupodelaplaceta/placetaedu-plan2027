@@ -50,7 +50,10 @@ const SERVIDOR_0021 = ['postbeca_list(text)'];
 const SERVIDOR_0023 = ['postbeca_sync_cron()', 'postbeca_sync_own(text)', 'postbeca_sync_admin(text, uuid)', 'postbeca_sync_result(uuid, text, uuid, numeric, numeric, numeric, numeric, date, boolean, text)', 'postbeca_panel(text)'];
 const SERVIDOR_0025 = ['email_set_news(uuid, boolean)', 'enqueue_course_digest(int, int)'];
 const SERVIDOR_0026 = ['auth_selector_set(text, text, boolean)', 'auth_account_save(text, text, text, text, text)'];
-const servidor = { '0012': FUNCIONES_SERVIDOR, '0014': SERVIDOR_0014, '0015': ['postbeca_list(text)'], '0016': ['postbeca_list(text)'], '0017': SERVIDOR_0017, '0019': SERVIDOR_0019, '0020': SERVIDOR_0020, '0021': SERVIDOR_0021, '0023': SERVIDOR_0023, '0025': SERVIDOR_0025, '0026': SERVIDOR_0026 };
+const SERVIDOR_0027 = ['curso_ia_actor(text)', 'curso_ia_cuota(text)', 'curso_ia_guarda(text, jsonb)'];
+const SERVIDOR_0028 = ['lab_contexto(text, uuid)', 'lab_registra(text, uuid, numeric, jsonb, text)'];
+const SERVIDOR_0029 = ['support_escalate()'];
+const servidor = { '0027': SERVIDOR_0027, '0028': SERVIDOR_0028, '0029': SERVIDOR_0029, '0012': FUNCIONES_SERVIDOR, '0014': SERVIDOR_0014, '0015': ['postbeca_list(text)'], '0016': ['postbeca_list(text)'], '0017': SERVIDOR_0017, '0019': SERVIDOR_0019, '0020': SERVIDOR_0020, '0021': SERVIDOR_0021, '0023': SERVIDOR_0023, '0025': SERVIDOR_0025, '0026': SERVIDOR_0026 };
 const ajustaPermisos = (n) => (servidor[n] ? `revoke execute on function ${servidor[n].map((f) => 'placetaedu.' + f).join(', ')} from edu_user;\n` : '');
 // Un solo archivo que aplica las actualizaciones que falten, sin tocar las ya aplicadas.
 export function completa() {
@@ -89,8 +92,23 @@ const ACTUALIZACIONES = {
   '0023': ['0023_pagos_automaticos.sql', 'pagos automaticos', 'postbeca_auto_actor', 'postbeca_sync'],
   '0024': ['0024_avisos_correo.sql', 'avisos por correo', 'postbeca_sync', 'email_outbox_avisos'],
   '0025': ['0025_correos.sql', 'correos y boletin', 'email_outbox_avisos', 'email_outbox_boletin'],
-  '0026': ['0026_cuenta_joven.sql', 'cuenta Joven para la PostBeca', 'email_outbox_boletin', 'bank_accounts_joven']
+  '0026': ['0026_cuenta_joven.sql', 'cuenta Joven para la PostBeca', 'email_outbox_boletin', 'bank_accounts_joven'],
+  '0027': ['0027_cursos_ia.sql', 'cursos con IA', 'bank_accounts_joven', 'curso_ia_usos'],
+  '0028': ['0028_curso_excel.sql', 'convocatorias, plazas y laboratorios', 'curso_ia_usos', 'lab_attempts'],
+  '0029': ['0029_soporte_cisco.sql', 'soporte y Cisco a peticion', 'lab_attempts', 'support_threads']
 };
+// Cursos y contenidos (semillas): se pueden repetir; crean los cursos nuevos y sus primeras convocatorias.
+export function contenidos() {
+  const cuerpo = ['seed.sql', 'seed-contenidos.sql'].map((f) => `\n-- ===== ${f}\n${traslada(lee(`supabase/${f}`)).replace(/^\s*(begin|commit);\s*$/gim, '')}`).join('\n');
+  return revisa(`-- GENERADO por scripts/gen-compartida.mjs. No editar a mano.
+-- Cursos, contenidos y convocatorias del esquema "placetaedu". Requiere 0029. Se puede repetir. Todo o nada.
+begin;
+do $$ begin if to_regclass('placetaedu.support_threads') is null then raise exception 'Aplica antes actualizar-todo.sql (hasta 0029)'; end if; end $$;
+set local search_path = placetaedu, extensions;
+${cuerpo}
+commit;
+`);
+}
 export function actualizacion(n) {
   const [archivo, que, previa, nueva] = ACTUALIZACIONES[n];
   const sql = traslada(lee(`supabase/migrations/${archivo}`));
@@ -115,7 +133,9 @@ function revisa(salida) {
 
 export function genera(hasta = '9999') {
   const migraciones = readdirSync(join(ROOT, 'supabase/migrations')).filter((f) => f.endsWith('.sql') && !f.endsWith('.down.sql') && f.slice(0, 4) <= hasta).sort();
-  const cuerpo = [...migraciones.map((f) => [f, ajusta(f, lee(`supabase/migrations/${f}`))]), ['seed.sql', lee('supabase/seed.sql')], ['seed-contenidos.sql', lee('supabase/seed-contenidos.sql')]]
+  // Las semillas actuales necesitan las columnas de 0028: una instalacion anterior (pruebas de actualizacion) va sin ellas.
+  const semillas = hasta >= '0028' ? [['seed.sql', lee('supabase/seed.sql')], ['seed-contenidos.sql', lee('supabase/seed-contenidos.sql')]] : [];
+  const cuerpo = [...migraciones.map((f) => [f, ajusta(f, lee(`supabase/migrations/${f}`))]), ...semillas]
     .map(([f, s]) => `\n-- ===== ${f}\n${traslada(s).replace(/^\s*(begin|commit);\s*$/gim, '')}`).join('\n');
   const salida = `-- GENERADO por scripts/gen-compartida.mjs. No editar a mano.
 -- PlacetaEDU en el esquema "placetaedu" de una base COMPARTIDA. ESTADO: propuesta, pendiente de aprobacion y revision.
@@ -169,6 +189,8 @@ ${hasta >= '0025' ? `grant execute on function ${SERVIDOR_0025.map((f) => 'place
 ${ajustaPermisos('0025')}` : ''}
 ${hasta >= '0026' ? `grant execute on function ${SERVIDOR_0026.map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
 ${ajustaPermisos('0026')}` : ''}
+${['0027', '0028', '0029'].filter((n) => hasta >= n).map((n) => `grant execute on function ${servidor[n].map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
+${ajustaPermisos(n)}`).join('\n')}
 revoke execute on function placetaedu.auth_google_login(text, text, text, text, int), placetaedu.auth_session(text), placetaedu.auth_logout(text),
   placetaedu.enqueue_inactivity_reminders(int, int), placetaedu.claim_email_batch(int, int, int), placetaedu.email_requeue_stuck(),
   placetaedu.email_mark(uuid, text, text), placetaedu.email_release(uuid, timestamptz), placetaedu.email_set_reminders(uuid, boolean) from edu_user;
@@ -180,4 +202,20 @@ if (import.meta.url === pathToFileURL(process.argv[1] || '').href) {
   writeFileSync(join(ROOT, 'supabase/compartida/instalar.sql'), genera());
   writeFileSync(join(ROOT, 'supabase/compartida/actualizar-todo.sql'), completa());
   for (const n of Object.keys(ACTUALIZACIONES)) writeFileSync(join(ROOT, `supabase/compartida/actualizar-${n}.sql`), actualizacion(n));
+  writeFileSync(join(ROOT, 'supabase/compartida/actualizar-contenidos.sql'), contenidos());
+  // Base en el esquema public (Supabase estandar): 0027-0029 y semillas en un solo archivo, todo o nada.
+  const pub = ['migrations/0027_cursos_ia.sql', 'migrations/0028_curso_excel.sql', 'migrations/0029_soporte_cisco.sql', 'seed.sql', 'seed-contenidos.sql']
+    .map((f) => `\n-- ===== ${f}\n${lee(`supabase/${f}`).replace(/^\s*(begin|commit);\s*$/gim, '')}`).join('\n');
+  writeFileSync(join(ROOT, 'supabase/aplicar-0027-0029.sql'), `-- GENERADO por scripts/gen-compartida.mjs. No editar a mano.
+-- PlacetaEDU en el esquema public: aplica 0027 (cursos con IA), 0028 (convocatorias, plazas, laboratorios y retirada de los cursos
+-- anteriores) y 0029 (soporte y Cisco a peticion), y despues los cursos y contenidos. Requiere 0001-0026. Todo o nada.
+-- ESTADO: propuesta pendiente de aprobacion humana (ADR 0006 y 0007). Antes: copia de seguridad.
+begin;
+do $$ begin
+  if to_regclass('public.bank_accounts_joven') is null then raise exception 'Falta aplicar hasta 0026'; end if;
+  if to_regclass('public.support_threads') is not null then raise exception '0029 ya esta aplicada: para actualizar contenidos ejecuta solo seed.sql y seed-contenidos.sql'; end if;
+end $$;
+${pub}
+commit;
+`);
 }
