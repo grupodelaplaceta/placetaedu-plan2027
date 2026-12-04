@@ -23,6 +23,7 @@ echo "ok: public, auth y storage sin cambios"
 if q -d "$DB" -f supabase/compartida/instalar.sql >/dev/null 2>&1; then echo "FALLA: se instalo dos veces" >&2; exit 1; fi
 echo "ok: no se instala dos veces"
 q -d "$DB" -f tests/db/compartida.sql >/dev/null 2>&1 || { q -d "$DB" -f tests/db/compartida.sql; exit 1; }
+q -d "$DB" -f supabase/compartida/diagnostico-postbeca.sql >/dev/null   # el diagnostico de PostBeca funciona sobre la compartida
 echo "ok: aislamiento de roles"
 node -e "import('./scripts/gen-compartida.mjs').then(m=>{const fs=require('fs');process.stdout.write('set search_path = placetaedu, extensions;\n'+m.traslada(fs.readFileSync('tests/db/seguridad.sql','utf8')))})" > "$TMP/seguridad.sql"
 q -d "$DB" -c 'grant usage on schema placetaedu to anon'

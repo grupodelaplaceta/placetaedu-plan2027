@@ -3,6 +3,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 
+- PostBeca: al pulsar **Sincronizar** en una matrícula que no entra en los pagos, administración ve el motivo concreto (pagos desactivados, es la cuenta que los activó, fondo puesto en el curso base y no en la convocatoria, fondo compartido, sin PlacetaID, sin cuenta elegida…) en lugar de «No hay nada que hacer» (`0031_postbeca_motivo.sql`, solo lectura). Diagnóstico para la base compartida: `supabase/compartida/diagnostico-postbeca.sql`.
 - **Certificado automático** (`0030_certificado_y_pagos.sql`, propuesta, ADR 0008): se emite en el momento en que se supera el curso (cuestionario, laboratorio o examen) y llega por correo; un barrido en el cron de correos recoge los pendientes. El curso muestra «¡Curso superado!» con el código y los enlaces.
 - **Curso en solo lectura** con el certificado vigente: se puede repasar todo, pero el servidor ya no admite cuestionarios, laboratorios, examen ni marcas de unidad (`P0003`, 409 en `/api/laboratorio`). Soporte y Cisco siguen abiertos; revocar el certificado reabre el curso.
 - **PostBeca al momento**: la plaza se apunta en la PostBeca al matricularse (con su fondo y máximo) y se confirma en Placeta One enseguida; cada módulo aprobado se paga en ese instante en lugar del viernes siguiente, con aviso de cada pago. Los pagos programados de antes se cancelan y se pagan ya. SQL: `supabase/aplicar-0030.sql` (public) y `supabase/compartida/actualizar-0030.sql` (o `actualizar-todo.sql`).

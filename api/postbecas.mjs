@@ -122,7 +122,11 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
     const trabajos = (await rpc(env, propia ? 'postbeca_sync_own' : 'postbeca_sync_admin', propia ? { hash } : { hash, eid: d.matricula }, fetchImpl)) || [];
     const { cuenta, detalles } = await sincroniza(env, fetchImpl, trabajos);
     if (propia) return json({ ok: true });
-    if (!trabajos.length) return json({ error: 'rechazada', detalle: 'No hay nada que hacer: revisa que los pagos estén activados y que la persona tenga PlacetaID, cuenta y fondo.' }, 422);
+    if (!trabajos.length) {
+      // Dice el motivo concreto (0031); sin esa actualizacion, el mensaje general.
+      const motivo = await rpc(env, 'postbeca_motivo', { hash, eid: d.matricula }, fetchImpl).catch(() => null);
+      return json({ error: 'rechazada', detalle: motivo || 'No hay nada que hacer: revisa que los pagos estén activados y que la persona tenga PlacetaID, cuenta y fondo.' }, 422);
+    }
     if (cuenta.rechazadas) return json({ error: 'rechazada', detalle: detalles[0] }, 422);
     if (cuenta.pendientes) return json({ error: 'sin_confirmar' }, 502);
     return json({ ok: true });

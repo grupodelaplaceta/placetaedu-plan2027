@@ -190,3 +190,12 @@ test('inscrita con otra cuenta: baja y alta en la que corresponde antes de pagar
   assert.deepEqual(orden, [`DELETE ${B}`, 'POST beneficiarios', 'POST emitir']);
   assert.equal(x.n.llamadas.find((c) => c.url.endsWith('/beneficiarios') && c.method === 'POST').body.iban, 'PL00TEST12345678');
 });
+test('administracion: si la matricula no entra en los pagos, dice el motivo concreto', async () => {
+  const motivo = 'Esta matrícula es de quien activó los pagos, y quien los gestiona no puede cobrarlos.';
+  const n = red(['postbeca_sync_admin', 'POST', []], ['postbeca_motivo', 'POST', motivo]);
+  const r = await postbecas(pet('/api/postbecas', { method: 'POST', body: { accion: 'sincronizar', matricula: M } }), ENV, n.fetchImpl);
+  assert.equal(r.status, 422); assert.equal((await r.json()).detalle, motivo);
+  const viejo = red(['postbeca_sync_admin', 'POST', []], ['postbeca_motivo', 'POST', { message: 'no existe' }, 404]);
+  const v = await postbecas(pet('/api/postbecas', { method: 'POST', body: { accion: 'sincronizar', matricula: M } }), ENV, viejo.fetchImpl);
+  assert.match((await v.json()).detalle, /No hay nada que hacer/);
+});

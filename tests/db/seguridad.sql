@@ -771,3 +771,25 @@ set role service_role;
 select postbeca_sync_result((select enrollment_id from rs), 'ok', null, 300, 50, 50, 0, null, false, null);
 reset role;
 select t_ok((select count(*) = 1 from notifications where user_id = '00000000-0000-0000-0000-0000000e0004' and title = 'PostBeca: pago enviado' and (data ->> 'pago')::numeric = 50), 'y de cada pago en cuanto se envia');
+
+-- 0031: motivo concreto cuando una matricula no entra en los pagos
+insert into enrollments (course_id, user_id, status) values ((select id from cic), '00000000-0000-0000-0000-0000000000e1', 'active');
+create temp table mo as select (select enrollment_id from rs) as alumna, (select eid from cnt) as excel,
+  (select id from enrollments where user_id = '00000000-0000-0000-0000-0000000000e1' and course_id = (select id from cic)) as admin;
+grant select on mo to service_role, authenticated;
+select set_config('request.jwt.claims', '{"role":"service_role"}', false);
+set role service_role;
+select t_ok(postbeca_motivo(repeat('e', 64), (select alumna from mo)) like '%desactivados%', 'motivo: pagos desactivados');
+select postbeca_auto_set(repeat('e', 64), true);
+select t_ok(postbeca_motivo(repeat('e', 64), (select alumna from mo)) like '%PlacetaID%', 'motivo: sin PlacetaID');
+select t_ok(postbeca_motivo(repeat('e', 64), (select admin from mo)) like '%quien activó%', 'motivo: quien activa no cobra');
+reset role;
+insert into course_funds (course_id, fondo, importe) values ((select id from cb), '60000000-0000-0000-0000-000000000003', 100);
+set role service_role;
+select t_ok(postbeca_motivo(repeat('e', 64), (select excel from mo)) like '%curso base%', 'motivo: fondo en el curso base y no en la convocatoria');
+select postbeca_auto_set(repeat('e', 64), false);
+reset role;
+set role authenticated;
+select t_como('00000000-0000-0000-0000-0000000e0004');
+select t_ok(t_falla($q$select postbeca_motivo(repeat('e', 64), (select alumna from mo))$q$), 'el alumnado no consulta motivos');
+reset role;
