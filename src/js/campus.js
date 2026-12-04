@@ -128,6 +128,7 @@ const VISTAS = {
     caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Unirme con un código' }), el('label', { for: 'codigo', text: 'Código de inscripción de tu centro' }),
       el('div', { class: 'code' }, cod, boton('Unirme', async () => {
         const id = await client.rpc('redeem_enrollment_code', { code: cod.value });
+        if (id) liquida();   // PostBeca: apunta la plaza al momento
         aviso(id ? 'Ya estás en el curso.' : 'Ya estabas inscrito en ese curso.'); location.hash = 'inicio';
       }, 'btn main sm'))), el('h2', { class: 'h2c', text: 'Cursos abiertos' }));
     const rejilla = el('div', { class: 'rejilla' });
@@ -145,7 +146,7 @@ const VISTAS = {
       rejilla.append(tarjeta(c, p(c.summary), p(datos, 'mut'),
         mios.has(c.id) ? enlace('Entrar', `#curso/${c.id}`)
           : cerrada ? p('Inscripción cerrada', 'chip') : llena ? p('Convocatoria completa', 'chip')
-          : boton('Apuntarme', async () => { await client.rpc('enroll_open_course', { cid: c.id }); location.hash = `curso/${c.id}`; }, 'btn main sm')));
+          : boton('Apuntarme', async () => { await client.rpc('enroll_open_course', { cid: c.id }); liquida(); location.hash = `curso/${c.id}`; }, 'btn main sm')));
     }
     caja.append(rejilla);
     if (!vinculado && abiertos.some((c) => becas.get(c.id) || c.postbeca_prevista)) caja.append(invitaPlacetas());
@@ -156,12 +157,19 @@ const VISTAS = {
     if (!m) { caja.append(p('No estás inscrito en este curso.'), enlace('Ver cursos', '#catalogo')); return; }
     const d = await datosCurso(r.curso), g = progreso(d.acts, d.hechas);
     const a = d.acts.find((x) => x.id === r.actividad) || siguiente(d.acts, d.hechas);
-    const [notas] = await client.rpc('course_grade', { eid: m.id });
+    const [[notas], [cert]] = await Promise.all([client.rpc('course_grade', { eid: m.id }),
+      client.select('certificates', `enrollment_id=eq.${m.id}&select=verification_code,issued_at,revoked_at`).catch(() => [])]);
+    const cerrado = !!cert && !cert.revoked_at;   // con el certificado vigente el curso queda en solo lectura
     // Se fija la unidad abierta en la direccion: al completarla no se salta sola a la siguiente.
     if (a && r.actividad !== a.id) history.replaceState(null, '', `#curso/${r.curso}/${a.id}`);
     const raiz = el('div', { class: 'curso-real' });
     caja.append(raiz);
     raiz.append(el('div', { class: 'curso-cab' }, el('h2', { text: m.courses?.title || 'Curso' }), barra(g), p(`${g.hechas} de ${g.total} unidades (${g.pct} %)`, 'mut'), p(resumenNota(notas), 'nota-c')));
+    if (cerrado) raiz.append(el('section', { class: 'panel curso-cerrado', 'aria-labelledby': 'cc-t' }, el('h3', { id: 'cc-t', text: '¡Curso superado! Tu certificado ya está emitido' }),
+      p(`Código ${cert.verification_code}, del ${fecha(cert.issued_at)}. También te lo hemos enviado por correo.`),
+      el('p', { class: 'acciones' }, enlace('Ver mis certificados', '#certificados', 'btn main sm'), enlace('Comprobar el certificado', `verificar.html?codigo=${encodeURIComponent(cert.verification_code)}`, 'btn sm')),
+      p('El curso queda en solo lectura: puedes repasar todo el contenido, pero ya no se entregan cuestionarios, laboratorios ni el examen. Soporte sigue disponible.', 'mut')));
+    else if (notas?.passed) raiz.append(p('Has superado el curso. Tu certificado se está emitiendo: aparecerá aquí y en tu correo en unos minutos.', 'aviso'));
     const maxBeca = (await cursosConBeca()).get(r.curso);
     if (m.courses?.audience === 'placeta_joven') raiz.append(marcaJoven(), p(`Curso exclusivo y gratuito de Placeta Joven, la plataforma de aprendizaje y apoyo indie impulsada por Grupo de La Placeta.${vinculado ? ' PostBeca: al superarlo correctamente puedes recibir Placetas, que asigna la administración según presupuesto. Se cobra solo en tu cuenta Joven.' : ''}`, 'mut'));
     if (vinculado && maxBeca) raiz.append(p(`Este curso tiene PostBeca de hasta ${maxBeca} Pz según lo que apruebes y el presupuesto. Elige tu cuenta en «PlacetaID y PostBeca».`, 'mut'));
@@ -185,7 +193,7 @@ const VISTAS = {
     }
     const cuerpo = el('article', { class: 'panel unidad' }, el('p', { class: 'mut', text: [modulo, TIPO[a.kind]].filter(Boolean).join(' · ') }), el('h3', { class: 'ut', text: a.title }));
     const [examen] = await client.select('exams', `course_id=eq.${r.curso}&select=id`);
-    if (examen) indice.append(enlace('Examen final', `#examen/${r.curso}`, 'btn main sm examen-c'));
+    if (examen) indice.append(enlace(cerrado ? 'Examen final (cerrado)' : 'Examen final', `#examen/${r.curso}`, cerrado ? 'btn sm examen-c' : 'btn main sm examen-c'));
     raiz.append(el('div', { class: 'curso-grid' }, indice, cuerpo));
     if (extras.childElementCount) raiz.append(extras);
     // Al cambiar de unidad se vuelve al principio; al repintar la misma (marcar como hecha) no se mueve la pantalla.
@@ -193,16 +201,17 @@ const VISTAS = {
     if (ultima && ultima !== clave) raiz.scrollIntoView({ block: 'start' });
     ultima = clave;
     const sig = d.acts[d.acts.indexOf(a) + 1];
-    if (a.kind === 'quiz') await cuestionario(cuerpo, a, d);
+    if (a.kind === 'quiz') await cuestionario(cuerpo, a, d, cerrado);
     else {
       for (const b of a.content?.bloques || []) cuerpo.append(pintaBloque(b));
       if (!a.content?.bloques?.length) cuerpo.append(p('El contenido de esta unidad todavía se está preparando.', 'aviso'));
       else if (a.content?.autocorreccion) {   // laboratorio corregido en el servidor: se puede volver a entregar para subir nota
-        if (d.hechas.has(a.id)) cuerpo.append(p('Laboratorio superado ✓ Puedes volver a entregarlo para mejorar tu nota.', 'res ok'));
-        vistaLaboratorio(cuerpo, a, { el, p, client, yo, alTerminar: async () => { liquida(); await pinta(); } });
+        if (d.hechas.has(a.id)) cuerpo.append(p(cerrado ? `Laboratorio superado ✓ Nota: ${num(d.hechas.get(a.id) ?? 0)} sobre 100.` : 'Laboratorio superado ✓ Puedes volver a entregarlo para mejorar tu nota.', 'res ok'));
+        vistaLaboratorio(cuerpo, a, { el, p, client, yo, soloLectura: cerrado, alTerminar: async () => { liquida(); await pinta(); } });
       }
       else if (d.hechas.has(a.id)) cuerpo.append(p('Unidad completada ✓', 'res ok'));
       else if (a.graded) cuerpo.append(p('Esta actividad la califica tu instructor.', 'mut'));
+      else if (cerrado) cuerpo.append(p('Curso en solo lectura.', 'mut'));
       else cuerpo.append(boton('Marcar como hecha', async () => { await client.insert('activity_progress', { user_id: yo.id, activity_id: a.id }); liquida(); await pinta(); }, 'btn main sm'));
     }
     const ant = d.acts[d.acts.indexOf(a) - 1];
@@ -247,13 +256,15 @@ const VISTAS = {
   }
 };
 
-async function cuestionario(caja, a, d) {
-  if (d.hechas.has(a.id)) caja.append(p(`Aprobado. Tu mejor nota: ${num(d.hechas.get(a.id) ?? 0)} sobre 100. Puedes repetirlo.`, 'res ok'));
+async function cuestionario(caja, a, d, cerrado = false) {
+  if (d.hechas.has(a.id)) caja.append(p(`Aprobado. Tu mejor nota: ${num(d.hechas.get(a.id) ?? 0)} sobre 100.${cerrado ? '' : ' Puedes repetirlo.'}`, 'res ok'));
+  if (cerrado) caja.append(p('Cuestionario cerrado: ya tienes el certificado. Puedes leer las preguntas para repasar.', 'mut'));
   const preguntas = await client.rpc('quiz_get', { aid: a.id });
   if (!preguntas.length) { caja.append(p('El cuestionario todavía se está preparando.', 'aviso')); return; }
   const campos = preguntas.map((q, i) => el('fieldset', {}, el('legend', { text: `${i + 1}. ${q.prompt}` }),
     ...q.options.map((o) => el('label', { class: 'op' }, el('input', { type: 'radio', name: q.question_id, value: o.id, required: true }), el('span', { text: o.text }))), el('p', { class: 'fb', hidden: true })));
   const enviar = el('button', { type: 'submit', class: 'btn main sm', text: 'Comprobar' }), res = el('p', { class: 'res', role: 'status' });
+  if (cerrado) { campos.forEach((c) => { c.disabled = true; }); caja.append(el('form', { class: 'solo-lectura' }, ...campos)); return; }
   const form = el('form', {}, ...campos, el('p', {}, enviar), res);
   form.addEventListener('submit', (e) => {
     e.preventDefault();

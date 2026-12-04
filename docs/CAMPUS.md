@@ -6,7 +6,7 @@ Estado: prototipo visual y funcional con datos ficticios (`src/demo/campus.html`
 2. **Tarjeta «+»:** ofrece ver el catálogo o introducir un código de inscripción. El código se canjea con `redeem_enrollment_code` y da de alta en el curso del grupo; si lo paga el centro por convenio, se avisa en notificaciones.
 3. **Calendario de tareas:** entregas (`due_at`), cierres de unidad (`closes_at`) y exámenes. Origen de datos: vista `my_calendar`.
 4. **Notificaciones:** estado del alta en Cisco (confirmada con sus datos, pendiente o con error), matrícula, plazos, certificados y exámenes. Origen: `notifications` y `cisco_enrollments`, escritos solo por el servidor.
-5. **Calificaciones** y **Certificados** (PDF con código de verificación), más catálogo y ayuda.
+5. **Calificaciones** y **Certificados** (PDF con código de verificación), más catálogo y ayuda. Desde `0030` el certificado se emite solo al superar el curso (disparadores de nota y examen, más un barrido en el cron de correos) y el curso queda en **solo lectura** para esa persona: el servidor rechaza cuestionarios, laboratorios, marcas de unidad y nuevos intentos de examen (`P0003`). Soporte y Cisco siguen abiertos; revocar el certificado reabre el curso.
 
 ## Entorno del curso
 Pantalla de carga con la roseta original animada (colores planos, respeta «reducir movimiento»). A la izquierda, módulos, unidades y el examen final con su estado; a la derecha, el contenido abierto: teoría, vídeo con transcripción, imágenes con texto alternativo, cuestionarios, laboratorio con entrega y examen.

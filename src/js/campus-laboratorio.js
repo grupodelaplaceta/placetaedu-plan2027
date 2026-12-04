@@ -7,9 +7,19 @@ const MENSAJES = {
   sin_sesion: 'Tu sesión ha caducado. Vuelve a entrar.',
   not_configured: 'La corrección automática no está disponible en este momento.',
   fallo_interno: 'No se ha podido corregir. Inténtalo de nuevo en unos minutos.',
+  curso_cerrado: 'Ya tienes el certificado de este curso: queda en solo lectura.',
 };
+// Con el certificado emitido: sin entregas; quedan el ultimo informe y el historial.
+function cerrado(caja, a, { el, p, client, yo }) {
+  const panel = el('section', { class: 'panel entrega-lab', 'aria-labelledby': `lab-${a.id}` }, el('h4', { id: `lab-${a.id}`, text: 'Laboratorio cerrado' }),
+    p('Ya tienes el certificado de este curso, así que no se admiten más entregas. Puedes repasar el enunciado y tus resultados.', 'mut'));
+  if (ultimo.has(a.id)) panel.append(informe(ultimo.get(a.id), el, p));
+  caja.append(panel);
+  historial(panel, a, { el, p, client, yo });
+}
 
 export function vistaLaboratorio(caja, a, ay) {
+  if (ay.soloLectura) return cerrado(caja, a, ay);
   if (a.content?.interactivo) return vistaInteractivo(caja, a, ay);
   const { el, p, client, yo, alTerminar } = ay;
   const panel = el('section', { class: 'panel entrega-lab', 'aria-labelledby': `lab-${a.id}` }, el('h4', { id: `lab-${a.id}`, text: 'Entrega y corrección automática' }));

@@ -520,3 +520,8 @@ table.t.t-contenido{min-width:0}table.t-contenido td,table.t-contenido th{overfl
 @media (max-width:600px){table.t.t-contenido{min-width:520px}}
 /* Extras del curso en una fila: invitacion, Cisco opcional y soporte */
 .curso-extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:18px;align-items:start}.curso-extras>*{margin:0;min-width:0}
+
+/* Curso certificado: aviso destacado y contenido en solo lectura */
+.curso-cerrado{border-left:6px solid var(--ok);display:grid;gap:8px;margin:14px 0}.curso-cerrado h3,.curso-cerrado p{margin:0}
+.curso-cerrado .acciones{display:flex;flex-wrap:wrap;gap:8px}
+form.solo-lectura fieldset{opacity:.85}form.solo-lectura .op{cursor:default}

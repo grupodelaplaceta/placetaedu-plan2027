@@ -77,6 +77,7 @@ export async function handle(request, env = process.env, fetchImpl = globalThis.
     const m = String(e.message);
     if (/ P0001 /.test(m)) return json({ error: 'rechazada', mensaje: m.split(/ P0001 /)[1] }, 429);
     if (/ P0002 /.test(m)) return json({ error: 'sin_corrector' }, 422);
+    if (/ P0003 /.test(m)) return json({ error: 'curso_cerrado', mensaje: 'Ya tienes el certificado de este curso: queda en solo lectura.' }, 409);
     if (/ (42501|28000) /.test(m)) return json({ error: 'forbidden', mensaje: 'No estás matriculado en este curso o tu sesión ha caducado.' }, 403);
     console.error('laboratorio:', m.slice(0, 200));
     return json({ error: 'fallo_interno' }, 500);

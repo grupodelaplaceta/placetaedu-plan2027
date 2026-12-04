@@ -141,6 +141,11 @@ test('API: sin sesion, otro origen, actividad no valida, archivo roto o sin matr
   const r = await handle(pide(fx('formulas')), ENV, tope.fetchImpl);
   assert.equal(r.status, 429);
   assert.match((await r.json()).mensaje, /20 entregas/);
+  const cerrado = banco('LAB-EXC-01', { rpc: 'lab_contexto', code: 'P0003', message: 'Ya tienes el certificado de este curso: queda en solo lectura' });
+  const c = await handle(pide(fx('formulas')), ENV, cerrado.fetchImpl);
+  assert.equal(c.status, 409);
+  assert.equal((await c.json()).error, 'curso_cerrado');
+  assert.ok(!cerrado.llamadas.some((x) => x.nombre === 'lab_registra'));
   assert.equal((await handle(new Request(`${SITE}/api/laboratorio`, { method: 'GET' }), ENV, b.fetchImpl)).status, 405);
 });
 

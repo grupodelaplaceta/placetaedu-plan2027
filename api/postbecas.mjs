@@ -3,7 +3,7 @@
 //   POST { accion: 'auto', activo }                administracion activa o detiene los pagos
 //   POST { accion: 'sincronizar' }                 la persona pone al dia sus matriculas (no elige importes)
 //   POST { accion: 'sincronizar', matricula }      administracion repite una matricula
-// Al empezar se inscribe con el maximo; lo aprobado se programa para el viernes siguiente; al acabar se paga el resto.
+// Al matricularse se inscribe con el maximo (plaza y dinero reservados); cada modulo aprobado se paga al momento.
 // Ante el banco firma siempre RESPONSABLE_DIP.
 import { configurado, json, rpc, sitio } from './_lib/auth/comun.mjs';
 import { mfaConfigurado } from './_lib/auth/totp.mjs';
@@ -34,17 +34,9 @@ function noEsResponsable(dip, env) {
 export const fondos = async (env, fetchImpl) => (await banco(env, fetchImpl, '')).fondos || [];
 const centimos = (n) => Math.round(Number(n || 0) * 100);
 const sinEspacios = (v) => String(v || '').replace(/\s/g, '').toUpperCase();
-const hoyMadrid = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid' }).format(ms);
-// El viernes siguiente (nunca hoy: el banco solo programa fechas posteriores).
-export function viernesSiguiente(ms) {
-  const d = new Date(`${hoyMadrid(ms)}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + (((5 - d.getUTCDay() + 7) % 7) || 7));
-  return d.toISOString().slice(0, 10);
-}
-
-// Deja el banco como corresponde a una matricula. Lo pagado y lo programado se leen siempre del banco,
+// Deja el banco como corresponde a una matricula. Lo pagado se lee siempre del banco,
 // y cada emision lleva una clave que depende de ese estado: repetir no paga dos veces.
-async function matricula(env, fetchImpl, t, lista, ahora, visto) {
+async function matricula(env, fetchImpl, t, lista, visto) {
   if (t.compartido) throw new Rechazo('El fondo está en más de un curso: cada curso necesita el suyo');
   const dip_actor = responsable(env);
   let ben = await buscaBeneficiario(env, fetchImpl, t.fondo, t.dip);
@@ -56,7 +48,6 @@ async function matricula(env, fetchImpl, t, lista, ahora, visto) {
   const fondo = lista.find((f) => f.id === t.fondo);
   if (!fondo || fondo.estado !== 'abierto' || fondo.caducado) throw new Rechazo('El fondo no está abierto en Placeta One');
   if ((fondo.pago || 'manual') !== 'manual') throw new Rechazo('El fondo debe ser de pago manual: los pagos los ordena PlacetaEDU');
-  if (!fondo.caduca) throw new Rechazo('El fondo necesita fecha de caducidad para programar los pagos');
   const maximo = Number(t.maximo), iban = abre(t.iban_enc, t.user_id, 'iban', env);
   // Inscrita con otra cuenta y con dinero por cobrar: baja y alta en la que corresponde (lo ya pagado se conserva).
   if (ben?.estado === 'inscrito' && ben.iban && sinEspacios(ben.iban) !== sinEspacios(iban) && centimos(ben.emitido) < centimos(maximo)) {
@@ -72,24 +63,16 @@ async function matricula(env, fetchImpl, t, lista, ahora, visto) {
   visto.fondo = t.fondo;
   const base = `/${t.fondo}/beneficiarios/${ben.id}`, ficha = (await banco(env, fetchImpl, base)).beneficiario;
   if (!ficha || !Array.isArray(ficha.programadas)) throw new Error('Respuesta sin datos del beneficiario');
-  let pendientes = ficha.programadas.filter((x) => x.estado === 'pendiente');
-  let pagado = centimos(ficha.emitido), programado = pendientes.reduce((n, x) => n + centimos(x.importe), 0);
-  const ganado = centimos(t.ganado);
-  // Curso acabado (todo se paga ya) o aprobado menor que lo preparado (examen anulado): se cancela lo programado.
-  if (pendientes.length && (t.completo || ganado < pagado + programado)) {
-    for (const x of pendientes) await banco(env, fetchImpl, `${base}/programadas/${x.id}`, { method: 'DELETE', body: { dip_actor } });
-    pendientes = []; programado = 0;
-  }
-  const resto = ganado - pagado - programado;
-  let fecha = pendientes.map((x) => String(x.fecha)).sort()[0] || null;
+  // Todo lo aprobado se paga al momento. Lo que quedara programado de antes (pagos de los viernes) se cancela y se paga ya.
+  const pendientes = ficha.programadas.filter((x) => x.estado === 'pendiente');
+  for (const x of pendientes) await banco(env, fetchImpl, `${base}/programadas/${x.id}`, { method: 'DELETE', body: { dip_actor } });
+  let pagado = centimos(ficha.emitido);
+  const resto = centimos(t.ganado) - pagado;
   if (resto > 0) {
-    const cuando = t.completo ? null : viernesSiguiente(ahora());
-    if (cuando && cuando > String(fondo.caduca)) throw new Rechazo('El fondo caduca antes del próximo viernes');
-    const clave = `pedu-${t.enrollment_id}-${cuando ? `p${ficha.programadas.length}-${pagado}-${programado}-${resto}-${cuando.replaceAll('-', '')}` : `t${pagado}-${resto}`}`;
-    await banco(env, fetchImpl, `${base}/emitir`, { method: 'POST', headers: { 'Idempotency-Key': clave }, body: { importe: resto / 100, ...(cuando ? { fecha: cuando } : {}), dip_actor } });
-    if (cuando) { programado += resto; fecha = fecha || cuando; } else pagado += resto;
+    await banco(env, fetchImpl, `${base}/emitir`, { method: 'POST', headers: { 'Idempotency-Key': `pedu-${t.enrollment_id}-t${pagado}-${resto}` }, body: { importe: resto / 100, dip_actor } });
+    pagado += resto;
   }
-  return { estado: 'ok', pagado: pagado / 100, programado: programado / 100, fecha: programado ? fecha : null };
+  return { estado: 'ok', pagado: pagado / 100, programado: 0, fecha: null };
 }
 
 // Procesa de una en una. Rechazo seguro del banco: «rechazada»; respuesta dudosa: «pendiente» y se repite.
@@ -101,7 +84,7 @@ export async function sincroniza(env, fetchImpl, trabajos, ahora = Date.now) {
     if (ahora() - inicio > 45000) { cuenta.aplazadas += 1; continue; }
     const visto = {};
     let r;
-    try { r = await matricula(env, fetchImpl, t, lista, ahora, visto); cuenta.hechas += 1; } catch (e) {
+    try { r = await matricula(env, fetchImpl, t, lista, visto); cuenta.hechas += 1; } catch (e) {
       const seguro = e instanceof Rechazo, texto = String(e.message).slice(0, 200);
       r = { estado: seguro ? 'rechazada' : 'pendiente', pagado: null, programado: null, fecha: null, texto };
       cuenta[seguro ? 'rechazadas' : 'pendientes'] += 1; detalles.push(texto);

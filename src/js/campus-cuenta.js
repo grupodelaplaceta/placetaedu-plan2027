@@ -10,7 +10,7 @@ export async function vistaCuenta(caja, { client, el, p, boton, aviso, repinta, 
   const becas = await client.rpc('my_postbecas').catch(() => []);
   const E = { pendiente: 'Por reclamar', reclamado: 'Reclamado', caducado: 'Caducado' };
   if (e?.vinculado && becas.length) caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Mis PostBecas' }),
-    p('Lo que apruebes se envía el viernes siguiente. Al acabar el curso llega el resto al momento.', 'mut'),
+    p('Tu plaza en la PostBeca se apunta al matricularte. Cada módulo que apruebas se envía en ese momento a tu cuenta de Placeta One.', 'mut'),
     el('ul', {}, ...becas.map((b) => el('li', {}, el('b', { text: b.curso }),
       el('span', { text: ` · máximo ${b.maximo} Pz · aprobado ${b.aprobado} Pz · recibido ${b.recibido} Pz${Number(b.preparado) > 0 ? ` · ${b.preparado} Pz el ${new Date(b.fecha).toLocaleDateString('es-ES')}` : ''}${b.completo ? ' · curso acabado' : ''}` }))))));
   if (vales.length) caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Mis vouchers de PostBeca' }),

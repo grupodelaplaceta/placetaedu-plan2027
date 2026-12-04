@@ -10,10 +10,12 @@ export async function vistaExamen(caja, cursoId, { client, yo, el, p, enlace, bo
   if (!x) { caja.append(p('Este curso todavía no tiene examen.', 'aviso')); return; }
   const intentos = await client.select('exam_attempts', `exam_id=eq.${x.id}&user_id=eq.${yo.id}&select=id,status,score,review,deadline_at,started_at&order=started_at.desc`);
   const e = estadoExamen(x, intentos);
+  const [cert] = await client.select('certificates', `course_id=eq.${cursoId}&user_id=eq.${yo.id}&revoked_at=is.null&select=verification_code`).catch(() => []);
   const zona = el('div', { class: 'panel' });
   caja.append(zona);
   zona.append(el('h3', { text: x.title }), p(`${x.question_count} preguntas · ${x.duration_minutes} minutos · intentos disponibles: ${e.quedan} de ${x.max_attempts}`));
   for (const i of intentos.filter((n) => n.score != null)) zona.append(p(`Intento del ${new Date(i.started_at).toLocaleDateString('es-ES')}: ${i.review === 'invalid' ? 'invalidado' : `${num(i.score)} sobre 100`}`, 'mut'));
+  if (cert) { zona.append(p(`Ya tienes el certificado de este curso (código ${cert.verification_code}): el examen queda cerrado.`, 'res ok'), enlace('Ver mis certificados', '#certificados', 'btn sm')); return; }
   const sinEntregar = !e.abierto && intentos.find((n) => n.status === 'in_progress');
   if (sinEntregar) zona.append(p('Tienes un intento con el plazo agotado.', 'mut'), boton('Cerrar y puntuar', async () => { await client.rpc('exam_finish', { aid: sinEntregar.id }); location.reload(); }));
   if (!e.abierto && !e.quedan) { zona.append(p('No te quedan intentos.', 'res falta')); return; }
@@ -48,7 +50,11 @@ export async function vistaExamen(caja, cursoId, { client, yo, el, p, enlace, bo
         const nota = await client.rpc('exam_finish', { aid });
         client.api('postbecas', { accion: 'sincronizar' }).catch(() => {});
         limpiar?.();
-        zonaExamen.replaceChildren(el('h3', { text: 'Examen entregado' }), p(`Tu nota: ${num(nota)} sobre 100.`, 'res ok'), p('El instructor o el equipo puede revisar las incidencias registradas.', 'mut'), enlace('Volver al curso', `#curso/${cursoId}`));
+        // El certificado se emite solo al superar el curso: se comprueba para decirlo en el momento.
+        const [nuevo] = await client.select('certificates', `course_id=eq.${cursoId}&user_id=eq.${yo.id}&revoked_at=is.null&select=verification_code`).catch(() => []);
+        zonaExamen.replaceChildren(...[el('h3', { text: 'Examen entregado' }), p(`Tu nota: ${num(nota)} sobre 100.`, 'res ok'),
+          nuevo ? p(`¡Has superado el curso! Tu certificado ya está emitido (código ${nuevo.verification_code}) y te llega por correo.`, 'res ok') : p('El instructor o el equipo puede revisar las incidencias registradas.', 'mut'),
+          nuevo ? enlace('Ver mis certificados', '#certificados', 'btn main sm') : null, enlace('Volver al curso', `#curso/${cursoId}`)].filter(Boolean));
       } catch {
         fin = false; estado.textContent = 'No se pudo entregar. Comprueba la conexión e inténtalo de nuevo.';
         hueco.replaceChildren(boton('Entregar examen', entrega, 'btn main sm'));

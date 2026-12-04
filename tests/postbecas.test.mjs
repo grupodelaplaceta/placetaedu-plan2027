@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { handle as inicio } from '../api/_lib/rutas/auth/placetaid.mjs';
 import { handle as vuelta } from '../api/_lib/rutas/auth/placetaid/callback.mjs';
 import { handle as cuenta } from '../api/cuenta.mjs';
-import { handle as postbecas, sincroniza, viernesSiguiente } from '../api/postbecas.mjs';
+import { handle as postbecas, sincroniza } from '../api/postbecas.mjs';
 import { handle as diario } from '../api/cron/postbecas.mjs';
 import { abre, guarda } from '../api/_lib/placeta/comun.mjs';
 
@@ -108,40 +108,40 @@ async function pasa(t, ...reglas) {
   return { ...r, n, emitidas: n.llamadas.filter((c) => c.url.endsWith('/emitir')), anotado: n.llamadas.at(-1).body };
 }
 
-test('viernes siguiente: nunca el mismo dia', () => {
-  assert.equal(viernesSiguiente(lunes()), '2026-12-04');
-  assert.equal(viernesSiguiente(Date.parse('2026-12-04T10:00:00Z')), '2026-12-11');
-  assert.equal(viernesSiguiente(Date.parse('2026-12-03T23:30:00Z')), '2026-12-11');   // ya es viernes en Madrid
-});
 test('al empezar se inscribe con el maximo y no se paga', async () => {
   const x = await pasa({ ganado: 0 }, ['/beneficiarios?', 'GET', { beneficiarios: [] }], ['/beneficiarios', 'POST', { beneficiario: { id: B } }], ficha(), abierto());
   const alta = x.n.llamadas.find((c) => c.method === 'POST' && c.url.endsWith('/beneficiarios'));
   assert.equal(alta.body.importe, 300); assert.equal(alta.body.dip_actor, '33333333P'); assert.equal(alta.body.iban, 'PL00TEST12345678');
   assert.equal(x.emitidas.length, 0); assert.equal(x.anotado.nuevo_estado, 'ok'); assert.equal(x.anotado.nuevo_fondo, F);
 });
-test('modulo aprobado: programa solo lo que falta para el viernes', async () => {
-  const x = await pasa({ ganado: 150 }, inscrito(), ficha(60, [prog(40)]), ['/emitir', 'POST', {}], abierto());
-  assert.equal(x.emitidas[0].body.importe, 50); assert.equal(x.emitidas[0].body.fecha, '2026-12-04');
+test('modulo aprobado: se paga al momento lo que falta, sin esperar al viernes', async () => {
+  const x = await pasa({ ganado: 150 }, inscrito(), ficha(60), ['/emitir', 'POST', {}], abierto());
+  assert.equal(x.emitidas.length, 1); assert.equal(x.emitidas[0].body.importe, 90); assert.equal(x.emitidas[0].body.fecha, undefined);
   assert.match(x.emitidas[0].headers['Idempotency-Key'], /^[A-Za-z0-9_-]{8,80}$/);
-  assert.equal(x.anotado.nuevo_programado, 90); assert.equal(x.anotado.nuevo_pagado, 60);
-  const y = await pasa({ ganado: 100 }, inscrito(), ficha(60, [prog(40)]), abierto());
+  assert.equal(x.anotado.nuevo_pagado, 150); assert.equal(x.anotado.nuevo_programado, 0); assert.equal(x.anotado.nueva_fecha, null);
+  const y = await pasa({ ganado: 150 }, inscrito(), ficha(150), abierto());
   assert.equal(y.emitidas.length, 0);   // repetir no paga dos veces
 });
-test('curso acabado: cancela lo programado y paga el resto al momento', async () => {
-  const x = await pasa({ ganado: 300, completo: true }, inscrito(), ficha(60, [prog(40)]), ['/programadas/', 'DELETE', {}], ['/emitir', 'POST', {}], abierto());
-  assert.equal(x.emitidas[0].body.importe, 240); assert.equal(x.emitidas[0].body.fecha, undefined);
-  assert.equal(x.anotado.nuevo_pagado, 300); assert.equal(x.anotado.nuevo_programado, 0);
+test('pago de un viernes que quedo programado: se cancela y se paga ya', async () => {
+  const x = await pasa({ ganado: 150 }, inscrito(), ficha(60, [prog(40)]), ['/programadas/', 'DELETE', {}], ['/emitir', 'POST', {}], abierto());
+  assert.equal(x.n.llamadas.filter((c) => c.method === 'DELETE').length, 1);
+  assert.equal(x.emitidas[0].body.importe, 90); assert.equal(x.anotado.nuevo_pagado, 150); assert.equal(x.anotado.nuevo_programado, 0);
 });
-test('aprobado que baja (examen anulado): rehace lo programado', async () => {
-  const x = await pasa({ ganado: 80 }, inscrito(), ficha(60, [prog(40)]), ['/programadas/', 'DELETE', {}], ['/emitir', 'POST', {}], abierto());
-  assert.equal(x.emitidas[0].body.importe, 20);
+test('curso acabado: paga el resto al momento', async () => {
+  const x = await pasa({ ganado: 300, completo: true }, inscrito(), ficha(60), ['/emitir', 'POST', {}], abierto());
+  assert.equal(x.emitidas[0].body.importe, 240); assert.equal(x.emitidas[0].body.fecha, undefined);
+  assert.equal(x.anotado.nuevo_pagado, 300);
+});
+test('aprobado que baja (examen anulado): no se paga nada mas', async () => {
+  const x = await pasa({ ganado: 40 }, inscrito(), ficha(60), abierto());
+  assert.equal(x.emitidas.length, 0); assert.equal(x.anotado.nuevo_pagado, 60);
 });
 test('abandono: solo baja', async () => {
   const x = await pasa({ abandono: true }, inscrito(), [`/beneficiarios/${B}`, 'DELETE', {}], abierto());
   assert.equal(x.emitidas.length, 0); assert.equal(x.anotado.nuevo_estado, 'baja');
 });
 test('fondo no valido, compartido o responsable: rechazada sin escribir en el banco', async () => {
-  for (const [t, fondo] of [[{}, { pago: 'al_asignar' }], [{}, { caduca: null }], [{}, { estado: 'cerrado' }], [{ compartido: true }, {}], [{ dip: '33333333P' }, {}]]) {
+  for (const [t, fondo] of [[{}, { pago: 'al_asignar' }], [{}, { estado: 'cerrado' }], [{}, { caducado: true }], [{ compartido: true }, {}], [{ dip: '33333333P' }, {}]]) {
     const x = await pasa(t, inscrito(), abierto(fondo));
     assert.equal(x.anotado.nuevo_estado, 'rechazada'); assert.ok(x.n.llamadas.every((c) => !c.url.includes('/api/v1/bk/') || c.method === 'GET'));
   }

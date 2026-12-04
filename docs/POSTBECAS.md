@@ -28,14 +28,17 @@ Sustituyen a los botones de asignar y pagar y a la liquidación de los viernes (
 
 | Momento | Qué hace PlacetaEDU en Placeta One |
 |---|---|
-| Matrícula con PlacetaID, cuenta y fondo | Inscribe con el máximo del curso (reserva, no paga) |
-| Algo aprobado | `emitir` lo que falte con fecha del viernes siguiente (nunca el mismo día) |
-| Todas las partes aprobadas | Cancela lo programado y `emitir` sin fecha el resto |
-| Aprobado que baja (examen anulado) | Cancela y reprograma lo correcto (lo pagado no vuelve) |
+| Matrícula (desde `0030`) | La base apunta la plaza al instante (`postbeca_sync` «pendiente», con el fondo y el máximo de ese momento) y el campus sincroniza enseguida |
+| Matrícula con PlacetaID, cuenta y fondo | Inscribe con el máximo del curso (reserva, no paga) y avisa «plaza reservada» |
+| Algo aprobado (desde `0030`) | `emitir` sin fecha lo que falte, **al momento**, y avisa del pago |
+| Todas las partes aprobadas | `emitir` sin fecha el resto |
+| Pago programado de antes de `0030` | Se cancela y se paga ya |
+| Aprobado que baja (examen anulado) | No se paga nada más (lo pagado no vuelve) |
 | Matrícula cancelada y 60 días sin actividad | Baja del beneficiario. **No se reclama lo pagado**: Placeta One no tiene esa ruta |
 
-- Condiciones del fondo: uno por curso, pago **manual**, con **caducidad**, y máximo por persona suficiente (300 o 500 Pz).
-- Lo pagado y programado se lee siempre del banco; la clave de idempotencia depende de ese estado.
+- Condiciones del fondo: uno por curso, pago **manual** y máximo por persona suficiente (300 o 500 Pz). La caducidad ya no es obligatoria (no se programa nada).
+- La plaza apuntada conserva su fondo aunque después cambie el del curso.
+- Lo pagado se lee siempre del banco; la clave de idempotencia depende de ese estado.
 - Se ejecuta al avanzar en un curso o abrir «PostBeca», con el botón **Sincronizar** y una vez al día (`/api/cron/postbecas`, 05:00 UTC, `CRON_SECRET`; hasta 100 matrículas y 45 s).
 - 4xx del banco: «rechazada» con el motivo; 429, 5xx o sin respuesta: «sin confirmar» y se repite.
 - Desactivar detiene nuevas operaciones; **lo ya programado en Placeta One se paga igualmente**. Quien activó no entra en los pagos y debe seguir siendo administrador.

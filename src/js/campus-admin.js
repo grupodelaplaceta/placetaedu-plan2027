@@ -74,7 +74,7 @@ const VISTAS = {
     let d;
     try { d = await client.api('postbecas'); } catch (e) { caja.append(p(e.message === 'not_configured' ? 'Falta configurar PostBecas en el servidor (clave y RESPONSABLE_DIP).' : `No se pudo consultar: ${e.detalle || e.message}`, 'aviso')); return; }
     const vales = await client.rpc('admin_vouchers').catch(() => []);
-    caja.append(p('Al empezar un curso se reserva su máximo en el fondo; lo aprobado se envía el viernes siguiente y al acabar llega el resto al momento. Parte propia: hasta 300 Pz; con Cisco, 200 Pz más. Cada curso necesita su propio fondo, de pago manual y con caducidad.', 'mut'));
+    caja.append(p('Al matricularse se apunta la plaza con el máximo del curso en su fondo; cada módulo aprobado se envía al momento. Parte propia: hasta 300 Pz; con Cisco, 200 Pz más. Cada curso necesita su propio fondo, de pago manual.', 'mut'));
     caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Pagos automáticos' }),
       p(d.auto ? `Activados por ${d.auto.nombre}. Firma la persona responsable. Si una matrícula se cancela y pasa 60 días sin actividad, se da de baja en el fondo (lo ya pagado no se reclama).` : 'Desactivados: no se reserva ni se paga nada.'),
       boton(d.auto ? 'Desactivar' : 'Activar', async () => {
@@ -212,7 +212,7 @@ const VISTAS = {
   async matriculas(caja, ay) {
     const { client, el, p, boton } = ay, ms = await client.rpc('admin_enrollments');
     if (!ms.length) { caja.append(p('Todavía no hay matrículas.')); return; }
-    caja.append(p('El certificado solo puede emitirse si la persona ha superado el curso. Lleva firma y se envía por correo: revísalo antes.', 'mut'),
+    caja.append(p('El certificado se emite solo en cuanto la persona supera el curso, y le llega por correo; desde ese momento el curso queda en solo lectura para ella. Aquí puedes emitir los que falten (si el barrido diario aún no lo ha hecho) o revocar uno: revocarlo reabre el curso.', 'mut'),
       tabla(el, ['Persona', 'Curso', 'Estado', 'Certificado', 'Acciones'], ms.map((m) => [`${m.student} (${m.email || 'sin correo'})`, m.course, m.status, m.code ? `${m.code}${m.revoked ? ' (revocado)' : ''}` : m.passed ? 'Superado, sin emitir' : '—',
         [!m.certificate_id && m.passed && m.status !== 'cancelled' ? boton('Emitir certificado', hacer(ay, 'issue_certificate', { eid: m.id }, `¿Emitir el certificado de ${m.student} para «${m.course}»?`), 'btn main sm') : null,
           m.certificate_id && !m.revoked ? boton('Revocar', conMotivo(ay, 'admin_revoke_certificate', { cid: m.certificate_id }, 'Motivo de la revocación (se enviará a la persona):')) : null,

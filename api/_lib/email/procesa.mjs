@@ -49,6 +49,8 @@ export async function ejecuta({ env = process.env, fetchImpl = globalThis.fetch,
   res.recordatoriosNuevos = Number(await db.rpc('enqueue_inactivity_reminders', { dias: cfg.dias, maximo: cfg.maximo })) || 0;
   // Boletin mensual: si la base aun no tiene la actualizacion 0025, el resto del envio sigue.
   await db.rpc('enqueue_course_digest', { minimo: 3, dias: 30 }).catch((e) => console.error(`boletin: ${String(e.message).slice(0, 150)}`));
+  // Certificados de matriculas superadas que no se emitieron al momento (o anteriores a 0030).
+  res.certificados = Number(await db.rpc('certificate_sweep').catch((e) => { if (!/404/.test(e.message)) console.error(`certificados: ${String(e.message).slice(0, 150)}`); return 0; })) || 0;
   // Soporte: avisa a administracion de los mensajes con mas de 24 h sin respuesta (sin 0029, la funcion no existe y se ignora).
   res.soporteAvisado = Number(await db.rpc('support_escalate').catch((e) => { if (!/404/.test(e.message)) console.error(`soporte: ${String(e.message).slice(0, 150)}`); return 0; })) || 0;
   const filas = (await db.rpc('claim_email_batch', { max_n: cfg.lote, daily_limit: cfg.limite, reserve: cfg.reserva })) || [];
