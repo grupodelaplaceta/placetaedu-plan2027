@@ -365,6 +365,18 @@
      "aviso": "Los nombres de las funciones y el separador cambian según el idioma: en español se escribe =SUMA(B2:B10) y =SI(B2>100;\"Sí\";\"No\"); en inglés, =SUM(B2:B10) y =IF(B2>100,\"Yes\",\"No\"). El archivo .xlsx guarda la fórmula igual en ambos casos."
     },
     {
+     "p": "Ejemplo de SI aplicado a un presupuesto, con el saldo en B10:"
+    },
+    {
+     "codigo": {
+      "lenguaje": "fórmula",
+      "texto": "=SI(B10>=0;\"Presupuesto suficiente\";\"Presupuesto excedido\")"
+     }
+    },
+    {
+     "p": "La condición B10>=0 incluye el saldo cero: si se cumple, muestra el primer texto; si no, el segundo."
+    },
+    {
      "h": "Tipos de referencia"
     },
     {
@@ -538,7 +550,7 @@
       "Alimentación",
       "Transporte",
       "Publicidad",
-      "Premios",
+      "Premios y medallas",
       "Servicios externos"
      ]
     },

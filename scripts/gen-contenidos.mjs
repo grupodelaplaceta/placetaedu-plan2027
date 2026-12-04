@@ -66,6 +66,8 @@ export function contenidosSql(courses, contenidos) {
       if (Math.abs(total - 100) > 0.01) throw new Error(`Los pesos de ${c.slug} suman ${total}, no 100`);
     }
     // Convocatorias del curso base: se crean una vez (copian el contenido de ese momento) y luego las gestiona administracion.
+    // Las convocatorias ya creadas reciben las mejoras de la teoria (solo unidades no calificadas: lo evaluable no cambia a mitad de curso).
+    out.push(`update public.activities n set content = b.content, title = b.title from public.activities b, public.courses cv where cv.convocatoria_de = ${curso} and n.course_id = cv.id and b.course_id = ${curso} and b.position = n.position and b.kind = n.kind and not n.graded and not b.graded and n.content is distinct from b.content;`);
     for (const v of c.convocatorias || []) {
       out.push(`do $$ begin if not exists (select 1 from public.courses where convocatoria_de = ${curso} and lower(convocatoria) = lower(${q(v.codigo)})) then perform public.convocatoria_crea(${curso}, ${q(v.codigo)}, ${v.plazas}, ${v.hasta ? q(v.hasta) : 'null'}, ${c.postbeca ?? 'null'}); end if; end $$;`);
     }

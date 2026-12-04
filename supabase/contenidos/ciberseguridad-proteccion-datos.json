@@ -319,6 +319,23 @@
      ]
     },
     {
+     "h": "Cómo leer el dominio real de un enlace"
+    },
+    {
+     "p": "El dominio que manda es el que va justo antes de la primera barra «/». Léelo de derecha a izquierda: en https://banconebula.example.login-seguro.example/acceso el dominio real es login-seguro.example, no banconebula.example. En el ordenador, pasa el ratón por encima del enlace; en el móvil, mantenlo pulsado para verlo antes de abrirlo."
+    },
+    {
+     "h": "Señales de un mensaje legítimo"
+    },
+    {
+     "ul": [
+      "Llega cuando lo esperas: por ejemplo, el código que acabas de pedir al iniciar sesión.",
+      "Viene del dominio oficial y te llama por tu nombre.",
+      "No te pide contraseñas, códigos ni pagos, y no te mete prisa.",
+      "Si tienes dudas, igualmente compruébalo entrando tú en la web o la app oficial."
+     ]
+    },
+    {
      "h": "Qué hacer"
     },
     {
@@ -550,9 +567,9 @@
     {
      "ul": [
       "Bloqueo de pantalla con PIN largo y bloqueo automático en poco tiempo.",
-      "Actualizaciones automáticas del sistema y de las apps.",
+      "Actualizaciones automáticas del sistema y de las apps: corrigen fallos de seguridad que los atacantes ya conocen, sin depender de que te acuerdes.",
       "Cifrado del dispositivo activado (en muchos móviles viene activado con el PIN).",
-      "Copias de seguridad automáticas: al menos una fuera del dispositivo.",
+      "Copias de seguridad automáticas: al menos una fuera del dispositivo (en la nube) y otra desconectada, en un disco que solo conectas para copiar. Así resisten un robo, una avería o un ransomware.",
       "Apps solo de tiendas oficiales y con los permisos imprescindibles.",
       "Wi-Fi pública: evita operaciones sensibles o usa los datos móviles.",
       "Revisa las sesiones abiertas de tus cuentas y cierra las que no reconozcas."
@@ -563,6 +580,9 @@
     },
     {
      "p": "Cada permiso es una puerta. Concede solo lo que la app necesita para funcionar, y si es posible «solo mientras se usa»."
+    },
+    {
+     "p": "Revisa de vez en cuando los permisos concedidos: las apps se actualizan y acumulan permisos que ya no necesitan. Quita los que no uses."
     },
     {
      "tabla": {
