@@ -9,6 +9,7 @@ import { vistaCuenta } from './campus-cuenta.js';
 import { pintaBloque } from './campus-bloques.js';
 import { vistaLaboratorio } from './campus-laboratorio.js';
 import { panelSoporte, panelCisco } from './campus-soporte.js';
+import { contextoBloques } from './campus-bloques.js';
 
 const $ = (s) => document.querySelector(s);
 function el(tag, props = {}, ...hijos) {
@@ -23,7 +24,7 @@ function boton(text, alPulsar, cls = 'btn sm') { const b = el('button', { type: 
 const estado = $('#c-estado'), vista = $('#c-vista');
 const aviso = (t, error = false) => { estado.textContent = t; estado.className = 'res ' + (error ? 'falta' : 'ok'); };
 const fecha = (s) => new Date(s).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
-let client, yo, turno = 0, ultima = '';
+let client, yo, turno = 0, ultima = '', vinculado = false;   // vinculado: PlacetaID unido a la cuenta (solo entonces se habla de PostBeca)
 
 // Mensajes del servidor: solo se muestran los de reglas de negocio (400); el resto, genericos.
 const explica = (e) => (e.status === 401 ? 'La sesión ha caducado. Vuelve a entrar.' : e.status === 400 && e.message ? e.message : 'No se pudo completar la operación. Inténtalo de nuevo.');
@@ -45,7 +46,8 @@ const cargando = (v) => el('div', { class: 'cargando', role: 'status' }, el('p',
 const correo = () => client.api('cron/email', {}).catch(() => {});
 const liquida = () => client.api('postbecas', { accion: 'sincronizar' }).catch(() => {}).then(correo);
 async function matriculas() {
-  return client.select('enrollments', `user_id=eq.${yo.id}&status=in.(active,completed)&select=id,status,course_id,courses(id,slug,title,summary,modality,audience)&order=created_at.desc`);
+  const q = (extra) => client.select('enrollments', `user_id=eq.${yo.id}&status=in.(active,completed)&select=id,status,course_id,courses(id,slug,title,summary,modality,audience${extra})&order=created_at.desc`);
+  return q(',convocatoria').catch(() => q(''));   // sin 0028 no hay convocatorias
 }
 async function datosCurso(id) {
   const [acts, prog] = await Promise.all([
@@ -58,12 +60,18 @@ const barra = (g) => el('progress', { class: 'pg ancha', value: g.hechas, max: g
 
 const MODALIDAD = { open: ['Gratis', 'tag'], cisco: ['Cisco NetAcademy', 'tag cisco'], convenio: ['Con tu centro', 'tag conv'] };
 // Exclusivos de Placeta Joven: logotipo, gratuitos y con Postbeca (las Placetas las asigna la administracion segun presupuesto; aun no automatizado).
-const marcaJoven = () => el('p', { class: 'marca-pj' }, el('img', { src: 'img/placeta-joven.png', alt: 'Placeta Joven', width: '46', height: '22' }), el('span', { text: 'Gratis con Placeta Joven y con PostBeca' }));
+const marcaJoven = () => el('p', { class: 'marca-pj' }, el('img', { src: 'img/placeta-joven.png', alt: 'Placeta Joven', width: '46', height: '22' }), el('span', { text: vinculado ? 'Gratis con Placeta Joven y con PostBeca' : 'Gratis con Placeta Joven' }));
 // Cursos con fondo (de cualquier tipo) y su maximo.
+// Sin PlacetaID vinculado no se muestran importes ni condiciones de PostBeca: solo esta invitacion y el aviso legal.
+const invitaPlacetas = (texto = 'Si te unes con tu PlacetaID, podrías ganar Placetas al superar cursos como este.') => el('aside', { class: 'invita-pz', 'aria-label': 'Placetas' },
+  el('p', { class: 'invita-t', text: '¿Formas parte de Grupo de La Placeta?' }), el('p', { text: texto }),
+  el('p', {}, el('a', { class: 'btn main sm', href: '#cuenta', text: 'Vincular mi PlacetaID' })),
+  el('p', { class: 'legal-pz' }, el('span', { text: 'Sujeto a presupuesto y a las bases de la PostBeca: aprobar no garantiza el abono. ' }), el('a', { href: 'legal/condiciones.html#postbeca', text: 'Condiciones de uso, apartado 4' })));
 const cursosConBeca = async () => new Map((await client.rpc('postbeca_courses').catch(() => []) || []).map((x) => [x.course_id, Number(x.maximo)]));
 function tarjeta(c, ...cuerpo) {
   const joven = c?.audience === 'placeta_joven';
-  const [texto, cls] = MODALIDAD[c?.modality] || ['Curso', 'tag'];
+  // Un curso propio con Cisco opcional (convocatoria) no es un curso de Cisco: se etiqueta como tal.
+  const [texto, cls] = c?.modality === 'cisco' && c?.convocatoria ? ['Incluye Cisco', 'tag cisco'] : MODALIDAD[c?.modality] || ['Curso', 'tag'];
   const portada = /^[a-z0-9-]{3,80}$/.test(c?.slug || '') ? el('img', { src: `covers/${c.slug}.svg`, alt: '', class: 'portada', loading: 'lazy' }) : null;
   // Una convocatoria nueva (slug-codigo) sin portada propia usa la de su curso base.
   if (portada && c.convocatoria) portada.addEventListener('error', () => { const base = c.slug.slice(0, -(String(c.convocatoria).length + 1)); if (!portada.src.endsWith(`/${base}.svg`)) portada.src = `covers/${base}.svg`; }, { once: true });
@@ -98,7 +106,7 @@ const VISTAS = {
   examen: (caja, r) => vistaExamen(caja, r.curso, ayudas()),
   instructor: (caja) => vistaInstructor(caja, ayudas()),
   admin: (caja) => vistaAdmin(caja, ayudas()),
-  cuenta: (caja) => vistaCuenta(caja, ayudas()),
+  cuenta: (caja) => vistaCuenta(caja, { ...ayudas(), invitaPlacetas }),
   async inicio(caja) {
     const pregunta = await preguntaNovedades();
     if (pregunta) caja.append(pregunta);
@@ -132,7 +140,7 @@ const VISTAS = {
     for (const c of abiertos) {
       const max = becas.get(c.id) || (c.postbeca_prevista ? Number(c.postbeca_prevista) + (c.modality === 'cisco' ? 200 : 0) : 0), pl = plazas.get(c.id);   // Cisco incluido: 200 Pz mas
       const cerrada = c.inscripcion_hasta && Date.parse(c.inscripcion_hasta) < Date.now(), llena = pl && pl.libres <= 0;
-      const datos = [`${c.hours} h orientativas`, max ? `PostBeca de hasta ${max} Pz` : '', pl ? `${pl.libres} de ${pl.max} plazas libres` : '',
+      const datos = [`${c.hours} h orientativas`, max && vinculado ? `PostBeca de hasta ${max} Pz` : '', pl ? `${pl.libres} de ${pl.max} plazas libres` : '',
         c.inscripcion_hasta && !cerrada ? `inscripción hasta el ${fecha(c.inscripcion_hasta)}` : ''].filter(Boolean).join(' · ');
       rejilla.append(tarjeta(c, p(c.summary), p(datos, 'mut'),
         mios.has(c.id) ? enlace('Entrar', `#curso/${c.id}`)
@@ -140,6 +148,7 @@ const VISTAS = {
           : boton('Apuntarme', async () => { await client.rpc('enroll_open_course', { cid: c.id }); location.hash = `curso/${c.id}`; }, 'btn main sm')));
     }
     caja.append(rejilla);
+    if (!vinculado && abiertos.some((c) => becas.get(c.id) || c.postbeca_prevista)) caja.append(invitaPlacetas());
     if (!abiertos.length) caja.append(p('Ahora mismo no hay cursos abiertos.'));
   },
   async curso(caja, r) {
@@ -153,13 +162,13 @@ const VISTAS = {
     const raiz = el('div', { class: 'curso-real' });
     caja.append(raiz);
     raiz.append(el('div', { class: 'curso-cab' }, el('h2', { text: m.courses?.title || 'Curso' }), barra(g), p(`${g.hechas} de ${g.total} unidades (${g.pct} %)`, 'mut'), p(resumenNota(notas), 'nota-c')));
-    if (m.courses?.audience === 'placeta_joven') raiz.append(marcaJoven(), p('Curso exclusivo y gratuito de Placeta Joven, la plataforma de aprendizaje y apoyo indie impulsada por Grupo de La Placeta. Postbeca: al superarlo correctamente puedes recibir Placetas, que asigna la administración según presupuesto. Se cobra solo en tu cuenta Joven.', 'mut'));
-    else {
-      const max = (await cursosConBeca()).get(r.curso);
-      if (max) raiz.append(p(`Este curso tiene PostBeca de hasta ${max} Pz según lo que apruebes y el presupuesto. Elige tu cuenta en «PlacetaID y PostBeca».`, 'mut'));
-    }
-    // Soporte del curso y, si incluye Cisco, la solicitud de alta (sin 0029 no se muestran).
-    await Promise.all([panelCisco(raiz, m.id, { el, p, client, aviso, explica, repinta: pinta }), panelSoporte(raiz, r.curso, { el, p, client, yo, aviso, explica })]);
+    const maxBeca = (await cursosConBeca()).get(r.curso);
+    if (m.courses?.audience === 'placeta_joven') raiz.append(marcaJoven(), p(`Curso exclusivo y gratuito de Placeta Joven, la plataforma de aprendizaje y apoyo indie impulsada por Grupo de La Placeta.${vinculado ? ' PostBeca: al superarlo correctamente puedes recibir Placetas, que asigna la administración según presupuesto. Se cobra solo en tu cuenta Joven.' : ''}`, 'mut'));
+    if (vinculado && maxBeca) raiz.append(p(`Este curso tiene PostBeca de hasta ${maxBeca} Pz según lo que apruebes y el presupuesto. Elige tu cuenta en «PlacetaID y PostBeca».`, 'mut'));
+    // Fila de extras bajo el contenido: invitacion a Placetas, Cisco opcional y soporte (sin 0029, solo lo que exista).
+    const extras = el('div', { class: 'curso-extras' });
+    if (!vinculado && (maxBeca || m.courses?.audience === 'placeta_joven')) extras.append(invitaPlacetas('Vincula tu PlacetaID para saber si este curso te puede dar Placetas y en qué condiciones.'));
+    await Promise.all([panelCisco(extras, m.id, { el, p, client, aviso, explica, vinculado, repinta: pinta }), panelSoporte(extras, r.curso, { el, p, client, yo, aviso, explica })]);
     if (!a) { raiz.append(p('El contenido de este curso todavía se está preparando.', 'aviso')); return; }
     const mods = await client.select('modules', `course_id=eq.${r.curso}&select=id,title&order=position`);
     const hecha = (x) => d.hechas.has(x.id);
@@ -178,6 +187,7 @@ const VISTAS = {
     const [examen] = await client.select('exams', `course_id=eq.${r.curso}&select=id`);
     if (examen) indice.append(enlace('Examen final', `#examen/${r.curso}`, 'btn main sm examen-c'));
     raiz.append(el('div', { class: 'curso-grid' }, indice, cuerpo));
+    if (extras.childElementCount) raiz.append(extras);
     // Al cambiar de unidad se vuelve al principio; al repintar la misma (marcar como hecha) no se mueve la pantalla.
     const clave = `${r.curso}/${a.id}`;
     if (ultima && ultima !== clave) raiz.scrollIntoView({ block: 'start' });
@@ -356,7 +366,11 @@ async function arranca() {
   mas.addEventListener('click', () => abre(mas.getAttribute('aria-expanded') !== 'true'));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') abre(false); });
   window.addEventListener('hashchange', () => { abre(false); window.scrollTo(0, 0); aviso(''); pinta().then(() => $('#c-titulo').focus()); });
-  const roles = await client.select('user_roles', `user_id=eq.${yo.id}&select=role`).catch(() => []);
+  const [roles, enlace] = await Promise.all([client.select('user_roles', `user_id=eq.${yo.id}&select=role`).catch(() => []), client.rpc('my_placetaid').catch(() => [])]);
+  vinculado = Boolean(enlace?.[0]?.vinculado);
+  contextoBloques({ placetaid: vinculado });
+  TITULOS.cuenta = vinculado ? 'PlacetaID y PostBeca' : 'PlacetaID';
+  const navCuenta = $('a[href="#cuenta"]'); if (navCuenta?.lastChild?.nodeType === 3) navCuenta.lastChild.textContent = vinculado ? 'PostBeca' : 'PlacetaID';
   $('#nav-instructor').hidden = !roles.some((x) => x.role === 'instructor');
   if (!$('#nav-instructor').hidden) $('#c-rol').textContent = 'Instructor';
   if (roles.some((x) => x.role === 'admin')) { $('#nav-admin').hidden = false; $('#c-rol').textContent = 'Administración'; }

@@ -3,6 +3,8 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 
+- **PostBeca solo con PlacetaID**: sin PlacetaID vinculado (o sin entrar con él) no se muestran importes ni condiciones de PostBeca en el campus, en los contenidos ni en la web pública; en su lugar, la invitación «¿Formas parte de Grupo de La Placeta? Podrías ganar Placetas» con el aviso legal y enlace a Condiciones de uso, apartado 4. El menú pasa a «PlacetaID». Los vouchers ya ganados se siguen mostrando a su titular.
+- Interfaz: en el curso, la invitación, Cisco opcional y Soporte van en una fila bajo el contenido; tablas de teoría ajustadas al ancho; los cursos propios con Cisco opcional se etiquetan «Incluye Cisco».
 - **Soporte al estudiante** (`0029_soporte_cisco.sql`, propuesta, ADR 0007): chat por curso; administración responde desde Administración → **Soporte** (aviso en el campus y por correo) y recibe un correo si un mensaje lleva más de 24 h sin respuesta.
 - **Cisco a petición**: en las convocatorias con Cisco incluido, la persona solicita el alta (correo registrado y nombre legal confirmados); administración recibe un correo, la da de alta en NetAcad con ese correo y el sistema envía las instrucciones de acceso (con indicaciones opcionales).
 - Nuevo **Curso 01 · Ciberseguridad y protección de datos** (15 h, 5 módulos): 5 actividades, laboratorios interactivos LAB-CIB-01/02/03 corregidos en el servidor (claves solo en el servidor), examen final de 20 preguntas; PostBeca 300 Pz (100 + 200 por «Conciencia digital» de Cisco); convocatoria 1 con 10 plazas. Fuentes: INCIBE, AEPD, EUR-Lex y BOE.

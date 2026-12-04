@@ -4,12 +4,12 @@ const ERRORES = { sin_placetaid: 'Vincula antes tu PlacetaID.', placetaid_caduca
   selector_incompatible: 'PlacetaID no ha enviado el comprobante que pide la elección de cuenta. Pulsa «Actualizar PlacetaID» y vuelve a probar.',
   selector_no_disponible: 'Placeta One no ha podido abrir la elección de cuenta. Inténtalo más tarde.' };
 
-export async function vistaCuenta(caja, { client, el, p, boton, aviso, repinta }) {
+export async function vistaCuenta(caja, { client, el, p, boton, aviso, repinta, invitaPlacetas }) {
   const [[e], vales] = await Promise.all([client.rpc('my_placetaid'), client.rpc('my_vouchers').catch(() => [])]);
   await client.api('postbecas', { accion: 'sincronizar' }).catch(() => {});   // pone al dia reservas y pagos
   const becas = await client.rpc('my_postbecas').catch(() => []);
   const E = { pendiente: 'Por reclamar', reclamado: 'Reclamado', caducado: 'Caducado' };
-  if (becas.length) caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Mis PostBecas' }),
+  if (e?.vinculado && becas.length) caja.append(el('div', { class: 'panel' }, el('h2', { text: 'Mis PostBecas' }),
     p('Lo que apruebes se envía el viernes siguiente. Al acabar el curso llega el resto al momento.', 'mut'),
     el('ul', {}, ...becas.map((b) => el('li', {}, el('b', { text: b.curso }),
       el('span', { text: ` · máximo ${b.maximo} Pz · aprobado ${b.aprobado} Pz · recibido ${b.recibido} Pz${Number(b.preparado) > 0 ? ` · ${b.preparado} Pz el ${new Date(b.fecha).toLocaleDateString('es-ES')}` : ''}${b.completo ? ' · curso acabado' : ''}` }))))));
@@ -18,9 +18,9 @@ export async function vistaCuenta(caja, { client, el, p, boton, aviso, repinta }
     el('ul', {}, ...vales.map((v) => el('li', {}, el('b', { text: v.codigo }), el('span', { text: ` · ${v.curso} · ${E[v.estado]}${v.estado === 'pendiente' ? ` hasta el ${new Date(v.caduca).toLocaleDateString('es-ES')}` : ''}` }))))));
   const ir = () => { location.assign('/api/auth/placetaid?modo=vincular'); return new Promise(() => {}); };   // el boton sigue en espera hasta salir
   caja.append(el('div', { class: 'panel' }, el('h2', { text: 'PlacetaID' }),
-    p(e?.vinculado ? `Vinculado con el DIP ${e.dip_oculto}. Puedes entrar con Google o con PlacetaID.` : 'Vincula tu PlacetaID para poder recibir PostBecas y entrar también con él.'),
+    p(e?.vinculado ? `Vinculado con el DIP ${e.dip_oculto}. Puedes entrar con Google o con PlacetaID.` : 'PlacetaID es la identidad digital de Grupo de La Placeta. Vincúlala a esta cuenta para entrar también con ella.'),
     boton(e?.vinculado ? 'Actualizar PlacetaID' : 'Vincular PlacetaID', ir, 'btn main sm')));
-  if (!e?.vinculado) return;
+  if (!e?.vinculado) { if (invitaPlacetas) caja.append(invitaPlacetas('Si vinculas tu PlacetaID, verás qué cursos dan Placetas (PostBeca) y podrás elegir la cuenta donde recibirlas.')); return; }
   const joven = await client.rpc('my_cuenta_joven').catch(() => undefined);   // sin la actualizacion de la base no se ofrece
   const elegir = (tipo) => async () => {
     const ventana = window.open('about:blank', 'placeta-cuentas', 'width=440,height=700');   // dentro del clic, para que no se bloquee

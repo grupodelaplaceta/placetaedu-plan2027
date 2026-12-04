@@ -509,3 +509,14 @@ tr.nuevo td{background:#fff1c4}code{background:var(--soft);padding:1px 6px;borde
 .chat-m p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.chat-q{font-size:.75rem;color:var(--mute);font-weight:700}
 .chat-form{display:grid;gap:6px;margin-top:8px}.requisitos{margin:6px 0 8px 1.1em}.cisco-p .op{display:flex;gap:8px;align-items:flex-start}
 .lab-form>*{min-width:0}.caso,.msg{min-width:0;overflow-wrap:anywhere}
+
+/* Invitacion a Placetas (sin PlacetaID vinculado no se muestran importes de PostBeca) */
+.invita-pz{background:var(--soft2);border-radius:20px;padding:16px 20px;margin:14px 0;display:grid;gap:6px}.invita-pz p{margin:0}.invita-t{font-weight:800;color:var(--ink);font-size:1.05rem}
+.legal-pz{font-size:.8rem;color:var(--mute)}.legal-pz a{color:inherit}
+.d-lateral .invita-pz{margin-top:16px}
+
+/* Tablas de contenido: se ajustan al ancho y solo se desplazan en pantallas estrechas */
+table.t.t-contenido{min-width:0}table.t-contenido td,table.t-contenido th{overflow-wrap:break-word;vertical-align:top}
+@media (max-width:600px){table.t.t-contenido{min-width:520px}}
+/* Extras del curso en una fila: invitacion, Cisco opcional y soporte */
+.curso-extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:18px;align-items:start}.curso-extras>*{margin:0;min-width:0}

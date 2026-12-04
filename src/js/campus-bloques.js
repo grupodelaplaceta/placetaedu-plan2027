@@ -2,6 +2,9 @@
 const NS = 'http://www.w3.org/2000/svg';
 function h(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 function s(tag, attrs = {}, txt) { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v)); if (txt != null) e.textContent = txt; return e; }
+// Contexto de la persona: algunos bloques solo se muestran con PlacetaID vinculado (las condiciones de PostBeca).
+let contexto = { placetaid: false };
+export const contextoBloques = (c) => { contexto = { ...contexto, ...c }; };
 const corta = (t, n) => (t.length > n ? `${t.slice(0, Math.max(n - 1, 1))}…` : t);
 
 function diagrama(d) {
@@ -38,13 +41,18 @@ function diagrama(d) {
 }
 
 export function pintaBloque(b) {
+  if (b.placetaid) {   // { placetaid: { si: [bloques], no: [bloques] } }
+    const c = h('div', 'bloques-pz');
+    for (const x of (contexto.placetaid ? b.placetaid.si : b.placetaid.no) || []) c.append(pintaBloque(x));
+    return c;
+  }
   if (b.h) return h('h4', null, b.h);
   if (b.p) return h('p', null, b.p);
   if (b.aviso) return h('p', 'aviso', b.aviso);
   if (b.ul || b.ol) { const l = h(b.ul ? 'ul' : 'ol'); for (const t of b.ul || b.ol) l.append(h('li', null, t)); return l; }
   if (b.codigo) { const pre = h('pre', 'codigo'), c = h('code', null, b.codigo.texto); pre.append(c); pre.setAttribute('aria-label', `Código ${b.codigo.lenguaje}`); return pre; }
   if (b.tabla) {
-    const t = h('table', 't'), cab = h('tr');
+    const t = h('table', 't t-contenido'), cab = h('tr');
     for (const x of b.tabla.cabecera) { const th = h('th', null, x); th.scope = 'col'; cab.append(th); }
     t.append(cab);
     for (const f of b.tabla.filas) { const tr = h('tr'); for (const x of f) tr.append(h('td', null, x)); t.append(tr); }

@@ -960,15 +960,29 @@
      ]
     },
     {
-     "h": "Cómo cuenta para tu PostBeca"
-    },
-    {
-     "ul": [
-      "La parte propia de este curso es de hasta 100 Pz, repartida entre sus módulos y el examen final que apruebes.",
-      "Si además superas «Conciencia digital», se suman 200 Pz: hasta 300 Pz en total.",
-      "El alta en Cisco la tramita el equipo de PlacetaEDU tras tu matrícula; verás el estado en tus avisos. Administración comprueba en Cisco que lo has superado y lo confirma.",
-      "Para cobrar necesitas PlacetaID y una cuenta vinculadas. Los pagos dependen del presupuesto del fondo."
-     ]
+     "placetaid": {
+      "si": [
+       {
+        "h": "Cómo cuenta para tu PostBeca"
+       },
+       {
+        "ul": [
+         "La parte propia de este curso es de hasta 100 Pz, repartida entre sus módulos y el examen final que apruebes.",
+         "Si además superas «Conciencia digital», se suman 200 Pz: hasta 300 Pz en total.",
+         "El alta en Cisco la tramita el equipo de PlacetaEDU tras tu matrícula; verás el estado en tus avisos. Administración comprueba en Cisco que lo has superado y lo confirma.",
+         "Para cobrar necesitas PlacetaID y una cuenta vinculadas. Los pagos dependen del presupuesto del fondo."
+        ]
+       }
+      ],
+      "no": [
+       {
+        "h": "¿Formas parte de Grupo de La Placeta?"
+       },
+       {
+        "p": "Podrías ganar Placetas. Vincula tu PlacetaID en «PlacetaID» para ver las condiciones. Sujeto a presupuesto y a las bases de la PostBeca (Condiciones de uso, apartado 4)."
+       }
+      ]
+     }
     },
     {
      "aviso": "El curso de Cisco es opcional: puedes aprobar este curso y obtener su certificado sin hacerlo. El certificado y la insignia de Cisco los expide Cisco con sus condiciones."

@@ -37,10 +37,10 @@ export async function panelSoporte(caja, cursoId, { el, p, client, yo, explica }
 }
 
 const ESTADO = { sin_solicitar: 'Sin solicitar', pending: 'Solicitud en trámite', requested: 'Solicitud en trámite', active: 'Alta hecha', error: 'Necesita una corrección' };
-export async function panelCisco(caja, eid, { el, p, client, aviso, explica, repinta }) {
+export async function panelCisco(caja, eid, { el, p, client, aviso, explica, vinculado, repinta }) {
   const c = await client.rpc('my_cisco', { eid }).catch(() => null);
   if (!c) return;
-  const cuerpo = [p('Puedes hacer, además, el curso «Conciencia digital» de Cisco Networking Academy (gratuito, unas 6 horas). Si lo superas, suma 200 Pz a tu PostBeca.', 'mut'),
+  const cuerpo = [p(`Puedes hacer, además, el curso «Conciencia digital» de Cisco Networking Academy (gratuito, unas 6 horas).${vinculado ? ' Si lo superas, suma 200 Pz a tu PostBeca.' : ''}`, 'mut'),
     el('p', {}, el('b', { text: 'Estado: ' }), el('span', { text: c.pasado ? 'Superado y confirmado ✓' : ESTADO[c.estado] || c.estado }))];
   if (c.estado === 'active') cuerpo.push(p(`Usuario: ${c.usuario} · Clase: ${c.clase}. Te enviamos las instrucciones de acceso a tu correo.`));
   if (c.estado === 'error' && c.error) cuerpo.push(p(c.error, 'aviso'));
@@ -59,5 +59,5 @@ export async function panelCisco(caja, eid, { el, p, client, aviso, explica, rep
     });
     cuerpo.push(b);
   }
-  caja.append(el('details', { class: 'panel cisco-p' }, el('summary', {}, el('b', { text: 'Curso Cisco opcional (+200 Pz)' })), ...cuerpo));
+  caja.append(el('details', { class: 'panel cisco-p' }, el('summary', {}, el('b', { text: vinculado ? 'Curso Cisco opcional (+200 Pz)' : 'Curso Cisco opcional' })), ...cuerpo));
 }
