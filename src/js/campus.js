@@ -8,6 +8,7 @@ import { vistaAdmin } from './campus-admin.js';
 import { vistaCuenta } from './campus-cuenta.js';
 import { pintaBloque } from './campus-bloques.js';
 import { vistaLaboratorio } from './campus-laboratorio.js';
+import { panelSoporte, panelCisco } from './campus-soporte.js';
 
 const $ = (s) => document.querySelector(s);
 function el(tag, props = {}, ...hijos) {
@@ -126,10 +127,10 @@ const VISTAS = {
     const pedido = new URLSearchParams(location.search).get('curso');
     // El curso pedido o sus convocatorias (slug-codigo) van primero.
     const es = (c) => !!pedido && (c.slug === pedido || c.slug.startsWith(`${pedido}-`));
-    const abiertos = cursos.filter((c) => c.modality === 'open').sort((a, b) => es(b) - es(a));
+    const abiertos = cursos.filter((c) => c.modality === 'open' || (c.modality === 'cisco' && c.convocatoria)).sort((a, b) => es(b) - es(a));   // las convocatorias con Cisco incluido admiten alta directa
     const plazas = new Map(await Promise.all(abiertos.filter((c) => c.max_seats).map(async (c) => [c.id, await client.rpc('course_seats', { cid: c.id }).catch(() => null)])));
     for (const c of abiertos) {
-      const max = becas.get(c.id) || (c.postbeca_prevista ? Number(c.postbeca_prevista) : 0), pl = plazas.get(c.id);
+      const max = becas.get(c.id) || (c.postbeca_prevista ? Number(c.postbeca_prevista) + (c.modality === 'cisco' ? 200 : 0) : 0), pl = plazas.get(c.id);   // Cisco incluido: 200 Pz mas
       const cerrada = c.inscripcion_hasta && Date.parse(c.inscripcion_hasta) < Date.now(), llena = pl && pl.libres <= 0;
       const datos = [`${c.hours} h orientativas`, max ? `PostBeca de hasta ${max} Pz` : '', pl ? `${pl.libres} de ${pl.max} plazas libres` : '',
         c.inscripcion_hasta && !cerrada ? `inscripción hasta el ${fecha(c.inscripcion_hasta)}` : ''].filter(Boolean).join(' · ');
@@ -157,6 +158,8 @@ const VISTAS = {
       const max = (await cursosConBeca()).get(r.curso);
       if (max) raiz.append(p(`Este curso tiene PostBeca de hasta ${max} Pz según lo que apruebes y el presupuesto. Elige tu cuenta en «PlacetaID y PostBeca».`, 'mut'));
     }
+    // Soporte del curso y, si incluye Cisco, la solicitud de alta (sin 0029 no se muestran).
+    await Promise.all([panelCisco(raiz, m.id, { el, p, client, aviso, explica, repinta: pinta }), panelSoporte(raiz, r.curso, { el, p, client, yo, aviso, explica })]);
     if (!a) { raiz.append(p('El contenido de este curso todavía se está preparando.', 'aviso')); return; }
     const mods = await client.select('modules', `course_id=eq.${r.curso}&select=id,title&order=position`);
     const hecha = (x) => d.hechas.has(x.id);

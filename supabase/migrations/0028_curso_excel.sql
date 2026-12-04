@@ -31,7 +31,8 @@ begin
   end if;
   insert into public.enrollments (course_id, user_id, status)
   select c.id, auth.uid(), 'active'
-   where c.modality = 'open' and c.status = 'published'
+   where (c.modality = 'open' or (c.modality = 'cisco' and c.convocatoria_de is not null))   -- las convocatorias con Cisco incluido tambien admiten alta directa
+     and c.status = 'published'
      and (c.audience = 'public' or c.audience::text = any ((select p.programs from public.profiles p where p.id = auth.uid())::text[]))
   on conflict (course_id, user_id) do nothing
   returning id into eid;
@@ -128,29 +129,29 @@ end $$;
 revoke all on function public.admin_crea_convocatoria(uuid, text, int, timestamptz, numeric), public.admin_ajusta_convocatoria(uuid, int, timestamptz), public.admin_convocatorias() from public, anon;
 grant execute on function public.admin_crea_convocatoria(uuid, text, int, timestamptz, numeric), public.admin_ajusta_convocatoria(uuid, int, timestamptz), public.admin_convocatorias() to authenticated;
 
--- 2. Laboratorios corregidos por el servidor a partir de un archivo .xlsx (content.autocorreccion).
-create table public.lab_xlsx_attempts (
+-- 2. Laboratorios corregidos por el servidor (content.autocorreccion): archivo .xlsx (LAB-EXC-01) o respuestas de un laboratorio interactivo (LAB-CIB-*).
+create table public.lab_attempts (
   id bigint generated always as identity primary key,
   activity_id uuid not null references public.activities (id) on delete cascade,
-  user_id uuid not null references auth.users (id) on delete cascade,
+  user_id uuid not null references public.users (id) on delete cascade,
   score numeric(5,2) not null check (score between 0 and 100),
   passed boolean not null,
   detail jsonb not null default '[]'::jsonb check (jsonb_typeof(detail) = 'array'),
-  file_sha256 text not null check (file_sha256 ~ '^[0-9a-f]{64}$'),
+  file_sha256 text check (file_sha256 is null or file_sha256 ~ '^[0-9a-f]{64}$'),   -- solo entregas de archivo (.xlsx); nulo en laboratorios interactivos
   copia boolean not null default false,   -- el mismo archivo ya lo entrego otra persona: no cuenta y se revisa
   at timestamptz not null default now()
 );
-create index on public.lab_xlsx_attempts (user_id, activity_id, at);
-create index on public.lab_xlsx_attempts (activity_id, file_sha256);
-alter table public.lab_xlsx_attempts enable row level security;
-revoke all on public.lab_xlsx_attempts from anon, authenticated;
-grant select on public.lab_xlsx_attempts to authenticated;
-create policy lab_xlsx_attempts_select_own on public.lab_xlsx_attempts for select to authenticated
+create index on public.lab_attempts (user_id, activity_id, at);
+create index on public.lab_attempts (activity_id, file_sha256);
+alter table public.lab_attempts enable row level security;
+revoke all on public.lab_attempts from anon, authenticated;
+grant select on public.lab_attempts to authenticated;
+create policy lab_attempts_select_own on public.lab_attempts for select to authenticated
   using (user_id = auth.uid() or public.has_role('admin') or exists (select 1 from public.activities a where a.id = activity_id and public.is_course_owner(a.course_id)));
 
 -- Comprueba que quien entrega (por el hash de su sesion) esta matriculado y que la actividad se corrige sola.
 -- Devuelve el tipo de correccion (por ejemplo, LAB-EXC-01). Maximo 20 entregas en 24 horas.
-create function public.lab_xlsx_contexto(hash text, aid uuid) returns text
+create function public.lab_contexto(hash text, aid uuid) returns text
 language plpgsql security definer set search_path = '' as $$
 declare uid uuid; a public.activities; usados int;
 begin
@@ -162,25 +163,25 @@ begin
   if not exists (select 1 from public.enrollments e join public.courses c on c.id = e.course_id
                   where e.course_id = a.course_id and e.user_id = uid and e.status in ('active', 'completed') and c.status = 'published') then
     raise exception 'No estas matriculado en este curso' using errcode = '42501'; end if;
-  select count(*) into usados from public.lab_xlsx_attempts where user_id = uid and activity_id = aid and at > now() - interval '24 hours';
+  select count(*) into usados from public.lab_attempts where user_id = uid and activity_id = aid and at > now() - interval '24 hours';
   if usados >= 20 then raise exception 'Has llegado a las 20 entregas de hoy. Vuelve a intentarlo manana.' using errcode = 'P0001'; end if;
   return a.content ->> 'autocorreccion';
 end $$;
 
 -- Guarda la entrega corregida por la API. Se conserva la mejor nota; con la minima, la unidad queda completada.
-create function public.lab_xlsx_registra(hash text, aid uuid, nota numeric, detalle jsonb, sha text) returns jsonb
+create function public.lab_registra(hash text, aid uuid, nota numeric, detalle jsonb, sha text) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare uid uuid; a public.activities; minimo numeric; pasa boolean; copia boolean;
 begin
-  perform public.lab_xlsx_contexto(hash, aid);
+  perform public.lab_contexto(hash, aid);
   uid := public.session_user_id(hash);
   if nota is null or nota < 0 or nota > 100 then raise exception 'Nota no valida' using errcode = 'P0001'; end if;
   select * into a from public.activities where id = aid;
   select coalesce(a.min_score, c.passing_grade) into minimo from public.courses c where c.id = a.course_id;
   perform pg_advisory_xact_lock(hashtextextended('lab:' || uid::text || aid::text, 0));
-  copia := exists (select 1 from public.lab_xlsx_attempts t where t.activity_id = aid and t.file_sha256 = sha and t.user_id <> uid);
+  copia := sha is not null and exists (select 1 from public.lab_attempts t where t.activity_id = aid and t.file_sha256 = sha and t.user_id <> uid);
   pasa := not copia and nota >= minimo;
-  insert into public.lab_xlsx_attempts (activity_id, user_id, score, passed, detail, file_sha256, copia) values (aid, uid, round(nota, 2), pasa, coalesce(detalle, '[]'::jsonb), sha, copia);
+  insert into public.lab_attempts (activity_id, user_id, score, passed, detail, file_sha256, copia) values (aid, uid, round(nota, 2), pasa, coalesce(detalle, '[]'::jsonb), sha, copia);
   if pasa then
     insert into public.activity_progress (user_id, activity_id, score) values (uid, aid, round(nota, 2))
     on conflict (user_id, activity_id) do update set score = greatest(public.activity_progress.score, excluded.score);
@@ -188,8 +189,8 @@ begin
   if copia then perform public.write_audit('lab.copia', 'activity', aid::text, jsonb_build_object('user', uid, 'sha256', sha)); end if;
   return jsonb_build_object('score', round(nota, 2), 'minimum', minimo, 'passed', pasa, 'copia', copia);
 end $$;
-revoke all on function public.lab_xlsx_contexto(text, uuid), public.lab_xlsx_registra(text, uuid, numeric, jsonb, text) from public, anon, authenticated;
-grant execute on function public.lab_xlsx_contexto(text, uuid), public.lab_xlsx_registra(text, uuid, numeric, jsonb, text) to service_role;
+revoke all on function public.lab_contexto(text, uuid), public.lab_registra(text, uuid, numeric, jsonb, text) from public, anon, authenticated;
+grant execute on function public.lab_contexto(text, uuid), public.lab_registra(text, uuid, numeric, jsonb, text) to service_role;
 
 -- 3. Retirada de los cursos anteriores del catalogo (archivados: siguen sus matriculas, notas y certificados).
 update public.courses set status = 'archived'

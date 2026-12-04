@@ -3,6 +3,10 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 
+- **Soporte al estudiante** (`0029_soporte_cisco.sql`, propuesta, ADR 0007): chat por curso; administración responde desde Administración → **Soporte** (aviso en el campus y por correo) y recibe un correo si un mensaje lleva más de 24 h sin respuesta.
+- **Cisco a petición**: en las convocatorias con Cisco incluido, la persona solicita el alta (correo registrado y nombre legal confirmados); administración recibe un correo, la da de alta en NetAcad con ese correo y el sistema envía las instrucciones de acceso (con indicaciones opcionales).
+- Nuevo **Curso 01 · Ciberseguridad y protección de datos** (15 h, 5 módulos): 5 actividades, laboratorios interactivos LAB-CIB-01/02/03 corregidos en el servidor (claves solo en el servidor), examen final de 20 preguntas; PostBeca 300 Pz (100 + 200 por «Conciencia digital» de Cisco); convocatoria 1 con 10 plazas. Fuentes: INCIBE, AEPD, EUR-Lex y BOE.
+- Corrección: las tablas nuevas de 0027 y 0028 referenciaban `auth.users`; desde 0011 las cuentas están en `public.users`.
 - **Convocatorias** (`0028_curso_excel.sql`, propuesta, ADR 0006): cada edición de un curso es una copia publicada con sus plazas, fecha límite de inscripción y fondo de PostBeca; matrículas, notas y certificados no se mezclan. Administración → **Convocatorias** para crearlas, ampliar plazas o cerrar la inscripción.
 - Nuevo microcurso **Cómo crear presupuestos en Excel** (EXC-01): 4 módulos, ejercicios autocorregidos (10/15/15), laboratorio LAB-EXC-01 (40) y test final (20); PostBeca de 100 Pz; convocatoria 1 con 10 plazas. Fuentes (Microsoft Support y LibreOffice) enlazadas con autoría y avisos de marcas. Se retiran (archivan) los 11 cursos anteriores.
 - **LAB-EXC-01 corregido en el servidor** (`/api/laboratorio`): recalcula el libro .xlsx, exige fórmulas que respondan a cambios de datos, rúbrica de 100 puntos con comentarios, mejor nota, 20 entregas al día y detección de archivos copiados. Plantilla en `/descargas/LAB-EXC-01_plantilla.xlsx`.

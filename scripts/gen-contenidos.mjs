@@ -4,6 +4,7 @@ import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LABS, publico } from '../api/_lib/lab/ciber.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const KIND = { 'Teoría': 'theory', 'Vídeo': 'video', 'Imágenes': 'image', 'Cuestionario': 'quiz', 'Laboratorio': 'lab' };
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
@@ -30,9 +31,12 @@ export function contenidosSql(courses, contenidos) {
         const quiz = u.kind === 'Cuestionario', aid = uuid(`${c.slug}/a${pos}`);
         if (quiz !== Boolean(d.preguntas?.length) || (!quiz && !d.bloques?.length)) throw new Error(`Contenido incompatible con el tipo de «${u.title}»`);
         if (d.autocorreccion && u.kind !== 'Laboratorio') throw new Error(`Solo un laboratorio se corrige automaticamente: «${u.title}»`);
+        if (d.interactivo && !LABS[d.interactivo]) throw new Error(`Laboratorio interactivo desconocido: ${d.interactivo}`);
         // Con pesos en el contenido (por ejemplo 10/15/15/40/20), se usan tal cual; si no, los cuestionarios se reparten 100.
+        if (d.interactivo) d.autocorreccion = d.interactivo;
         const calificada = quiz || Boolean(d.autocorreccion), peso = conPeso ? (d.peso ?? 0) : quiz ? Number((100 / evaluables).toFixed(2)) : 0;
-        const contenido = quiz ? {} : { ...(d.autocorreccion ? { autocorreccion: d.autocorreccion } : {}), bloques: d.bloques };
+        // Los enunciados del laboratorio interactivo salen del corrector (api/_lib/lab/ciber.mjs): las claves no viajan nunca.
+        const contenido = quiz ? {} : { ...(d.autocorreccion ? { autocorreccion: d.autocorreccion } : {}), ...(d.interactivo ? { interactivo: publico(d.interactivo) } : {}), bloques: d.bloques };
         out.push(`insert into public.activities (id, course_id, module_id, position, kind, title, content, graded, weight, min_score) values ('${aid}', ${curso}, '${mid}', ${pos}, '${KIND[u.kind]}', ${q(u.title)}, ${j(contenido)}, ${calificada}, ${peso}, ${d.minimo ?? 'null'}) on conflict (id) do update set title = excluded.title, content = excluded.content, graded = excluded.graded, weight = excluded.weight, min_score = excluded.min_score;`);
         (d.preguntas || []).forEach((p, i) => {
           if (!(p.ok >= 0 && p.ok < p.o.length)) throw new Error('Respuesta fuera de rango: ' + p.q);
@@ -45,8 +49,20 @@ export function contenidosSql(courses, contenidos) {
     });
     const sobran = Object.keys(k.unidades).filter((t) => !usadas.has(t));
     if (sobran.length) throw new Error('Contenido sin unidad en el temario: ' + sobran.join(', '));
+    // Examen final (opcional): preguntas con clave en exam_answer_keys, que el cliente nunca lee.
+    if (k.examen) {
+      const x = k.examen, eid = uuid(`${c.slug}/examen`);
+      if (!(x.preguntas?.length >= x.cuantas)) throw new Error(`El examen de ${c.slug} necesita al menos ${x.cuantas} preguntas`);
+      out.push(`insert into public.exams (id, course_id, title, duration_minutes, question_count, max_attempts, weight, min_score) values ('${eid}', ${curso}, ${q(x.titulo || 'Examen final')}, ${x.minutos}, ${x.cuantas}, ${x.intentos || 1}, ${x.peso}, ${x.minimo ?? 'null'}) on conflict (id) do update set title = excluded.title, duration_minutes = excluded.duration_minutes, question_count = excluded.question_count, max_attempts = excluded.max_attempts, weight = excluded.weight, min_score = excluded.min_score;`);
+      x.preguntas.forEach((p, i) => {
+        if (!(p.ok >= 0 && p.ok < p.o.length)) throw new Error('Respuesta fuera de rango: ' + p.q);
+        const qid = uuid(`${c.slug}/examen/q${i}`), ids = p.o.map((_, n) => 'abcdef'[n]);
+        out.push(`insert into public.exam_questions (id, exam_id, prompt, options) values ('${qid}', '${eid}', ${q(p.q)}, ${j(p.o.map((t, n) => ({ id: ids[n], text: t })))}) on conflict (id) do update set prompt = excluded.prompt, options = excluded.options;`);
+        out.push(`insert into public.exam_answer_keys (question_id, correct_option_id) values ('${qid}', '${ids[p.ok]}') on conflict (question_id) do update set correct_option_id = excluded.correct_option_id;`);
+      });
+    }
     if (conPeso) {
-      const total = Object.values(k.unidades).reduce((s, d) => s + (d.peso ?? 0), 0);
+      const total = Object.values(k.unidades).reduce((s, d) => s + (d.peso ?? 0), 0) + (k.examen?.peso ?? 0);
       if (Math.abs(total - 100) > 0.01) throw new Error(`Los pesos de ${c.slug} suman ${total}, no 100`);
     }
     // Convocatorias del curso base: se crean una vez (copian el contenido de ese momento) y luego las gestiona administracion.

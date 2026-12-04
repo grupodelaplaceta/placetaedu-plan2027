@@ -1,8 +1,9 @@
 // Panel de administracion. El servidor exige rol de administracion y segundo factor en cada cambio; aqui solo se pinta.
 import { vistaCursoIa } from './campus-curso-ia.js';
+import { burbujas } from './campus-soporte.js';
 const MFA = { codigo_incorrecto: 'Código incorrecto o ya usado.', bloqueado: 'Demasiados intentos. Espera 15 minutos.', not_configured: 'Falta MFA_SECRET_KEY en el servidor.',
   sin_configurar: 'Primero genera la clave.', forbidden: 'Tu cuenta no puede administrar.' };
-const SECCIONES = { resumen: 'Resumen', usuarios: 'Usuarios', cursos: 'Cursos', convocatorias: 'Convocatorias', cursoia: 'Curso con IA', centros: 'Centros', instructores: 'Instructores', matriculas: 'Matrículas y certificados', postbecas: 'PostBecas', cisco: 'Altas Cisco', avisos: 'Enviar aviso', correos: 'Correos', auditoria: 'Registro' };
+const SECCIONES = { resumen: 'Resumen', usuarios: 'Usuarios', soporte: 'Soporte', cursos: 'Cursos', convocatorias: 'Convocatorias', cursoia: 'Curso con IA', centros: 'Centros', instructores: 'Instructores', matriculas: 'Matrículas y certificados', postbecas: 'PostBecas', cisco: 'Altas Cisco', avisos: 'Enviar aviso', correos: 'Correos', auditoria: 'Registro' };
 let seccion = 'resumen';
 
 export async function vistaAdmin(caja, ay) {
@@ -219,11 +220,47 @@ const VISTAS = {
   },
   async cisco(caja, ay) {
     const { client, el, p, boton } = ay, cola = await client.select('cisco_queue', 'status=neq.active&order=requested_at');
+    caja.append(p('Da de alta a cada persona en Cisco Networking Academy con su correo registrado y su nombre legal. Al confirmarlo aquí, le llega un correo con las instrucciones de acceso (puedes añadir indicaciones).', 'mut'));
     if (!cola.length) { caja.append(p('No hay altas pendientes.')); return; }
     const manda = (c, nuevo, extra) => hacer(ay, 'staff_cisco_update', { eid: c.enrollment_id, nuevo, usuario: null, clase: null, mensaje: null, ...extra });
-    caja.append(tabla(el, ['Persona', 'Curso', 'Estado', 'Acciones'], cola.map((c) => [`${c.student} (${c.email || 'sin correo'})`, c.course_title, c.error_message ? `Error: ${c.error_message}` : 'Pendiente', [
-      boton('Dar de alta', async () => { const usuario = window.prompt('Usuario en Cisco Networking Academy:', c.email || '')?.trim(); const clase = usuario && window.prompt('Clase:')?.trim(); if (clase) await manda(c, 'active', { usuario, clase })(); }, 'btn main sm'),
+    caja.append(tabla(el, ['Nombre legal', 'Correo para Cisco', 'Curso', 'Solicitada', 'Estado', 'Acciones'], cola.map((c) => [c.legal_name || c.student, c.contact_email || c.email || 'sin correo', c.course_title, fecha(c.requested_at),
+      c.error_message ? `Error: ${c.error_message}` : 'Pendiente', [
+      boton('Dar de alta', async () => {
+        const correo = c.contact_email || c.email || '';
+        const usuario = window.prompt('Usuario en Cisco Networking Academy (el correo registrado de la persona):', correo)?.trim(); if (!usuario) return;
+        const clase = window.prompt('Clase o curso en NetAcad:')?.trim(); if (!clase) return;
+        const mensaje = window.prompt('Indicaciones para el correo de acceso (opcional):', '')?.trim() || null;
+        if (!window.confirm(`¿Confirmas que ${c.legal_name || c.student} ya está dado de alta en NetAcad con ${usuario}? Se le enviará el correo con las instrucciones.`)) return;
+        await manda(c, 'active', { usuario, clase, mensaje })();
+      }, 'btn main sm'),
       boton('Marcar error', async () => { const mensaje = window.prompt('Motivo (se enviará a la persona):')?.trim(); if (mensaje) await manda(c, 'error', { mensaje })(); })]])));
+  },
+  // Chat de soporte de los cursos: primero lo que espera respuesta (a las 24 h se avisa por correo a administracion).
+  async soporte(caja, ay) {
+    const { client, el, p, boton, aviso, repinta } = ay;
+    const hilos = await client.rpc('admin_support_threads').catch(() => null);
+    if (!hilos) { caja.append(p('Falta aplicar la actualización 0029 de la base de datos para usar el soporte.', 'aviso')); return; }
+    if (!hilos.length) { caja.append(p('Todavía no hay mensajes de soporte.')); return; }
+    const pend = hilos.filter((h) => h.pendiente_desde);
+    caja.append(p(pend.length ? `${pend.length} conversación(es) esperan respuesta.` : 'No hay mensajes pendientes.', pend.length ? 'aviso' : 'mut'));
+    for (const h of hilos) {
+      const vieja = h.pendiente_desde && Date.now() - Date.parse(h.pendiente_desde) > 864e5;
+      const cuerpo = el('div', {}, p('Cargando…', 'mut'));
+      const det = el('details', { class: `panel soporte${vieja ? ' urge' : ''}` }, el('summary', {}, el('b', { text: `${h.alumno} · ${h.curso}` }),
+        el('span', { class: 'mut', text: ` · ${h.pendiente_desde ? `sin responder desde ${fecha(h.pendiente_desde)}${vieja ? ' (más de 24 h)' : ''}` : h.estado === 'cerrado' ? 'cerrada' : 'respondida'} · ${h.mensajes} mensaje(s)` })), cuerpo);
+      det.addEventListener('toggle', async () => {
+        if (!det.open || det.dataset.cargado) return;
+        det.dataset.cargado = '1';
+        const msgs = await client.select('support_messages', `thread_id=eq.${h.id}&select=body,from_staff,created_at&order=created_at`);
+        const texto = el('textarea', { id: `re-${h.id}`, rows: '3', maxlength: '2000' });
+        cuerpo.replaceChildren(p(`Correo: ${h.correo || '—'}`, 'mut'), burbujas(el, msgs, true), el('label', { for: texto.id, text: 'Respuesta (se envía también por correo)' }), texto,
+          el('p', { class: 'fila-q' }, boton('Responder', async () => {
+            if (!texto.value.trim()) { aviso('Escribe la respuesta.', true); return; }
+            await client.rpc('admin_support_reply', { tid: h.id, texto: texto.value.trim() }); client.api('cron/email', {}).catch(() => {}); await repinta(); aviso('Respuesta enviada.');
+          }, 'btn main sm'), h.estado !== 'cerrado' ? boton('Cerrar conversación', hacer(ay, 'admin_support_close', { tid: h.id }, '¿Cerrar esta conversación? Se reabre si la persona vuelve a escribir.')) : null));
+      });
+      caja.append(det);
+    }
   },
   async avisos(caja, { client, el, boton, aviso }) {
     const titulo = el('input', { id: 'av-titulo', maxlength: '200' }), texto = el('textarea', { id: 'av-texto', rows: '4', maxlength: '1000' });

@@ -1,0 +1,1290 @@
+{
+ "curso": "ciberseguridad-proteccion-datos",
+ "unidades": {
+  "Qué es la ciberseguridad": {
+   "bloques": [
+    {
+     "p": "La ciberseguridad es el conjunto de hábitos, herramientas y procedimientos que protegen la información y los dispositivos frente a accesos no autorizados, robos, daños o interrupciones. No es solo cosa de técnicos: la mayoría de los incidentes empiezan con un descuido de una persona."
+    },
+    {
+     "h": "Tres propiedades que hay que proteger"
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Propiedad",
+       "Qué significa",
+       "Ejemplo de ataque"
+      ],
+      "filas": [
+       [
+        "Confidencialidad",
+        "Solo accede quien debe",
+        "Alguien lee tu correo con tu contraseña robada"
+       ],
+       [
+        "Integridad",
+        "La información no se altera sin permiso",
+        "Cambian el IBAN de una factura"
+       ],
+       [
+        "Disponibilidad",
+        "Puedes usarla cuando la necesitas",
+        "Un ransomware cifra los archivos"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Por qué te afecta"
+    },
+    {
+     "ul": [
+      "Tus cuentas valen dinero: se venden, se usan para estafar a tus contactos o para pedir préstamos a tu nombre.",
+      "Tus dispositivos guardan fotos, documentos, contraseñas y acceso al banco.",
+      "En una asociación o empresa, un fallo tuyo puede exponer los datos de otras personas."
+     ]
+    },
+    {
+     "aviso": "Si tienes dudas o crees que has sufrido un incidente, en España puedes llamar gratis al 017, la línea de ayuda en ciberseguridad de INCIBE (también por WhatsApp en el 900 116 117 y por Telegram en @INCIBE017). Es confidencial."
+    },
+    {
+     "h": "Fuentes de esta unidad"
+    },
+    {
+     "fuentes": [
+      {
+       "titulo": "Tu Ayuda en Ciberseguridad (017)",
+       "autor": "INCIBE",
+       "url": "https://www.incibe.es/linea-de-ayuda-en-ciberseguridad"
+      }
+     ]
+    }
+   ]
+  },
+  "Capas de protección": {
+   "bloques": [
+    {
+     "p": "Ninguna medida es perfecta. La seguridad funciona por capas: si una falla, la siguiente frena el ataque."
+    },
+    {
+     "diagrama": {
+      "tipo": "anillo",
+      "titulo": "Defensa en capas",
+      "alt": "Capas de protección alrededor de tus datos: personas, cuentas, dispositivos, red y copias.",
+      "nodos": [
+       "Tus datos",
+       "Hábitos y atención",
+       "Cuentas (contraseña y 2FA)",
+       "Dispositivo actualizado",
+       "Red y Wi-Fi",
+       "Copias de seguridad"
+      ]
+     }
+    },
+    {
+     "diagrama": {
+      "tipo": "flujo",
+      "titulo": "Cómo suele empezar un ataque",
+      "alt": "Mensaje engañoso, clic, robo de credenciales o malware, y uso de la cuenta o del equipo.",
+      "nodos": [
+       "Mensaje engañoso",
+       "Clic o descarga",
+       "Robo de claves o malware",
+       "Uso de tu cuenta o de tu equipo"
+      ]
+     }
+    }
+   ]
+  },
+  "Riesgos, amenazas y vulnerabilidades": {
+   "bloques": [
+    {
+     "tabla": {
+      "cabecera": [
+       "Concepto",
+       "Definición",
+       "Ejemplo"
+      ],
+      "filas": [
+       [
+        "Amenaza",
+        "Algo o alguien que puede causar daño",
+        "Un grupo que envía phishing masivo"
+       ],
+       [
+        "Vulnerabilidad",
+        "Debilidad que la amenaza puede aprovechar",
+        "Usar la misma contraseña en todo"
+       ],
+       [
+        "Riesgo",
+        "Probabilidad de que ocurra por el impacto que tendría",
+        "Alto: contraseña repetida y cuenta del banco"
+       ],
+       [
+        "Incidente",
+        "El daño ya se ha producido",
+        "Alguien ha entrado en tu correo"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Reducir el riesgo es cerrar vulnerabilidades (actualizar, usar contraseñas únicas, activar la verificación en dos pasos) y limitar el impacto (copias de seguridad, permisos mínimos)."
+    },
+    {
+     "h": "Tipos de atacante"
+    },
+    {
+     "ul": [
+      "Delincuencia organizada que busca dinero (fraudes, ransomware).",
+      "Personas oportunistas que aprovechan descuidos.",
+      "Alguien de tu entorno con acceso a tus dispositivos."
+     ]
+    }
+   ]
+  },
+  "Test del módulo 1": {
+   "peso": 4,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "¿Qué propiedad se pierde si alguien lee tus mensajes sin permiso?",
+     "o": [
+      "Integridad",
+      "Confidencialidad",
+      "Disponibilidad"
+     ],
+     "ok": 1,
+     "e": "La confidencialidad garantiza que solo accede quien debe."
+    },
+    {
+     "q": "Un ransomware cifra los archivos de la asociación. ¿Qué propiedad ataca sobre todo?",
+     "o": [
+      "Disponibilidad",
+      "Confidencialidad",
+      "Ninguna"
+     ],
+     "ok": 0,
+     "e": "Impide usar la información cuando se necesita."
+    },
+    {
+     "q": "Usar la misma contraseña en todos los servicios es…",
+     "o": [
+      "Una amenaza",
+      "Una vulnerabilidad",
+      "Un incidente"
+     ],
+     "ok": 1,
+     "e": "Es una debilidad que un atacante puede aprovechar."
+    },
+    {
+     "q": "¿Qué significa «defensa en capas»?",
+     "o": [
+      "Usar un único antivirus muy bueno",
+      "Combinar varias medidas para que, si una falla, otra frene el ataque",
+      "Cambiar de móvil cada año"
+     ],
+     "ok": 1,
+     "e": "Ninguna medida es perfecta por sí sola."
+    },
+    {
+     "q": "¿Qué servicio público y gratuito te asesora en España ante un problema de ciberseguridad?",
+     "o": [
+      "El 112",
+      "El 017 de INCIBE",
+      "El 091 solo por correo"
+     ],
+     "ok": 1,
+     "e": "El 017 es la línea de ayuda en ciberseguridad de INCIBE, gratuita y confidencial."
+    }
+   ]
+  },
+  "Tipos de malware": {
+   "bloques": [
+    {
+     "p": "Malware es cualquier programa malicioso. Suele llegar por adjuntos, descargas de sitios no oficiales, memorias USB o aplicaciones falsas."
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Tipo",
+       "Qué hace",
+       "Señal típica"
+      ],
+      "filas": [
+       [
+        "Virus y gusanos",
+        "Se copian e infectan otros archivos o equipos",
+        "El equipo va lento o hace cosas solo"
+       ],
+       [
+        "Troyano",
+        "Se disfraza de programa útil y abre una puerta trasera",
+        "Has instalado algo «gratis» de origen dudoso"
+       ],
+       [
+        "Ransomware",
+        "Cifra tus archivos y pide un rescate",
+        "Archivos con extensión rara y nota de rescate"
+       ],
+       [
+        "Spyware y keyloggers",
+        "Espían lo que haces o escribes",
+        "Accesos a tus cuentas que no reconoces"
+       ],
+       [
+        "Adware",
+        "Llena de publicidad el navegador",
+        "Ventanas y pestañas que se abren solas"
+       ],
+       [
+        "Botnet",
+        "Usa tu equipo para atacar a otros",
+        "Consumo alto de red sin motivo"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Cómo prevenirlo"
+    },
+    {
+     "ul": [
+      "Instala apps solo desde las tiendas oficiales o la web del fabricante.",
+      "Mantén el sistema y las apps actualizados.",
+      "No abras adjuntos inesperados, sobre todo comprimidos o con macros.",
+      "Haz copias de seguridad: son la mejor defensa ante el ransomware."
+     ]
+    },
+    {
+     "aviso": "Ante un ransomware no se recomienda pagar: no garantiza recuperar los archivos y financia a los delincuentes. Aísla el equipo y pide ayuda (017)."
+    }
+   ]
+  },
+  "Phishing e ingeniería social": {
+   "bloques": [
+    {
+     "p": "La ingeniería social engaña a las personas para que hagan algo que beneficia al atacante: entregar una contraseña, pagar, abrir un archivo. El phishing es su forma más común: un mensaje que suplanta a alguien de confianza."
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Variante",
+       "Canal",
+       "Ejemplo"
+      ],
+      "filas": [
+       [
+        "Phishing",
+        "Correo",
+        "«Su cuenta será bloqueada, verifique sus datos»"
+       ],
+       [
+        "Smishing",
+        "SMS o mensajería",
+        "«Tu paquete está retenido, paga 1,99 €»"
+       ],
+       [
+        "Vishing",
+        "Llamada",
+        "Un falso técnico del banco te pide el código"
+       ],
+       [
+        "Fraude del CEO",
+        "Correo o mensajería",
+        "La «presidencia» pide una transferencia urgente"
+       ],
+       [
+        "Spoofing",
+        "Cualquiera",
+        "El remitente parece real, pero está falsificado"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Señales de alarma"
+    },
+    {
+     "ul": [
+      "El remitente o el dominio no coinciden con el oficial (fíjate en guiones, letras cambiadas o dominios largos).",
+      "Urgencia o amenaza: «en 2 horas», «último aviso».",
+      "Te pide contraseñas, códigos, datos bancarios o un pago.",
+      "Enlaces que, al pasar el ratón o mantener pulsado, llevan a otro dominio. Lee el dominio de derecha a izquierda.",
+      "Adjuntos que no esperabas.",
+      "Premios o chollos que no has pedido.",
+      "Saludo genérico y faltas de ortografía."
+     ]
+    },
+    {
+     "h": "Qué hacer"
+    },
+    {
+     "ol": [
+      "No hagas clic ni respondas.",
+      "Comprueba por otro canal: escribe tú la dirección oficial o llama al número de siempre.",
+      "Si ya has metido la contraseña, cámbiala enseguida y activa la verificación en dos pasos.",
+      "Si has dado datos bancarios, llama a tu banco.",
+      "Pide consejo al 017 y, si hay delito, denuncia."
+     ]
+    },
+    {
+     "h": "Fuentes de esta unidad"
+    },
+    {
+     "fuentes": [
+      {
+       "titulo": "Phishing: qué es y cómo evitarlo",
+       "autor": "INCIBE",
+       "url": "https://www.incibe.es/ciudadania/tematicas/ingenieria-social-fraudes-online/phishing"
+      },
+      {
+       "titulo": "Cómo identificar un correo electrónico malicioso (infografía)",
+       "autor": "INCIBE",
+       "url": "https://www.incibe.es/ciudadania/formacion/infografias/como-identificar-un-correo-electronico-malicioso"
+      }
+     ]
+    }
+   ]
+  },
+  "Actividad: reconoce amenazas": {
+   "peso": 4,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "Tus archivos aparecen con una extensión extraña y un mensaje pide criptomonedas. ¿Qué es?",
+     "o": [
+      "Adware",
+      "Ransomware",
+      "Un fallo del disco"
+     ],
+     "ok": 1,
+     "e": "El ransomware cifra los archivos y pide un rescate."
+    },
+    {
+     "q": "Instalaste un «editor de vídeo gratis» de una web desconocida y ahora hay accesos raros a tu correo. ¿Qué tipo de malware es más probable?",
+     "o": [
+      "Troyano con spyware",
+      "Gusano de red",
+      "Ninguno"
+     ],
+     "ok": 0,
+     "e": "Un troyano se disfraza de programa útil y puede robar datos."
+    },
+    {
+     "q": "Te llaman «del banco», saben tu nombre y te piden el código que acaba de llegarte por SMS. ¿Qué técnica es?",
+     "o": [
+      "Vishing",
+      "Spoofing de correo",
+      "Adware"
+     ],
+     "ok": 0,
+     "e": "Es ingeniería social por teléfono; el banco nunca te pedirá ese código."
+    },
+    {
+     "q": "El navegador abre pestañas de publicidad sin parar. ¿Qué es lo más probable?",
+     "o": [
+      "Ransomware",
+      "Adware",
+      "Phishing"
+     ],
+     "ok": 1,
+     "e": "El adware inunda de publicidad."
+    },
+    {
+     "q": "¿Cuál es la mejor defensa para recuperarte de un ransomware?",
+     "o": [
+      "Pagar rápido",
+      "Tener copias de seguridad desconectadas",
+      "Reiniciar muchas veces"
+     ],
+     "ok": 1,
+     "e": "Con copias aisladas puedes restaurar sin pagar."
+    }
+   ]
+  },
+  "Actividad: identifica fraudes": {
+   "peso": 4,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "Un correo de «soporte@banconebula-seguridad.example» te pide verificar tu clave. El banco usa banconebula.example. ¿Qué es?",
+     "o": [
+      "Legítimo: menciona al banco",
+      "Fraude: el dominio no es el oficial",
+      "No se puede saber"
+     ],
+     "ok": 1,
+     "e": "Un dominio parecido no es el oficial: es una señal clásica de phishing."
+    },
+    {
+     "q": "¿A qué dominio lleva realmente este enlace: https://banconebula.example.login-seguro.example/acceso?",
+     "o": [
+      "banconebula.example",
+      "login-seguro.example",
+      "acceso"
+     ],
+     "ok": 1,
+     "e": "El dominio que manda es el último antes de la primera barra: login-seguro.example."
+    },
+    {
+     "q": "Un SMS dice: «Has ganado un vale de 500 €, rellena tus datos en 10 minutos». ¿Qué señales tiene?",
+     "o": [
+      "Premio y urgencia",
+      "Ninguna",
+      "Solo faltas de ortografía"
+     ],
+     "ok": 0,
+     "e": "Premios que no has pedido y prisa: dos señales de fraude."
+    },
+    {
+     "q": "La «presidenta» de tu asociación te escribe desde un correo gratuito pidiendo una transferencia urgente y que no la llames. ¿Qué haces?",
+     "o": [
+      "Haces la transferencia",
+      "Compruebas llamándola al número de siempre",
+      "Respondes al correo pidiendo el IBAN"
+     ],
+     "ok": 1,
+     "e": "Es el fraude del CEO: comprueba siempre por otro canal."
+    },
+    {
+     "q": "Tu proveedor de correo te envía, justo al iniciar sesión, un código y el aviso «no lo compartas». ¿Qué es?",
+     "o": [
+      "Probablemente legítimo",
+      "Seguro que es fraude",
+      "Malware"
+     ],
+     "ok": 0,
+     "e": "Llega cuando lo esperas, no tiene enlaces ni te pide nada."
+    }
+   ]
+  },
+  "LAB-CIB-01: identificación de phishing": {
+   "interactivo": "LAB-CIB-01",
+   "peso": 10,
+   "minimo": 50,
+   "bloques": [
+    {
+     "laboratorio": {
+      "objetivo": "Distinguir mensajes legítimos de fraudes y explicar qué señales los delatan.",
+      "materiales": [
+       "La bandeja simulada de esta unidad (8 mensajes ficticios)"
+      ],
+      "pasos": [
+       "Lee el contexto: quién eres y qué dominios son los oficiales.",
+       "Para cada mensaje, decide si es legítimo o fraudulento.",
+       "Si es fraudulento, marca todas las señales que lo delatan.",
+       "Envía y revisa la corrección; puedes repetirlo."
+      ],
+      "entrega": "Se corrige al enviar. Cuenta la mejor nota.",
+      "criterios": [
+       "Clasificación correcta: 60 % de cada mensaje fraudulento y el 100 % de uno legítimo",
+       "Señales: 40 % de cada mensaje fraudulento, según aciertos y fallos",
+       "Superado con 50 puntos"
+      ]
+     }
+    },
+    {
+     "aviso": "Todos los mensajes, nombres y dominios (.example) son ficticios y se han creado para practicar."
+    }
+   ]
+  },
+  "Contraseñas, gestores y verificación en dos pasos": {
+   "bloques": [
+    {
+     "h": "Contraseñas que protegen"
+    },
+    {
+     "ul": [
+      "Largas: mejor una frase de varias palabras al azar que una palabra con símbolos.",
+      "Únicas: una distinta para cada servicio. Si una se filtra, las demás siguen a salvo.",
+      "Secretas: nadie te la pedirá de verdad, ni el banco ni el soporte técnico."
+     ]
+    },
+    {
+     "p": "Un gestor de contraseñas las crea y las recuerda por ti. Solo tienes que recordar una contraseña maestra fuerte."
+    },
+    {
+     "h": "Verificación en dos pasos (2FA)"
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Método",
+       "Seguridad",
+       "Comentario"
+      ],
+      "filas": [
+       [
+        "Llave de seguridad física",
+        "Muy alta",
+        "Resiste el phishing"
+       ],
+       [
+        "App autenticadora",
+        "Alta",
+        "Genera códigos en tu móvil"
+       ],
+       [
+        "SMS",
+        "Media",
+        "Mejor que nada, pero puede interceptarse o desviarse"
+       ],
+       [
+        "Sin 2FA",
+        "Baja",
+        "Basta con robar la contraseña"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Guarda los códigos de recuperación en el gestor de contraseñas o impresos en un lugar seguro: te salvan si pierdes el móvil."
+    }
+   ]
+  },
+  "Dispositivos seguros": {
+   "bloques": [
+    {
+     "ul": [
+      "Bloqueo de pantalla con PIN largo y bloqueo automático en poco tiempo.",
+      "Actualizaciones automáticas del sistema y de las apps.",
+      "Cifrado del dispositivo activado (en muchos móviles viene activado con el PIN).",
+      "Copias de seguridad automáticas: al menos una fuera del dispositivo.",
+      "Apps solo de tiendas oficiales y con los permisos imprescindibles.",
+      "Wi-Fi pública: evita operaciones sensibles o usa los datos móviles.",
+      "Revisa las sesiones abiertas de tus cuentas y cierra las que no reconozcas."
+     ]
+    },
+    {
+     "h": "Permisos de las apps"
+    },
+    {
+     "p": "Cada permiso es una puerta. Concede solo lo que la app necesita para funcionar, y si es posible «solo mientras se usa»."
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Permiso",
+       "Cuándo tiene sentido",
+       "Señal de alarma"
+      ],
+      "filas": [
+       [
+        "Ubicación",
+        "Mapas, transporte",
+        "Una linterna o un juego que la pide"
+       ],
+       [
+        "Contactos",
+        "Mensajería",
+        "Un editor de fotos que los pide"
+       ],
+       [
+        "Micrófono y cámara",
+        "Videollamadas",
+        "Un juego sin función de voz"
+       ],
+       [
+        "Accesibilidad o acceso completo",
+        "Ayudas técnicas de confianza",
+        "Un teclado o app desconocida: puede leer lo que escribes"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  "Actividad: analiza permisos": {
+   "peso": 4,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "Una app de linterna pide acceso a tus contactos. ¿Qué haces?",
+     "o": [
+      "Permitir",
+      "Denegar",
+      "Permitir solo hoy"
+     ],
+     "ok": 1,
+     "e": "Una linterna no necesita tus contactos."
+    },
+    {
+     "q": "Una app de mapas pide tu ubicación. ¿Qué opción es la más adecuada?",
+     "o": [
+      "Permitir siempre",
+      "Solo mientras se usa",
+      "Denegar siempre"
+     ],
+     "ok": 1,
+     "e": "La necesita para guiarte, pero no a todas horas."
+    },
+    {
+     "q": "Un teclado de otra empresa pide «acceso completo». ¿Qué riesgo tiene?",
+     "o": [
+      "Ninguno",
+      "Podría leer todo lo que escribes, incluidas contraseñas",
+      "Gasta más batería"
+     ],
+     "ok": 1,
+     "e": "Con acceso completo puede ver lo que tecleas."
+    },
+    {
+     "q": "Un juego de puzles pide el micrófono y no tiene chat de voz. ¿Qué haces?",
+     "o": [
+      "Denegar",
+      "Permitir",
+      "Desinstalar el sistema"
+     ],
+     "ok": 0,
+     "e": "No lo necesita para funcionar."
+    },
+    {
+     "q": "¿Por qué conviene revisar de vez en cuando los permisos concedidos?",
+     "o": [
+      "Porque las apps cambian y acumulan permisos que ya no necesitan",
+      "No hace falta",
+      "Para que el móvil vaya más rápido"
+     ],
+     "ok": 0,
+     "e": "Los permisos que no se usan son puertas abiertas."
+    }
+   ]
+  },
+  "LAB-CIB-02: configuración segura": {
+   "interactivo": "LAB-CIB-02",
+   "peso": 10,
+   "minimo": 50,
+   "bloques": [
+    {
+     "laboratorio": {
+      "objetivo": "Dejar una cuenta y un móvil de prueba configurados de forma segura y justificar cada decisión.",
+      "materiales": [
+       "El panel de configuración simulado de esta unidad"
+      ],
+      "pasos": [
+       "Elige la contraseña más segura.",
+       "Configura la verificación en dos pasos y dónde guardas los códigos de recuperación.",
+       "Ajusta bloqueo, actualizaciones, copias y cifrado del móvil.",
+       "Decide qué permisos das a cada app.",
+       "Resuelve la sesión desconocida.",
+       "Envía y revisa la corrección."
+      ],
+      "entrega": "Se corrige al enviar. Cuenta la mejor nota.",
+      "criterios": [
+       "10 ajustes con el mismo peso; algunas opciones intermedias puntúan a medias",
+       "Superado con 50 puntos"
+      ]
+     }
+    },
+    {
+     "aviso": "Es una simulación: no escribas contraseñas reales en ningún sitio del curso."
+    }
+   ]
+  },
+  "Tus datos y tus derechos": {
+   "bloques": [
+    {
+     "p": "Un dato personal es cualquier información sobre una persona identificada o identificable: nombre, teléfono, dirección, foto, DNI, ubicación o una dirección IP. En la Unión Europea los protege el Reglamento General de Protección de Datos (RGPD) y, en España, también la Ley Orgánica 3/2018 (LOPDGDD). La autoridad de control es la Agencia Española de Protección de Datos (AEPD)."
+    },
+    {
+     "h": "Tus derechos"
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Derecho",
+       "Para qué sirve"
+      ],
+      "filas": [
+       [
+        "Acceso",
+        "Saber qué datos tuyos tratan, para qué y con quién los comparten"
+       ],
+       [
+        "Rectificación",
+        "Corregir o completar datos inexactos"
+       ],
+       [
+        "Supresión («derecho al olvido»)",
+        "Pedir que borren tus datos cuando proceda"
+       ],
+       [
+        "Oposición",
+        "Pedir que dejen de usarlos, por ejemplo para publicidad"
+       ],
+       [
+        "Limitación del tratamiento",
+        "Que los conserven sin usarlos mientras se resuelve una reclamación"
+       ],
+       [
+        "Portabilidad",
+        "Recibir tus datos en un formato que puedas llevar a otro servicio"
+       ],
+       [
+        "No ser objeto de decisiones automatizadas",
+        "Que una decisión importante sobre ti no la tome solo un algoritmo"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Los derechos se ejercen ante quien trata tus datos (el «responsable»). Si no te atiende, puedes reclamar ante la AEPD."
+    },
+    {
+     "h": "Fuentes de esta unidad"
+    },
+    {
+     "fuentes": [
+      {
+       "titulo": "Conoce tus derechos",
+       "autor": "Agencia Española de Protección de Datos (AEPD)",
+       "url": "https://www.aepd.es/derechos-y-deberes/conoce-tus-derechos"
+      },
+      {
+       "titulo": "Protección de datos: guía para el ciudadano",
+       "autor": "Agencia Española de Protección de Datos (AEPD)",
+       "url": "https://www.aepd.es/guias/guia-ciudadano.pdf"
+      },
+      {
+       "titulo": "Reglamento (UE) 2016/679, General de Protección de Datos (RGPD)",
+       "autor": "Unión Europea · EUR-Lex",
+       "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=es"
+      },
+      {
+       "titulo": "Ley Orgánica 3/2018, de Protección de Datos Personales y garantía de los derechos digitales",
+       "autor": "Boletín Oficial del Estado",
+       "url": "https://www.boe.es/eli/es/lo/2018/12/05/3/con"
+      }
+     ]
+    }
+   ]
+  },
+  "Privacidad en redes y huella digital": {
+   "bloques": [
+    {
+     "ul": [
+      "Revisa quién ve tus publicaciones, tu lista de amigos y tu foto de perfil.",
+      "No publiques datos que permitan localizarte o suplantarte: dirección, horarios, DNI, billetes o matrículas.",
+      "Desactiva la ubicación en las fotos que compartes.",
+      "Piensa antes de publicar fotos de otras personas, y más si son menores: pide permiso.",
+      "Busca tu nombre de vez en cuando para saber qué hay sobre ti.",
+      "Borra cuentas que ya no uses."
+     ]
+    },
+    {
+     "aviso": "Lo que publicas puede copiarse y quedarse en internet aunque lo borres después."
+    }
+   ]
+  },
+  "Brechas de datos en una asociación": {
+   "bloques": [
+    {
+     "p": "Una brecha de datos personales es cualquier incidente que provoca la pérdida, destrucción, alteración o acceso no autorizado a datos personales: un portátil robado, un correo enviado a quien no debía o un ransomware."
+    },
+    {
+     "ol": [
+      "Avisar enseguida a la persona responsable de los datos (y a la persona delegada de protección de datos, si la hay).",
+      "Limitar el daño: pedir el borrado, cambiar contraseñas, aislar equipos.",
+      "Valorar el riesgo para las personas afectadas.",
+      "Si hay riesgo, la organización responsable debe notificarlo a la AEPD sin dilación y como máximo en 72 horas desde que lo sabe (artículo 33 del RGPD).",
+      "Si el riesgo es alto, comunicarlo también a las personas afectadas (artículo 34).",
+      "Documentar siempre la brecha y las medidas tomadas, aunque no haga falta notificarla."
+     ]
+    },
+    {
+     "h": "Fuentes de esta unidad"
+    },
+    {
+     "fuentes": [
+      {
+       "titulo": "Notificación de brechas de datos personales a la autoridad de control",
+       "autor": "Agencia Española de Protección de Datos (AEPD)",
+       "url": "https://www.aepd.es/derechos-y-deberes/cumple-tus-deberes/medidas-de-cumplimiento/brechas-de-datos-personales-notificacion"
+      },
+      {
+       "titulo": "Reglamento (UE) 2016/679, General de Protección de Datos (RGPD)",
+       "autor": "Unión Europea · EUR-Lex",
+       "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=es"
+      }
+     ]
+    }
+   ]
+  },
+  "Test del módulo 4": {
+   "peso": 4,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "¿Cuál de estos es un dato personal?",
+     "o": [
+      "La temperatura de hoy",
+      "El número de teléfono de una socia",
+      "El precio de un libro"
+     ],
+     "ok": 1,
+     "e": "Identifica o permite identificar a una persona."
+    },
+    {
+     "q": "Quieres saber qué datos tuyos guarda una tienda online. ¿Qué derecho ejerces?",
+     "o": [
+      "Portabilidad",
+      "Acceso",
+      "Oposición"
+     ],
+     "ok": 1,
+     "e": "El derecho de acceso te permite conocer qué datos tratan."
+    },
+    {
+     "q": "¿Ante quién se ejercen primero los derechos?",
+     "o": [
+      "Ante la AEPD",
+      "Ante quien trata tus datos (el responsable)",
+      "Ante la policía"
+     ],
+     "ok": 1,
+     "e": "Primero ante el responsable; si no atiende, puedes reclamar a la AEPD."
+    },
+    {
+     "q": "Una organización sufre una brecha con riesgo para las personas. ¿En qué plazo máximo debe notificarla a la AEPD?",
+     "o": [
+      "72 horas desde que tiene constancia",
+      "30 días",
+      "No hay plazo"
+     ],
+     "ok": 0,
+     "e": "El artículo 33 del RGPD fija un máximo de 72 horas."
+    },
+    {
+     "q": "¿Qué conviene hacer antes de publicar una foto de grupo de una actividad?",
+     "o": [
+      "Publicarla sin más",
+      "Pedir permiso a quienes salen, con especial cuidado si hay menores",
+      "Recortar solo tu cara"
+     ],
+     "ok": 1,
+     "e": "Las imágenes de personas son datos personales."
+    }
+   ]
+  },
+  "Cómo responder a un incidente": {
+   "bloques": [
+    {
+     "diagrama": {
+      "tipo": "flujo",
+      "titulo": "Respuesta a un incidente",
+      "alt": "Detectar, contener, avisar, recuperar y aprender.",
+      "nodos": [
+       "Detectar",
+       "Contener (cortar el acceso o aislar)",
+       "Avisar y pedir ayuda",
+       "Recuperar desde copias",
+       "Aprender y documentar"
+      ]
+     }
+    },
+    {
+     "ul": [
+      "Mantén la calma y no borres pruebas: haz capturas y anota horas.",
+      "Corta el acceso del atacante: cambia contraseñas desde un dispositivo de confianza, cierra sesiones, desconecta el equipo de la red.",
+      "Avisa a quien corresponda: tu banco, la persona responsable de tu organización, tus contactos.",
+      "Pide asesoramiento al 017 de INCIBE y denuncia si hay delito.",
+      "Si hay datos personales de terceros en riesgo, la organización responsable valora notificar a la AEPD en 72 horas."
+     ]
+    },
+    {
+     "h": "Fuentes de esta unidad"
+    },
+    {
+     "fuentes": [
+      {
+       "titulo": "Tu Ayuda en Ciberseguridad (017)",
+       "autor": "INCIBE",
+       "url": "https://www.incibe.es/linea-de-ayuda-en-ciberseguridad"
+      },
+      {
+       "titulo": "Notificación de brechas de datos personales a la autoridad de control",
+       "autor": "Agencia Española de Protección de Datos (AEPD)",
+       "url": "https://www.aepd.es/derechos-y-deberes/cumple-tus-deberes/medidas-de-cumplimiento/brechas-de-datos-personales-notificacion"
+      }
+     ]
+    }
+   ]
+  },
+  "LAB-CIB-03: resolución de incidentes simulados": {
+   "interactivo": "LAB-CIB-03",
+   "peso": 10,
+   "minimo": 50,
+   "bloques": [
+    {
+     "laboratorio": {
+      "objetivo": "Decidir con criterio qué hacer, en qué orden y a quién avisar en tres incidentes realistas.",
+      "materiales": [
+       "Los tres casos simulados de esta unidad"
+      ],
+      "pasos": [
+       "Lee cada caso.",
+       "Elige la primera acción.",
+       "Ordena los pasos del primero al último.",
+       "Marca a quién hay que avisar.",
+       "Envía y revisa la corrección."
+      ],
+      "entrega": "Se corrige al enviar. Cuenta la mejor nota.",
+      "criterios": [
+       "Primera acción: 40 % de cada caso",
+       "Orden de los pasos: 40 %, según los pares en el orden correcto",
+       "A quién avisar: 20 %, según aciertos y fallos",
+       "Superado con 50 puntos"
+      ]
+     }
+    }
+   ]
+  },
+  "Curso Cisco: Conciencia digital": {
+   "bloques": [
+    {
+     "p": "Este curso incluye la opción de hacer, además, el curso gratuito «Conciencia digital» (Digital Awareness) de Cisco Networking Academy, desarrollado con OpenEDG. Es en línea, a tu ritmo, de unas 6 horas, para principiantes y disponible en español. Al superarlo se obtiene la insignia digital que expide Cisco."
+    },
+    {
+     "h": "Qué trabaja"
+    },
+    {
+     "ul": [
+      "Cómo las tecnologías digitales ayudan en la vida diaria.",
+      "Funciones básicas de los dispositivos más comunes.",
+      "Buscar y navegar por contenido digital de forma eficaz y responsable.",
+      "Gestionar la presencia en línea.",
+      "Protegerse del phishing y del malware."
+     ]
+    },
+    {
+     "h": "Cómo cuenta para tu PostBeca"
+    },
+    {
+     "ul": [
+      "La parte propia de este curso es de hasta 100 Pz, repartida entre sus módulos y el examen final que apruebes.",
+      "Si además superas «Conciencia digital», se suman 200 Pz: hasta 300 Pz en total.",
+      "El alta en Cisco la tramita el equipo de PlacetaEDU tras tu matrícula; verás el estado en tus avisos. Administración comprueba en Cisco que lo has superado y lo confirma.",
+      "Para cobrar necesitas PlacetaID y una cuenta vinculadas. Los pagos dependen del presupuesto del fondo."
+     ]
+    },
+    {
+     "aviso": "El curso de Cisco es opcional: puedes aprobar este curso y obtener su certificado sin hacerlo. El certificado y la insignia de Cisco los expide Cisco con sus condiciones."
+    },
+    {
+     "h": "Enlaces"
+    },
+    {
+     "fuentes": [
+      {
+       "titulo": "Catálogo de cursos de Cisco Networking Academy",
+       "autor": "Cisco",
+       "url": "https://www.netacad.com/catalogs/learn",
+       "nota": "Busca «Conciencia digital» (Digital Awareness)"
+      },
+      {
+       "titulo": "OpenEDG Digital Literacy",
+       "autor": "OpenEDG",
+       "url": "https://openedg.org/digital-literacy"
+      }
+     ]
+    }
+   ]
+  },
+  "Fuentes, créditos y avisos legales": {
+   "bloques": [
+    {
+     "h": "Autoría"
+    },
+    {
+     "p": "Contenido, actividades, laboratorios interactivos, examen y corrección automática: Departamento de Educación de Grupo de La Placeta (PlacetaEDU). Los casos, mensajes, personas, entidades y dominios de los ejercicios son ficticios (los dominios .example están reservados para ejemplos)."
+    },
+    {
+     "h": "Fuentes consultadas y recursos complementarios"
+    },
+    {
+     "p": "Los recursos externos se enlazan, no se copian: pertenecen a sus titulares y se rigen por sus condiciones. El texto oficial de las normas es el publicado en EUR-Lex y en el BOE; este curso no es asesoramiento jurídico."
+    },
+    {
+     "fuentes": [
+      {
+       "titulo": "Tu Ayuda en Ciberseguridad (017)",
+       "autor": "INCIBE",
+       "url": "https://www.incibe.es/linea-de-ayuda-en-ciberseguridad"
+      },
+      {
+       "titulo": "Phishing: qué es y cómo evitarlo",
+       "autor": "INCIBE",
+       "url": "https://www.incibe.es/ciudadania/tematicas/ingenieria-social-fraudes-online/phishing"
+      },
+      {
+       "titulo": "Cómo identificar un correo electrónico malicioso (infografía)",
+       "autor": "INCIBE",
+       "url": "https://www.incibe.es/ciudadania/formacion/infografias/como-identificar-un-correo-electronico-malicioso"
+      },
+      {
+       "titulo": "Conoce tus derechos",
+       "autor": "Agencia Española de Protección de Datos (AEPD)",
+       "url": "https://www.aepd.es/derechos-y-deberes/conoce-tus-derechos"
+      },
+      {
+       "titulo": "Protección de datos: guía para el ciudadano",
+       "autor": "Agencia Española de Protección de Datos (AEPD)",
+       "url": "https://www.aepd.es/guias/guia-ciudadano.pdf"
+      },
+      {
+       "titulo": "Notificación de brechas de datos personales a la autoridad de control",
+       "autor": "Agencia Española de Protección de Datos (AEPD)",
+       "url": "https://www.aepd.es/derechos-y-deberes/cumple-tus-deberes/medidas-de-cumplimiento/brechas-de-datos-personales-notificacion"
+      },
+      {
+       "titulo": "Reglamento (UE) 2016/679, General de Protección de Datos (RGPD)",
+       "autor": "Unión Europea · EUR-Lex",
+       "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj?locale=es"
+      },
+      {
+       "titulo": "Ley Orgánica 3/2018, de Protección de Datos Personales y garantía de los derechos digitales",
+       "autor": "Boletín Oficial del Estado",
+       "url": "https://www.boe.es/eli/es/lo/2018/12/05/3/con"
+      },
+      {
+       "titulo": "Catálogo de cursos de Cisco Networking Academy",
+       "autor": "Cisco",
+       "url": "https://www.netacad.com/catalogs/learn",
+       "nota": "Busca «Conciencia digital» (Digital Awareness)"
+      },
+      {
+       "titulo": "OpenEDG Digital Literacy",
+       "autor": "OpenEDG",
+       "url": "https://openedg.org/digital-literacy"
+      }
+     ]
+    },
+    {
+     "h": "Marcas"
+    },
+    {
+     "p": "Cisco y Cisco Networking Academy son marcas de Cisco Systems, Inc. y/o sus filiales. OpenEDG es una marca de su titular. Se citan solo para identificar el curso complementario; PlacetaEDU no está avalado por ellas salvo en lo que establezcan sus propios acuerdos de academia."
+    },
+    {
+     "h": "Tus datos en los laboratorios"
+    },
+    {
+     "p": "En los laboratorios interactivos se guardan tu nota y la corrección por criterios. Más información en la política de privacidad de PlacetaEDU."
+    }
+   ]
+  }
+ },
+ "examen": {
+  "titulo": "Examen final",
+  "minutos": 30,
+  "cuantas": 20,
+  "intentos": 2,
+  "peso": 50,
+  "minimo": 50,
+  "preguntas": [
+   {
+    "q": "¿Qué significa que un sistema mantiene la integridad de la información?",
+    "o": [
+     "Que siempre está disponible",
+     "Que no se altera sin autorización",
+     "Que nadie la lee"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "¿Qué es una vulnerabilidad?",
+    "o": [
+     "Un ataque en curso",
+     "Una debilidad que puede aprovecharse",
+     "Un tipo de antivirus"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "¿Qué tipo de malware cifra archivos y pide un rescate?",
+    "o": [
+     "Adware",
+     "Ransomware",
+     "Gusano"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "Un programa «gratuito» que abre una puerta trasera en tu equipo es…",
+    "o": [
+     "Un troyano",
+     "Un cortafuegos",
+     "Una copia de seguridad"
+    ],
+    "ok": 0,
+    "e": ""
+   },
+   {
+    "q": "Ante un ransomware en un portátil, ¿qué haces primero?",
+    "o": [
+     "Pagar",
+     "Aislar el equipo de la red",
+     "Conectar el disco de copias"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "¿Qué es el smishing?",
+    "o": [
+     "Phishing por SMS o mensajería",
+     "Un virus de correo",
+     "Un tipo de contraseña"
+    ],
+    "ok": 0,
+    "e": ""
+   },
+   {
+    "q": "¿A qué dominio lleva https://pagos.example.cuenta-verificada.example/inicio?",
+    "o": [
+     "pagos.example",
+     "cuenta-verificada.example",
+     "inicio"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "¿Cuál es una señal típica de phishing?",
+    "o": [
+     "Te llaman por tu nombre y no piden nada",
+     "Urgencia y petición de contraseñas o pagos",
+     "Viene de un contacto que esperabas"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "Una petición urgente de transferencia de la «dirección» desde un correo gratuito. ¿Qué haces?",
+    "o": [
+     "La haces",
+     "Compruebas por otro canal",
+     "Respondes con el IBAN"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "¿Qué contraseña es más segura?",
+    "o": [
+     "Verano2024!",
+     "tortuga-faro-lluvia-cometa-17",
+     "123456aA"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "¿Qué método de verificación en dos pasos resiste mejor el phishing?",
+    "o": [
+     "SMS",
+     "Llave de seguridad física",
+     "Pregunta secreta"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "¿Dónde es mejor guardar los códigos de recuperación de una cuenta?",
+    "o": [
+     "En un correo a ti misma",
+     "En un gestor de contraseñas o impresos en un lugar seguro",
+     "En una nota del móvil"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "Una linterna pide acceso a tus contactos. ¿Qué haces?",
+    "o": [
+     "Permitir",
+     "Denegar",
+     "Permitir siempre"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "¿Por qué activar las actualizaciones automáticas?",
+    "o": [
+     "Corrigen fallos de seguridad sin depender de tu memoria",
+     "Hacen el móvil más bonito",
+     "No sirven para nada"
+    ],
+    "ok": 0,
+    "e": ""
+   },
+   {
+    "q": "¿Cuál es una copia de seguridad que resiste un robo o un ransomware?",
+    "o": [
+     "Una copia en el mismo móvil",
+     "Copias automáticas en la nube y otra en un disco externo desconectado",
+     "Ninguna"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "¿Cuál de estos datos es personal?",
+    "o": [
+     "El correo electrónico de una persona",
+     "El horario de un museo",
+     "El tipo de interés de un banco"
+    ],
+    "ok": 0,
+    "e": ""
+   },
+   {
+    "q": "¿Qué derecho te permite corregir un dato tuyo que está mal?",
+    "o": [
+     "Acceso",
+     "Rectificación",
+     "Portabilidad"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "¿Qué organismo es la autoridad de protección de datos en España?",
+    "o": [
+     "INCIBE",
+     "La AEPD",
+     "La DGT"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "Si una brecha de datos supone riesgo para las personas, ¿cuánto tiempo tiene la organización para notificarla a la AEPD?",
+    "o": [
+     "Un máximo de 72 horas",
+     "Un mes",
+     "Un año"
+    ],
+    "ok": 0,
+    "e": ""
+   },
+   {
+    "q": "¿Qué servicio gratuito y confidencial de INCIBE te asesora ante un problema de ciberseguridad?",
+    "o": [
+     "El 017",
+     "El 016",
+     "El 010"
+    ],
+    "ok": 0,
+    "e": ""
+   }
+  ]
+ }
+}

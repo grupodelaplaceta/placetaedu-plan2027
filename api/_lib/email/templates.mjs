@@ -84,13 +84,19 @@ export function certificado(d) {
 
 /* 3. Alta en Cisco Networking Academy (la registra un administrador) */
 export function ciscoAlta(d) {
+  const extra = String(d.instrucciones || '').split(/\r?\n+/).map((x) => x.trim()).filter(Boolean);
+  const pasos = ['Entra en https://www.netacad.com y pulsa «Iniciar sesión».', `Usa tu correo ${d.usuario}: si aún no tienes cuenta en Cisco, créala con ese mismo correo y con tu nombre legal.`,
+    `En «Mi aprendizaje» verás la clase «${d.clase}». Si te llega una invitación de Cisco a ese correo, acéptala.`, 'Cuando termines, avisa a PlacetaEDU desde el chat de soporte del curso para que lo confirmemos.'];
   const html = layout({ d, titulo: 'Tu alta en Cisco está lista', subtitulo: `«${d.curso}»`, preheader: `Usuario ${d.usuario} · Clase ${d.clase}`,
     cuerpo: p(`Hola, ${h(nombre1(d.nombre))}:`) + p('El equipo de PlacetaEDU ha completado tu alta en <b>Cisco Networking Academy</b>. Estos son tus datos:') +
       filas([['Usuario', d.usuario], ['Clase', d.clase], ['Curso', d.curso], ['Alta realizada el', fechaLarga(d.fecha)]]) +
-      p('Accede a Cisco Networking Academy con ese usuario. Si algún dato no coincide, responde a este correo y lo revisamos.'),
+      p('<b>Cómo acceder</b>') + `<ol style="margin:0 0 16px 18px;padding:0">${pasos.map((x) => `<li style="margin:0 0 6px">${h(x)}</li>`).join('')}</ol>` +
+      (extra.length ? p('<b>Indicaciones de administración</b>') + extra.map((x) => p(h(x))).join('') : '') +
+      p('Si algún dato no coincide, responde a este correo o escríbenos desde el chat de soporte del curso.'),
     cta: ['Abrir Cisco Networking Academy', 'https://www.netacad.com'] });
   return { subject: `Tu alta en Cisco Networking Academy está lista: «${d.curso}»`, html,
-    text: texto([`Hola, ${nombre1(d.nombre)}:`, '', 'El equipo de PlacetaEDU ha completado tu alta en Cisco Networking Academy.', `Usuario: ${d.usuario}`, `Clase: ${d.clase}`, `Curso: ${d.curso}`, `Alta realizada el: ${fechaLarga(d.fecha)}`, '', 'Accede en https://www.netacad.com. Si algún dato no coincide, responde a este correo.', '', '--', 'PlacetaEDU · Departamento de Educación de Grupo de La Placeta']) };
+    text: texto([`Hola, ${nombre1(d.nombre)}:`, '', 'El equipo de PlacetaEDU ha completado tu alta en Cisco Networking Academy.', `Usuario: ${d.usuario}`, `Clase: ${d.clase}`, `Curso: ${d.curso}`, `Alta realizada el: ${fechaLarga(d.fecha)}`, '',
+      'Cómo acceder:', ...pasos.map((x, i) => `${i + 1}. ${x}`), ...(extra.length ? ['', 'Indicaciones de administración:', ...extra] : []), '', 'Si algún dato no coincide, responde a este correo.', '', '--', 'PlacetaEDU · Departamento de Educación de Grupo de La Placeta']) };
 }
 
 /* 4. Calificacion final de modulo (automatica o manual segun el curso) */

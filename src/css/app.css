@@ -494,3 +494,18 @@ tr.nuevo td{background:#fff1c4}code{background:var(--soft);padding:1px 6px;borde
 .hist-lab{margin-top:10px}
 .fuentes{padding-left:1.2em}.fuentes li{margin:6px 0}.fuentes a{font-weight:700}
 @media (max-width:600px){.rubrica,.rubrica tbody,.rubrica tr,.rubrica td{display:block;width:auto}.rubrica tr:first-child{display:none}.rubrica tr{padding:8px 0;border-bottom:1px solid var(--line)}.rubrica td:nth-child(2)::before{content:"Puntos: "}}
+
+/* Laboratorios interactivos (LAB-CIB-*) */
+.lab-form{display:grid;gap:16px;min-width:0}.lab-form fieldset{border:0;padding:0;margin:8px 0;display:grid;gap:4px;min-width:0}.lab-form button:disabled{opacity:.35}.lab-form legend{font-weight:700;margin-bottom:4px}
+.lab-form .op{display:flex;gap:8px;align-items:flex-start}.lab-form .op input{margin-top:4px}
+.msg,.caso{background:var(--soft);border-radius:16px;padding:14px 16px}.msg-cab{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.msg-asunto{font-weight:700;margin-top:6px}.msg-texto{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88rem;overflow-wrap:anywhere;background:var(--card);border-radius:10px;padding:10px;margin:8px 0}
+.senales{font-size:.9rem}
+.ordenar{display:grid;gap:6px;padding-left:1.4em}.ordenar li{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--card);border-radius:10px;padding:6px 8px}.ordenar .mueve{display:flex;gap:4px;flex:none}
+.ajuste{background:var(--soft);border-radius:14px;padding:10px 14px!important}
+
+/* Chat de soporte y Cisco opcional */
+.soporte summary,.cisco-p summary{cursor:pointer}.chat{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px;max-height:420px;overflow-y:auto}
+.chat-m{max-width:85%;border-radius:14px;padding:8px 12px;background:var(--soft)}.chat-m.yo{justify-self:end;background:#e4e5ff}.chat-m.staff{justify-self:start;background:var(--card);border:1px solid var(--line)}
+.chat-m p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.chat-q{font-size:.75rem;color:var(--mute);font-weight:700}
+.chat-form{display:grid;gap:6px;margin-top:8px}.requisitos{margin:6px 0 8px 1.1em}.cisco-p .op{display:flex;gap:8px;align-items:flex-start}
+.lab-form>*{min-width:0}.caso,.msg{min-width:0;overflow-wrap:anywhere}

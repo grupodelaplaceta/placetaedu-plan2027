@@ -37,18 +37,19 @@ export function card(c, root, withId, decor = false) {
   const m = MOD[c.modality];
   return `<article class="course"${withId ? ` id="${esc(c.slug)}"` : ''}>` + coverHtml(c) +
     `<div class="body"><span class="tag ${m.cls}">${m.tag}</span><h3>${esc(c.title)}</h3><p>${esc(c.summary)}</p>` +
-    `<ul class="meta"><li>${c.hours} h orientativas</li>${c.tipo === 'microcurso' ? '<li>Microcurso</li>' : ''}${c.postbeca ? `<li>PostBeca ${c.postbeca} Pz</li>` : ''}${plazas(c) ? `<li>${plazas(c)} plazas por convocatoria</li>` : '<li>Certificado en PDF</li>'}</ul>` +
+    `<ul class="meta"><li>${c.hours} h orientativas</li>${c.tipo === 'microcurso' ? '<li>Microcurso</li>' : ''}${c.postbeca ? `<li>PostBeca ${beca(c)} Pz</li>` : ''}${plazas(c) ? `<li>${plazas(c)} plazas por convocatoria</li>` : '<li>Certificado en PDF</li>'}</ul>` +
     `<p class="precio">${c.convocatorias?.length ? 'Gratis · plazas limitadas por convocatoria' : m.precio}</p>${decor ? '' : `<a class="btn sm" href="${root}cursos/${esc(c.slug)}.html">Ver detalle</a>`}</div></article>`;
 }
 
 const unidades = (c) => c.modules.reduce((n, m) => n + m.units.length, 0);
 const plazas = (c) => c.convocatorias?.[0]?.plazas || 0;
+const beca = (c) => (c.postbeca || 0) + (c.cisco?.pz || 0);   // parte propia + Cisco incluido
 const COMO = {
   open: 'Curso abierto y gratuito. Accede con Google o PlacetaID, apúntate y empieza cuando quieras.',
   convenio: 'Curso para grupos de centros con convenio. Necesitas el código de inscripción que te da tu centro o tu instructor. No se te cobra nada en la plataforma: la participación de la entidad se acuerda con PlacetaEDU.',
   cisco: 'Curso preparado con Cisco Networking Academy. Tras tu matrícula, el equipo de PlacetaEDU tramita tu alta en Cisco a mano y verás el estado en tus notificaciones. La matrícula Cisco depende del tipo de curso.'
 };
-const CONVOCATORIA = (c) => `${c.tipo === 'microcurso' ? 'Microcurso' : 'Curso'} gratuito por convocatorias de ${plazas(c)} plazas. Entra con Google o PlacetaID y apúntate a la convocatoria abierta: las plazas se asignan por orden de inscripción. ${c.postbeca ? `Al superarlo puedes recibir una PostBeca de hasta ${c.postbeca} Pz, repartida entre los módulos que apruebes, si tienes PlacetaID y cuenta vinculadas y según el presupuesto del fondo.` : ''} Cada convocatoria tiene su propio certificado.`;
+const CONVOCATORIA = (c) => `${c.tipo === 'microcurso' ? 'Microcurso' : 'Curso'} gratuito por convocatorias de ${plazas(c)} plazas. Entra con Google o PlacetaID y apúntate a la convocatoria abierta: las plazas se asignan por orden de inscripción. ${c.postbeca ? `Al superarlo puedes recibir una PostBeca de hasta ${c.postbeca} Pz, repartida entre los módulos que apruebes${c.cisco ? `, y ${c.cisco.pz} Pz más si superas el curso «${c.cisco.curso}» de Cisco Networking Academy (opcional; lo solicitas desde el curso y te da de alta administración)` : ''}. Para cobrar necesitas PlacetaID y una cuenta vinculadas, y depende del presupuesto del fondo.` : ''} Cada convocatoria tiene su propio certificado.`;
 export function detalle(c, root, otros) {
   const m = MOD[c.modality], n = unidades(c);
   const temario = c.modules.map((mod, i) => `<details class="modulo-d"${i === 0 ? ' open' : ''}><summary><span>Módulo ${i + 1} · ${esc(mod.title)}</span><span class="cuenta">${mod.units.length} unidades</span></summary><ol>${mod.units.map((u) => `<li><span class="k k-${KIND[u.kind]}">${u.kind}</span>${esc(u.title)}</li>`).join('')}</ol></details>`).join('');
@@ -59,7 +60,7 @@ export function detalle(c, root, otros) {
   <p class="migas"><a href="${root}cursos.html">Cursos</a> › ${esc(c.title)}</p>
   <div class="d-cab"><div class="d-cover">${coverHtml(c)}</div>
     <div class="d-info"><span class="tag ${m.cls}">${m.tag}</span><h1>${esc(c.title)}</h1><p class="lead">${esc(c.summary)}</p>
-      <ul class="datos-c"><li><b>${c.hours} h</b><span>Duración orientativa</span></li><li><b>${n}</b><span>Unidades</span></li><li><b>${esc(c.level)}</b><span>Nivel</span></li><li><b>${c.min} / 100</b><span>Nota mínima</span></li>${plazas(c) ? `<li><b>${plazas(c)}</b><span>Plazas por convocatoria</span></li>` : ''}${c.postbeca ? `<li><b>${c.postbeca} Pz</b><span>PostBeca</span></li>` : ''}</ul>
+      <ul class="datos-c"><li><b>${c.hours} h</b><span>Duración orientativa</span></li><li><b>${n}</b><span>Unidades</span></li><li><b>${esc(c.level)}</b><span>Nivel</span></li><li><b>${c.min} / 100</b><span>Nota mínima</span></li>${plazas(c) ? `<li><b>${plazas(c)}</b><span>Plazas por convocatoria</span></li>` : ''}${c.postbeca ? `<li><b>${beca(c)} Pz</b><span>PostBeca${c.cisco ? ` (${c.postbeca} + ${c.cisco.pz} Cisco)` : ''}</span></li>` : ''}</ul>
       <p class="d-cta"><a class="btn main" href="${root}campus.html?curso=${esc(c.slug)}">Empezar el curso</a><a class="btn" href="#temario">Ver el temario</a></p></div></div>
   <div class="d-cuerpo"><article>
     <h2>Sobre este curso</h2><p>${esc(c.description)}</p>

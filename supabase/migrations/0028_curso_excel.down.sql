@@ -2,9 +2,9 @@
 update public.courses set status = 'published'
  where owner_id is null and status = 'archived' and slug in ('fundamentos-de-redes', 'ciberseguridad-esencial', 'python-esencial', 'primeros-pasos-con-ia', 'ofimatica-para-el-dia-a-dia',
    'seguridad-digital-basica', 'introduccion-a-la-programacion', 'competencia-digital-para-el-empleo', 'primer-empleo-digital', 'marca-personal-online', 'emprendimiento-digital');
-drop function if exists public.lab_xlsx_registra(text, uuid, numeric, jsonb, text);
-drop function if exists public.lab_xlsx_contexto(text, uuid);
-drop table if exists public.lab_xlsx_attempts;
+drop function if exists public.lab_registra(text, uuid, numeric, jsonb, text);
+drop function if exists public.lab_contexto(text, uuid);
+drop table if exists public.lab_attempts;
 drop function if exists public.course_seats(uuid);
 drop function if exists public.admin_convocatorias();
 drop function if exists public.admin_ajusta_convocatoria(uuid, int, timestamptz);

@@ -12,7 +12,16 @@ Estado: prototipo visual y funcional con datos ficticios (`src/demo/campus.html`
 Pantalla de carga con la roseta original animada (colores planos, respeta «reducir movimiento»). A la izquierda, módulos, unidades y el examen final con su estado; a la derecha, el contenido abierto: teoría, vídeo con transcripción, imágenes con texto alternativo, cuestionarios, laboratorio con entrega y examen.
 
 ## Laboratorios corregidos automáticamente (`0028`)
-Una unidad de laboratorio con `content.autocorreccion` (hoy `LAB-EXC-01`) muestra un formulario para subir un .xlsx (máximo 2 MB). `POST /api/laboratorio?actividad=<id>` comprueba la matrícula (`lab_xlsx_contexto`), recalcula el libro (`api/_lib/lab/`), aplica la rúbrica y guarda el intento (`lab_xlsx_registra`): mejor nota, mínimo de la actividad, 20 entregas al día y archivos copiados marcados como `copia`. No se guarda el archivo, solo su SHA-256. Plantilla y libros de prueba: `python3 scripts/lab-excel.py`.
+Una unidad de laboratorio con `content.autocorreccion` (hoy `LAB-EXC-01`) muestra un formulario para subir un .xlsx (máximo 2 MB). `POST /api/laboratorio?actividad=<id>` comprueba la matrícula (`lab_contexto`), recalcula el libro (`api/_lib/lab/`), aplica la rúbrica y guarda el intento (`lab_registra`): mejor nota, mínimo de la actividad, 20 entregas al día y archivos copiados marcados como `copia`. No se guarda el archivo, solo su SHA-256. Plantilla y libros de prueba: `python3 scripts/lab-excel.py`.
+
+## Laboratorios interactivos (LAB-CIB-*)
+El enunciado sale de `api/_lib/lab/ciber.mjs` (`publico`) al generar los contenidos; las claves (`clave`) solo viven en el servidor. El campus envía `{ respuestas }` en JSON a `/api/laboratorio` (máximo 32 KB) y muestra la nota por criterios: explicación en lo acertado y pista en lo fallado.
+
+## Soporte al estudiante (`0029`)
+Dentro de cada curso hay un desplegable «Soporte al estudiante» con el historial y un formulario. Administración responde en Administración → Soporte; lo que espera más de 24 h se marca y se avisa por correo a cada admin.
+
+## Cisco opcional (`0029`)
+En convocatorias con Cisco incluido, el panel «Curso Cisco opcional» muestra el estado y, si faltan, el correo registrado y el nombre legal. La solicitud llega a Altas Cisco y por correo a administración.
 
 ## Convocatorias y plazas (`0028`)
 El catálogo del campus muestra cada convocatoria publicada con plazas libres (`course_seats`), PostBeca y fecha límite. Completa o cerrada, no deja apuntarse; quien ya tiene plaza sigue entrando.

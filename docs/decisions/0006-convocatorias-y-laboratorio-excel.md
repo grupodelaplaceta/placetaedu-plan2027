@@ -11,6 +11,10 @@ La persona responsable pidió retirar los cursos actuales, publicar el microcurs
 - **LAB-EXC-01**: el servidor (`api/laboratorio.mjs`) lee el .xlsx sin dependencias, **recalcula el libro con un evaluador propio** y aplica la rúbrica. Para detectar cifras escritas a mano cambia datos de entrada (40 inscripciones y alquiler de 400 €) y exige que totales, saldo, porcentaje y SI se actualicen. Se guarda la nota, la corrección y la huella SHA-256 del archivo (no el archivo); el mismo archivo entregado por otra persona no cuenta y queda en el registro (`lab.copia`).
 - La rúbrica del documento original sumaba 95: «Formato y presentación» pasa de 5 a 10 e incluye diferenciar ingresos y gastos con colores. El resultado esperado del documento (220 € de gastos) era un error; el correcto es 290 € y lo recoge el propio documento al final.
 
+## Ampliación (mismo día)
+- Curso 01 «Ciberseguridad y protección de datos» con laboratorios interactivos LAB-CIB-01/02/03 (respuestas en JSON, sin huella de archivo: respuestas iguales no son copia) y examen de 20 preguntas copiado en cada convocatoria.
+- Las convocatorias de cursos con Cisco incluido admiten alta directa (`enroll_open_course`).
+
 ## Riesgos y límites
 - No se ha probado contra el Supabase real: solo en PostgreSQL 16 desechable (`scripts/test-db.sh` y `test-db-compartida.sh`, incluida la reversión).
 - El evaluador cubre el subconjunto de funciones del curso (SUM, IF, ROUND, AVERAGE, MIN, MAX, COUNT, PRODUCT, IFERROR, AND, OR); otras fórmulas válidas pueden no puntuar.

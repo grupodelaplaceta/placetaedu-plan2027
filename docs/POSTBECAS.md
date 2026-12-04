@@ -10,6 +10,8 @@ Estado: **propuesta** (`0014_postbecas.sql`). Probado con PostgreSQL desechable 
 ## Convocatorias (`0028`)
 Cada convocatoria es un curso propio (copia del curso base), así que lleva **su propio fondo** en «Cursos». La PostBeca prevista de la convocatoria se propone como importe al elegir el fondo. Ejemplo: EXC-01, 100 Pz en 4 módulos calificados = 25 Pz por módulo aprobado.
 
+Curso 01 (ciberseguridad): modalidad Cisco con parte propia de 100 Pz + 200 Pz de Cisco = 300 Pz; en su fondo de Placeta One el máximo por persona debe admitir 300 Pz. El alta en Cisco es opcional y a petición (`0029`).
+
 ## Cuánto se paga (`0016`)
 - Solo dan PostBeca los cursos con fondo guardado (cualquier curso, lo decide administración).
 - **Cuenta de cobro** (`0026`): los cursos de Placeta Joven se pagan solo en la **cuenta Joven** (se elige aparte; sin ella no se envía nada). Los demás, en la cuenta general. Si una matrícula está inscrita en el banco con otra cuenta y queda dinero por cobrar, se da de baja y se vuelve a inscribir con la correcta. Placeta One necesita su actualización `0101` para aceptar cuentas Joven, y el selector del portal debe tener autorizado el tipo `joven`.

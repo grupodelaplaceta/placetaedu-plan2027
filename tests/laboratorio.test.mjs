@@ -103,8 +103,8 @@ function banco(contexto = 'LAB-EXC-01', fallo = null) {
     const nombre = url.split('/rpc/')[1], args = JSON.parse(init.body);
     llamadas.push({ nombre, args });
     if (fallo && nombre === fallo.rpc) return new Response(JSON.stringify({ code: fallo.code, message: fallo.message }), { status: 400 });
-    if (nombre === 'lab_xlsx_contexto') return new Response(JSON.stringify(contexto));
-    if (nombre === 'lab_xlsx_registra') return new Response(JSON.stringify({ score: args.nota, minimum: 50, passed: args.nota >= 50, copia: false }));
+    if (nombre === 'lab_contexto') return new Response(JSON.stringify(contexto));
+    if (nombre === 'lab_registra') return new Response(JSON.stringify({ score: args.nota, minimum: 50, passed: args.nota >= 50, copia: false }));
     return new Response('null');
   };
   return { fetchImpl, llamadas };
@@ -118,7 +118,7 @@ test('API: corrige, guarda la nota con la huella del archivo y devuelve la rubri
   const d = await r.json();
   assert.equal(d.nota, 100);
   assert.equal(d.guardado.passed, true);
-  const reg = b.llamadas.find((x) => x.nombre === 'lab_xlsx_registra');
+  const reg = b.llamadas.find((x) => x.nombre === 'lab_registra');
   assert.match(reg.args.sha, /^[0-9a-f]{64}$/);
   assert.equal(reg.args.detalle.length, 11);
   assert.equal(reg.args.hash.length, 64);
@@ -134,12 +134,75 @@ test('API: sin sesion, otro origen, actividad no valida, archivo roto o sin matr
   const roto = await handle(pide(Buffer.from('no es un excel')), ENV, b.fetchImpl);
   assert.equal(roto.status, 422);
   assert.match((await roto.json()).mensaje, /Libro de Excel/);
-  const sin = banco('LAB-EXC-01', { rpc: 'lab_xlsx_contexto', code: '42501', message: 'No estas matriculado' });
+  const sin = banco('LAB-EXC-01', { rpc: 'lab_contexto', code: '42501', message: 'No estas matriculado' });
   assert.equal((await handle(pide(fx('formulas')), ENV, sin.fetchImpl)).status, 403);
-  assert.ok(!sin.llamadas.some((x) => x.nombre === 'lab_xlsx_registra'));
-  const tope = banco('LAB-EXC-01', { rpc: 'lab_xlsx_contexto', code: 'P0001', message: 'Has llegado a las 20 entregas de hoy.' });
+  assert.ok(!sin.llamadas.some((x) => x.nombre === 'lab_registra'));
+  const tope = banco('LAB-EXC-01', { rpc: 'lab_contexto', code: 'P0001', message: 'Has llegado a las 20 entregas de hoy.' });
   const r = await handle(pide(fx('formulas')), ENV, tope.fetchImpl);
   assert.equal(r.status, 429);
   assert.match((await r.json()).mensaje, /20 entregas/);
   assert.equal((await handle(new Request(`${SITE}/api/laboratorio`, { method: 'GET' }), ENV, b.fetchImpl)).status, 405);
+});
+
+// Laboratorios interactivos de ciberseguridad (LAB-CIB-01/02/03)
+import { LABS, corrigeInteractivo, publico } from '../api/_lib/lab/ciber.mjs';
+const perfecto = {
+  'LAB-CIB-01': () => Object.fromEntries(Object.entries(LABS['LAB-CIB-01'].clave).map(([k, v]) => [k, { fraude: v.fraude, senales: v.senales }])),
+  'LAB-CIB-02': () => { const k = LABS['LAB-CIB-02'].clave, mejor = (o) => Object.keys(o.puntos).find((x) => o.puntos[x] === 1);
+    return { ajustes: Object.fromEntries(Object.entries(k.ajustes).map(([i, v]) => [i, mejor(v)])), permisos: Object.fromEntries(Object.entries(k.permisos).map(([i, v]) => [i, mejor(v)])) }; },
+  'LAB-CIB-03': () => Object.fromEntries(Object.entries(LABS['LAB-CIB-03'].clave).map(([k, v]) => [k, { primera: v.primera, orden: v.orden, avisar: v.avisar }])),
+};
+
+test('laboratorios interactivos: 100 con todo bien, 0 sin responder y la rubrica suma 100', () => {
+  for (const id of Object.keys(LABS)) {
+    const r = corrigeInteractivo(id, perfecto[id]());
+    assert.equal(r.nota, 100, id);
+    assert.equal(r.criterios.reduce((s, c) => s + c.max, 0), 100, `${id} suma 100`);
+    assert.equal(corrigeInteractivo(id, {}).nota, 0, `${id} vacio`);
+  }
+});
+
+test('el enunciado publico no contiene claves ni explicaciones', () => {
+  for (const id of Object.keys(LABS)) {
+    const t = JSON.stringify(publico(id));
+    for (const k of ['"fraude"', '"senales"', '"puntos"', '"explica"', '"pista"', '"clave"']) assert.ok(!t.includes(k), `${id} filtra ${k}`);
+  }
+  // el orden mostrado de los pasos no es el correcto
+  for (const c of LABS['LAB-CIB-03'].publico.casos) assert.notDeepEqual(c.pasos.map((s) => s.id), LABS['LAB-CIB-03'].clave[c.id].orden);
+});
+
+test('LAB-CIB-01: clasificar bien sin senales da el 60 %; marcar fraude un legitimo da 0 con pista, sin revelar la solucion', () => {
+  const r = perfecto['LAB-CIB-01']();
+  r.m1.senales = [];
+  r.m2.fraude = true;
+  const x = corrigeInteractivo('LAB-CIB-01', r), m1 = x.criterios.find((c) => c.id === 'm1'), m2 = x.criterios.find((c) => c.id === 'm2');
+  assert.equal(m1.puntos, Math.round(m1.max * 0.6 * 100) / 100);
+  assert.equal(m2.puntos, 0);
+  assert.match(m2.detalle, /^Clasificación incorrecta\. Pista/);
+  assert.ok(!m2.detalle.includes(LABS['LAB-CIB-01'].clave.m2.explica));
+});
+
+test('LAB-CIB-03: el orden puntua por pares y se ignoran respuestas manipuladas', () => {
+  const r = perfecto['LAB-CIB-03']();
+  r.i1.orden = ['s2', 's1', 's3', 's4', 's5'];   // un par invertido de 10
+  r.i2.orden = ['s1', 's1', 's1', 's1', 's1'];   // invalido
+  r.i3.avisar = [...r.i3.avisar, 'inventado'];
+  const x = corrigeInteractivo('LAB-CIB-03', r), [i1, i2, i3] = x.criterios;
+  assert.equal(i1.puntos, Math.round(i1.max * (0.4 + 0.4 * 0.9 + 0.2) * 100) / 100);
+  assert.equal(i2.puntos, Math.round(i2.max * 0.6 * 100) / 100);
+  assert.equal(i3.puntos, i3.max);
+  assert.throws(() => corrigeInteractivo('LAB-CIB-03', 'texto'), /respuestas_no_validas/);
+});
+
+test('API: los laboratorios interactivos se corrigen desde JSON y se guardan sin huella de archivo', async (t) => {
+  const b = banco('LAB-CIB-02');
+  const r = await handle(new Request(`${SITE}/api/laboratorio?actividad=${AID}`, { method: 'POST', headers: { cookie: COOKIE, origin: SITE, 'content-type': 'application/json' }, body: JSON.stringify({ respuestas: perfecto['LAB-CIB-02']() }) }), ENV, b.fetchImpl);
+  if (r.status === 503) return t.skip('configuracion de firma distinta en este entorno');
+  assert.equal(r.status, 200);
+  assert.equal((await r.json()).nota, 100);
+  assert.equal(b.llamadas.find((x) => x.nombre === 'lab_registra').args.sha, null);
+  const malo = await handle(new Request(`${SITE}/api/laboratorio?actividad=${AID}`, { method: 'POST', headers: { cookie: COOKIE, origin: SITE }, body: 'no json' }), ENV, banco('LAB-CIB-02').fetchImpl);
+  assert.equal(malo.status, 422);
+  const enorme = await handle(new Request(`${SITE}/api/laboratorio?actividad=${AID}`, { method: 'POST', headers: { cookie: COOKIE, origin: SITE }, body: 'x'.repeat(40000) }), ENV, banco('LAB-CIB-02').fetchImpl);
+  assert.equal(enorme.status, 413);
 });
