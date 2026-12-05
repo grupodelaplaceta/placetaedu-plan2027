@@ -3,6 +3,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 
 ## [Sin publicar]
 
+- PostBeca: PlacetaEDU deja de impedir que cobre la persona que firma ante Placeta One (`RESPONSABLE_DIP`); si el banco lo rechaza, se muestra su respuesta.
 - **PostBeca para todas las matrículas** (`0032_pagos_para_todos.sql`, propuesta): los pagos automáticos ya no se saltan la matrícula de la cuenta administradora que los activó; cobran todas las personas. Único límite que queda: la persona que firma ante Placeta One (`RESPONSABLE_DIP`) no puede ser beneficiaria del banco. El cobro manual desde el panel no cambia.
 - PostBeca: al pulsar **Sincronizar** en una matrícula que no entra en los pagos, administración ve el motivo concreto (pagos desactivados, es la cuenta que los activó, fondo puesto en el curso base y no en la convocatoria, fondo compartido, sin PlacetaID, sin cuenta elegida…) en lugar de «No hay nada que hacer» (`0031_postbeca_motivo.sql`, solo lectura). Diagnóstico para la base compartida: `supabase/compartida/diagnostico-postbeca.sql`.
 - **Certificado automático** (`0030_certificado_y_pagos.sql`, propuesta, ADR 0008): se emite en el momento en que se supera el curso (cuestionario, laboratorio o examen) y llega por correo; un barrido en el cron de correos recoge los pendientes. El curso muestra «¡Curso superado!» con el código y los enlaces.

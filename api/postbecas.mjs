@@ -4,7 +4,8 @@
 //   POST { accion: 'sincronizar' }                 la persona pone al dia sus matriculas (no elige importes)
 //   POST { accion: 'sincronizar', matricula }      administracion repite una matricula
 // Al matricularse se inscribe con el maximo (plaza y dinero reservados); cada modulo aprobado se paga al momento.
-// Ante el banco firma siempre RESPONSABLE_DIP.
+// Ante el banco firma siempre RESPONSABLE_DIP. Cobran todas las personas, tambien quien firma: si Placeta One
+// lo rechaza, su respuesta se muestra tal cual (la regla, si existe, esta alli).
 import { configurado, json, rpc, sitio } from './_lib/auth/comun.mjs';
 import { mfaConfigurado } from './_lib/auth/totp.mjs';
 import { UUID, abre, clavePostbecas, llama, responsable, sesionDe, urlOne } from './_lib/placeta/comun.mjs';
@@ -28,9 +29,6 @@ async function buscaBeneficiario(env, fetchImpl, fondo, dip) {
   throw new Error('Demasiados beneficiarios');
 }
 
-function noEsResponsable(dip, env) {
-  if (dip === responsable(env)) throw new Rechazo('La persona responsable no puede cobrar una PostBeca');
-}
 export const fondos = async (env, fetchImpl) => (await banco(env, fetchImpl, '')).fondos || [];
 const centimos = (n) => Math.round(Number(n || 0) * 100);
 const sinEspacios = (v) => String(v || '').replace(/\s/g, '').toUpperCase();
@@ -44,7 +42,6 @@ async function matricula(env, fetchImpl, t, lista, visto) {
     if (ben?.estado === 'inscrito') await banco(env, fetchImpl, `/${t.fondo}/beneficiarios/${ben.id}`, { method: 'DELETE', body: { dip_actor } });
     return { estado: 'baja', pagado: Number(ben?.emitido || 0), programado: 0, fecha: null };
   }
-  noEsResponsable(t.dip, env);
   const fondo = lista.find((f) => f.id === t.fondo);
   if (!fondo || fondo.estado !== 'abierto' || fondo.caducado) throw new Rechazo('El fondo no está abierto en Placeta One');
   if ((fondo.pago || 'manual') !== 'manual') throw new Rechazo('El fondo debe ser de pago manual: los pagos los ordena PlacetaEDU');

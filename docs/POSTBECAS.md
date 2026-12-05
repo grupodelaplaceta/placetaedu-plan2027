@@ -40,7 +40,7 @@ Sustituyen a los botones de asignar y pagar y a la liquidación de los viernes (
 - La plaza apuntada conserva su fondo aunque después cambie el del curso.
 - Lo pagado se lee siempre del banco; la clave de idempotencia depende de ese estado.
 - Se ejecuta al avanzar en un curso o abrir «PostBeca», con el botón **Sincronizar** y una vez al día (`/api/cron/postbecas`, 05:00 UTC, `CRON_SECRET`; hasta 100 matrículas y 45 s).
-- Cobran todas las personas matriculadas, también administradoras (desde `0032`); solo la persona que firma ante Placeta One (`RESPONSABLE_DIP`) queda fuera.
+- Cobran todas las personas matriculadas, también administradoras (desde `0032`); también quien firma ante Placeta One (`RESPONSABLE_DIP`): PlacetaEDU ya no la excluye y, si Placeta One lo rechazara, se muestra su respuesta.
 - Si una matrícula no entra en los pagos, **Sincronizar** muestra el motivo (`postbeca_motivo`, `0031`). Diagnóstico de todas a la vez: `supabase/compartida/diagnostico-postbeca.sql` (solo lectura).
 - 4xx del banco: «rechazada» con el motivo; 429, 5xx o sin respuesta: «sin confirmar» y se repite.
 - Desactivar detiene nuevas operaciones; **lo ya programado en Placeta One se paga igualmente**. Quien activó no entra en los pagos y debe seguir siendo administrador.
@@ -49,7 +49,7 @@ Sustituyen a los botones de asignar y pagar y a la liquidación de los viernes (
 - Tipo de curso: Microcurso, Curso o Programa (Cisco).
 
 ## Responsable ante Placeta One (`0022`)
-`RESPONSABLE_DIP` (solo servidor) es el `dip_actor` de todas las asignaciones y pagos: necesita `presupuestar` y `ejecutar` en la administración y no puede cobrar becas. En Placeta One todo consta a su nombre; quién pulsó queda en el registro de PlacetaEDU.
+`RESPONSABLE_DIP` (solo servidor) es el `dip_actor` de todas las asignaciones y pagos: necesita `presupuestar` y `ejecutar` en la administración y también puede cobrar (si Placeta One lo impide, la regla está allí). En Placeta One todo consta a su nombre; quién pulsó queda en el registro de PlacetaEDU.
 
 ## Puesta en marcha
 1. Copia de seguridad y ejecutar `supabase/compartida/actualizar-todo.sql` (aplica lo que falte de `0012`–`0026`; se puede repetir; solo en el esquema `placetaedu`).

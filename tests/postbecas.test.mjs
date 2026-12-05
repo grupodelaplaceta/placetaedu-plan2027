@@ -140,11 +140,15 @@ test('abandono: solo baja', async () => {
   const x = await pasa({ abandono: true }, inscrito(), [`/beneficiarios/${B}`, 'DELETE', {}], abierto());
   assert.equal(x.emitidas.length, 0); assert.equal(x.anotado.nuevo_estado, 'baja');
 });
-test('fondo no valido, compartido o responsable: rechazada sin escribir en el banco', async () => {
-  for (const [t, fondo] of [[{}, { pago: 'al_asignar' }], [{}, { estado: 'cerrado' }], [{}, { caducado: true }], [{ compartido: true }, {}], [{ dip: '33333333P' }, {}]]) {
+test('fondo no valido o compartido: rechazada sin escribir en el banco', async () => {
+  for (const [t, fondo] of [[{}, { pago: 'al_asignar' }], [{}, { estado: 'cerrado' }], [{}, { caducado: true }], [{ compartido: true }, {}]]) {
     const x = await pasa(t, inscrito(), abierto(fondo));
     assert.equal(x.anotado.nuevo_estado, 'rechazada'); assert.ok(x.n.llamadas.every((c) => !c.url.includes('/api/v1/bk/') || c.method === 'GET'));
   }
+});
+test('quien firma ante el banco tambien cobra: la decision es de Placeta One', async () => {
+  const x = await pasa({ dip: '33333333P', ganado: 150 }, ['/beneficiarios?', 'GET', { beneficiarios: [{ id: B, dip: '33333333P', estado: 'inscrito', asignado: 300, emitido: 0 }] }], ficha(60), ['/emitir', 'POST', {}], abierto());
+  assert.equal(x.anotado.nuevo_estado, 'ok'); assert.equal(x.emitidas[0].body.importe, 90);
 });
 test('rechazo del banco o fallo dudoso', async () => {
   for (const [http, estado] of [[422, 'rechazada'], [500, 'pendiente'], [429, 'pendiente']]) {
