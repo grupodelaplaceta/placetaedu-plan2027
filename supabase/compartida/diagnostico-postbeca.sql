@@ -9,7 +9,6 @@ select p.display_name as persona, c.title as curso, e.status as matricula,
   case
     when not exists (select 1 from placetaedu.postbeca_auto) then 'Pagos automaticos desactivados'
     when not exists (select 1 from actor) then 'Pagos activados por una cuenta que ya no es admin activa: desactivar y volver a activar'
-    when e.user_id = (select actor_id from actor) then 'Es la cuenta que activo los pagos: no puede cobrar'
     when f.course_id is null and fb.course_id is not null then 'El fondo esta en el curso base, no en esta convocatoria'
     when f.course_id is null then 'El curso no tiene fondo'
     when exists (select 1 from placetaedu.course_funds o where o.fondo = f.fondo and o.course_id <> c.id) then 'El fondo lo comparten varios cursos'

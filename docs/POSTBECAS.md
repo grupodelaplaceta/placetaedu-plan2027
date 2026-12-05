@@ -40,6 +40,7 @@ Sustituyen a los botones de asignar y pagar y a la liquidación de los viernes (
 - La plaza apuntada conserva su fondo aunque después cambie el del curso.
 - Lo pagado se lee siempre del banco; la clave de idempotencia depende de ese estado.
 - Se ejecuta al avanzar en un curso o abrir «PostBeca», con el botón **Sincronizar** y una vez al día (`/api/cron/postbecas`, 05:00 UTC, `CRON_SECRET`; hasta 100 matrículas y 45 s).
+- Cobran todas las personas matriculadas, también administradoras (desde `0032`); solo la persona que firma ante Placeta One (`RESPONSABLE_DIP`) queda fuera.
 - Si una matrícula no entra en los pagos, **Sincronizar** muestra el motivo (`postbeca_motivo`, `0031`). Diagnóstico de todas a la vez: `supabase/compartida/diagnostico-postbeca.sql` (solo lectura).
 - 4xx del banco: «rechazada» con el motivo; 429, 5xx o sin respuesta: «sin confirmar» y se repite.
 - Desactivar detiene nuevas operaciones; **lo ya programado en Placeta One se paga igualmente**. Quien activó no entra en los pagos y debe seguir siendo administrador.

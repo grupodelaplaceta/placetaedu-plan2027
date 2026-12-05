@@ -782,7 +782,7 @@ set role service_role;
 select t_ok(postbeca_motivo(repeat('e', 64), (select alumna from mo)) like '%desactivados%', 'motivo: pagos desactivados');
 select postbeca_auto_set(repeat('e', 64), true);
 select t_ok(postbeca_motivo(repeat('e', 64), (select alumna from mo)) like '%PlacetaID%', 'motivo: sin PlacetaID');
-select t_ok(postbeca_motivo(repeat('e', 64), (select admin from mo)) like '%quien activó%', 'motivo: quien activa no cobra');
+select t_ok(postbeca_motivo(repeat('e', 64), (select admin from mo)) not like '%quien activó%', 'quien activa los pagos tambien puede cobrar');
 reset role;
 insert into course_funds (course_id, fondo, importe) values ((select id from cb), '60000000-0000-0000-0000-000000000003', 100);
 set role service_role;

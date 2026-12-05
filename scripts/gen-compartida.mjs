@@ -55,7 +55,8 @@ const SERVIDOR_0028 = ['lab_contexto(text, uuid)', 'lab_registra(text, uuid, num
 const SERVIDOR_0029 = ['support_escalate()'];
 const SERVIDOR_0030 = ['certificate_sweep()'];
 const SERVIDOR_0031 = ['postbeca_motivo(text, uuid)'];
-const servidor = { '0027': SERVIDOR_0027, '0028': SERVIDOR_0028, '0029': SERVIDOR_0029, '0030': SERVIDOR_0030, '0031': SERVIDOR_0031, '0012': FUNCIONES_SERVIDOR, '0014': SERVIDOR_0014, '0015': ['postbeca_list(text)'], '0016': ['postbeca_list(text)'], '0017': SERVIDOR_0017, '0019': SERVIDOR_0019, '0020': SERVIDOR_0020, '0021': SERVIDOR_0021, '0023': SERVIDOR_0023, '0025': SERVIDOR_0025, '0026': SERVIDOR_0026 };
+const SERVIDOR_0032 = ['postbeca_pagos_para_todos()'];
+const servidor = { '0027': SERVIDOR_0027, '0028': SERVIDOR_0028, '0029': SERVIDOR_0029, '0030': SERVIDOR_0030, '0031': SERVIDOR_0031, '0032': SERVIDOR_0032, '0012': FUNCIONES_SERVIDOR, '0014': SERVIDOR_0014, '0015': ['postbeca_list(text)'], '0016': ['postbeca_list(text)'], '0017': SERVIDOR_0017, '0019': SERVIDOR_0019, '0020': SERVIDOR_0020, '0021': SERVIDOR_0021, '0023': SERVIDOR_0023, '0025': SERVIDOR_0025, '0026': SERVIDOR_0026 };
 const ajustaPermisos = (n) => (servidor[n] ? `revoke execute on function ${servidor[n].map((f) => 'placetaedu.' + f).join(', ')} from edu_user;\n` : '');
 // Marca de version: una tabla o indice, o una funcion si lleva parentesis.
 const existe = (m) => (m.includes('(') ? `to_regprocedure('placetaedu.${m}')` : `to_regclass('placetaedu.${m}')`);
@@ -101,7 +102,8 @@ const ACTUALIZACIONES = {
   '0028': ['0028_curso_excel.sql', 'convocatorias, plazas y laboratorios', 'curso_ia_usos', 'lab_attempts'],
   '0029': ['0029_soporte_cisco.sql', 'soporte y Cisco a peticion', 'lab_attempts', 'support_threads'],
   '0030': ['0030_certificado_y_pagos.sql', 'certificado automatico, solo lectura y PostBeca al momento', 'support_threads', 'postbeca_sync_reservada'],
-  '0031': ['0031_postbeca_motivo.sql', 'motivo de PostBeca sin pagos', 'postbeca_sync_reservada', 'postbeca_motivo(text, uuid)']
+  '0031': ['0031_postbeca_motivo.sql', 'motivo de PostBeca sin pagos', 'postbeca_sync_reservada', 'postbeca_motivo(text, uuid)'],
+  '0032': ['0032_pagos_para_todos.sql', 'PostBeca para todas las matriculas', 'postbeca_motivo(text, uuid)', 'postbeca_pagos_para_todos()']
 };
 // Cursos y contenidos (semillas): se pueden repetir; crean los cursos nuevos y sus primeras convocatorias.
 export function contenidos() {
@@ -195,7 +197,7 @@ ${hasta >= '0025' ? `grant execute on function ${SERVIDOR_0025.map((f) => 'place
 ${ajustaPermisos('0025')}` : ''}
 ${hasta >= '0026' ? `grant execute on function ${SERVIDOR_0026.map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
 ${ajustaPermisos('0026')}` : ''}
-${['0027', '0028', '0029', '0030', '0031'].filter((n) => hasta >= n).map((n) => `grant execute on function ${servidor[n].map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
+${['0027', '0028', '0029', '0030', '0031', '0032'].filter((n) => hasta >= n).map((n) => `grant execute on function ${servidor[n].map((f) => 'placetaedu.' + f).join(', ')} to edu_server;
 ${ajustaPermisos(n)}`).join('\n')}
 revoke execute on function placetaedu.auth_google_login(text, text, text, text, int), placetaedu.auth_session(text), placetaedu.auth_logout(text),
   placetaedu.enqueue_inactivity_reminders(int, int), placetaedu.claim_email_batch(int, int, int), placetaedu.email_requeue_stuck(),
