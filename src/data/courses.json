@@ -276,7 +276,7 @@
   "progress": "percent",
   "exam": true,
   "interno": true,
-  "summary": "Formación para el personal de la administración: cuentas, permisos, operaciones, fondos, becas y bonos en Placeta One. Solo con código de inscripción.",
+  "summary": "Formación para el personal de la administración: cuentas, permisos, operaciones, fondos, becas y bonos en Placeta One. Solo con código de inscripción; 7 plazas con PostBeca.",
   "description": "Curso interno para el personal de la administración del Grupo de La Placeta que trabaja con Placeta One: quién decide qué, identificadores (PlacetaID, DIP y CIP), cuentas y permisos, operaciones y seguridad, fondos y PostBecas, bonos y subvenciones, nóminas y documentos. Cinco módulos con tests y un examen final de 20 preguntas. La inscripción es solo con el código que te da tu instructor o la administración.",
   "objectives": [
    "Explicar qué decide Placeta One y qué muestra cada banca",
@@ -391,6 +391,13 @@
       "kind": "Teoría"
      }
     ]
+   }
+  ],
+  "postbeca": 227,
+  "convocatorias": [
+   {
+    "codigo": "1",
+    "plazas": 7
    }
   ]
  },
