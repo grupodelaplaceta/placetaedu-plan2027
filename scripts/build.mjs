@@ -105,7 +105,7 @@ function parse(raw) {
 
 export function build() {
   const courses = JSON.parse(readFileSync(join(SRC, 'data/courses.json'), 'utf8'));
-  const pub = courses.filter((c) => c.audience === 'public' && !c.retirado);   // los retirados siguen para certificados y demo, no en el catalogo
+  const pub = courses.filter((c) => c.audience === 'public' && !c.retirado && !c.interno);   // los retirados siguen para certificados y demo, y los internos (solo con codigo) no salen en el catalogo publico
   const certs = JSON.parse(readFileSync(join(SRC, 'data/certificados.json'), 'utf8'));
   rmSync(DIST, { recursive: true, force: true });
   for (const d of ['ejemplo', 'covers', 'legal', 'ayuda', 'demo', 'cursos', 'js']) mkdirSync(join(DIST, d), { recursive: true });

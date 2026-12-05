@@ -38,7 +38,7 @@ test('los enlaces internos apuntan a archivos que existen', () => {
 });
 
 test('cada curso publico tiene portada plana con la roseta original y sale en el catalogo', () => {
-  const courses = JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8')).filter((c) => c.audience === 'public' && !c.retirado);
+  const courses = JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8')).filter((c) => c.audience === 'public' && !c.retirado && !c.interno);
   const cat = html('cursos.html');
   for (const c of courses) {
     assert.ok(cat.includes(`id="${c.slug}"`), c.slug);
@@ -241,7 +241,7 @@ test('el campus muestra la gestion manual de Cisco y la ayuda la explica', () =>
 });
 
 test('cada curso publico tiene pagina de detalle con temario, evaluacion y modalidad', () => {
-  const courses = JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8')).filter((c) => c.audience === 'public' && !c.retirado);
+  const courses = JSON.parse(readFileSync(join(ROOT, 'src/data/courses.json'), 'utf8')).filter((c) => c.audience === 'public' && !c.retirado && !c.interno);
   assert.ok(courses.length >= 1);
   for (const c of courses) {
     const f = `cursos/${c.slug}.html`;

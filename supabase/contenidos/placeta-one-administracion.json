@@ -1,0 +1,997 @@
+{
+ "curso": "placeta-one-administracion",
+ "unidades": {
+  "Qué es Placeta One": {
+   "bloques": [
+    {
+     "p": "Placeta One es el sistema que decide en el Grupo de La Placeta: mantiene las cuentas, los saldos, los límites, los permisos, los impuestos y las reglas de cada producto. Las webs y aplicaciones de banca no deciden nada por su cuenta: muestran y ejecutan lo que decide Placeta One."
+    },
+    {
+     "diagrama": {
+      "tipo": "flujo",
+      "titulo": "Quién decide qué",
+      "alt": "La persona usa la banca; la banca envía la operación a Placeta One; Placeta One la acepta o la rechaza y la banca muestra su respuesta.",
+      "nodos": [
+       "Persona",
+       "Web o app de banca",
+       "Placeta One decide",
+       "Resultado visible"
+      ]
+     }
+    },
+    {
+     "h": "Tres reglas que conviene recordar"
+    },
+    {
+     "ul": [
+      "Si el texto de una banca y el de Placeta One discrepan, prevalece el de Placeta One.",
+      "La banca nunca concede lo que Placeta One niega ni oculta un rechazo: muestra su mensaje.",
+      "Ninguna operación se ejecuta sin la confirmación de la persona."
+     ]
+    },
+    {
+     "aviso": "Los Placetas (Pz) son la unidad de cuenta de la comunidad de La Placeta: no son dinero real ni se canjean por euros. Los bancos internos no son entidades de crédito ni de pago, no captan depósitos reales ni se presentan como entidad supervisada."
+    }
+   ]
+  },
+  "Quién es quién: PlacetaID, DIP y CIP": {
+   "bloques": [
+    {
+     "p": "Placeta One reconoce a las personas y a las entidades con identificadores distintos. Confundirlos es el error más habitual al configurar pagos y permisos."
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Dato",
+       "Qué identifica",
+       "Para qué sirve"
+      ],
+      "filas": [
+       [
+        "PlacetaID",
+        "La cuenta de acceso de una persona",
+        "Entrar en la banca y en los servicios del Grupo. El acceso vuelve siempre a la web del banco."
+       ],
+       [
+        "DIP",
+        "El documento de identidad de La Placeta de una persona",
+        "Que Placeta One la reconozca, le dé permisos y le pague."
+       ],
+       [
+        "CIP",
+        "Una entidad (por ejemplo, una administración)",
+        "Saber a quién pertenecen los fondos y las cuentas institucionales."
+       ]
+      ]
+     }
+    },
+    {
+     "aviso": "Un CIP identifica a una entidad, no a una persona. Quien autoriza una operación debe figurar siempre con su DIP: el banco comprueba que esa persona tenga permiso en la administración."
+    },
+    {
+     "h": "Hora oficial"
+    },
+    {
+     "p": "La hora oficial es la de España peninsular. Las fechas y los plazos que muestran la banca, las nóminas o los fondos son los de Placeta One en esa hora."
+    }
+   ]
+  },
+  "Test del módulo 1": {
+   "peso": 10,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "¿Quién decide el saldo permitido, los límites y los permisos?",
+     "o": [
+      "La web de banca",
+      "Placeta One",
+      "La persona usuaria"
+     ],
+     "ok": 1,
+     "e": "La banca muestra y ejecuta; decide Placeta One."
+    },
+    {
+     "q": "Una web de banca y Placeta One discrepan en una regla. ¿Cuál prevalece?",
+     "o": [
+      "La de la web de banca",
+      "La más reciente",
+      "La de Placeta One"
+     ],
+     "ok": 2,
+     "e": "En caso de discrepancia prevalece Placeta One."
+    },
+    {
+     "q": "¿Qué identifica un CIP?",
+     "o": [
+      "A una persona",
+      "A una entidad",
+      "A una cuenta personal"
+     ],
+     "ok": 1,
+     "e": "El CIP es de la entidad, por ejemplo una administración."
+    },
+    {
+     "q": "¿Qué dato debe usarse para registrar quién autoriza una operación?",
+     "o": [
+      "El CIP de la entidad",
+      "El DIP de la persona",
+      "El nombre de la web"
+     ],
+     "ok": 1,
+     "e": "Quien autoriza es una persona y se identifica con su DIP."
+    },
+    {
+     "q": "¿Qué son los Placetas (Pz)?",
+     "o": [
+      "Euros digitales",
+      "Dinero real canjeable",
+      "La unidad de cuenta de la comunidad"
+     ],
+     "ok": 2,
+     "e": "Son una unidad de cuenta ficticia: no se canjean por euros."
+    }
+   ]
+  },
+  "Cuentas y roles": {
+   "bloques": [
+    {
+     "p": "En Placeta One cada cuenta tiene personas con un rol. El rol determina lo que cada una puede ver y hacer en esa cuenta."
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Rol",
+       "Idea general"
+      ],
+      "filas": [
+       [
+        "Titular",
+        "Es la persona o entidad a quien pertenece la cuenta."
+       ],
+       [
+        "Cotitular",
+        "Comparte la titularidad de la cuenta."
+       ],
+       [
+        "Autorizado",
+        "Opera en la cuenta dentro de lo que se le permite."
+       ],
+       [
+        "Lector",
+        "Consulta, pero no opera."
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Tipos de cuenta que verás"
+    },
+    {
+     "ul": [
+      "Personal y junior, para personas.",
+      "Placeta Joven, con sus propias reglas de edad y estado.",
+      "Empresa e institucional, para entidades y administraciones."
+     ]
+    },
+    {
+     "aviso": "Las funciones disponibles dependen del tipo de cuenta, de los permisos de la persona y de las condiciones de la entidad. Comprueba siempre el tipo de cuenta antes de prometer un pago o un producto."
+    }
+   ]
+  },
+  "Permisos y funciones por cargo": {
+   "bloques": [
+    {
+     "p": "Una administración reparte el trabajo con permisos. Dos de ellos se usan sobre todo en dotaciones y pagos:"
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Permiso",
+       "Permite"
+      ],
+      "filas": [
+       [
+        "presupuestar",
+        "Reservar y asignar dinero: crear un fondo, asignar o ampliar una dotación."
+       ],
+       [
+        "ejecutar",
+        "Mover el dinero: emitir o pagar lo asignado."
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Separar estos dos permisos es una buena práctica de control interno: quien decide cuánto se asigna no tiene por qué ser quien lo paga."
+    },
+    {
+     "h": "Funciones por cargo"
+    },
+    {
+     "p": "Algunas funciones corresponden a un nombramiento vigente en un puesto del organigrama («por cargo»). Si la persona deja el cargo, deja también de tener esas funciones: revisa los permisos cuando haya cambios."
+    },
+    {
+     "ol": [
+      "Identifica el puesto y la persona nombrada.",
+      "Concede solo los permisos que necesita.",
+      "Anota quién los concedió y por qué.",
+      "Revísalos periódicamente y retira los que sobren."
+     ]
+    }
+   ]
+  },
+  "Claves de API y permisos mínimos": {
+   "bloques": [
+    {
+     "p": "Las aplicaciones conectadas a Placeta One (por ejemplo, un campus de formación o una web de banca) usan claves de API. Cada clave lleva una lista de permisos que limita lo que puede hacer."
+    },
+    {
+     "h": "Buenas prácticas"
+    },
+    {
+     "ul": [
+      "Da a cada clave solo los permisos que necesita (principio de mínimo privilegio).",
+      "Usa una clave distinta por aplicación y revócala si se sospecha de un uso indebido.",
+      "No pegues claves en correos, chats ni capturas.",
+      "Al editar los permisos de una clave en el panel, la lista se sustituye entera: deja escritos también los permisos que ya tenía."
+     ]
+    },
+    {
+     "aviso": "Un permiso que falta no da error visible hasta que alguien intenta operar: si de pronto una web de banca rechaza a todos sus clientes, revisa primero los permisos de su clave."
+    }
+   ]
+  },
+  "Test del módulo 2": {
+   "peso": 10,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "¿Qué rol consulta una cuenta pero no opera?",
+     "o": [
+      "Titular",
+      "Autorizado",
+      "Lector"
+     ],
+     "ok": 2,
+     "e": "El lector solo consulta."
+    },
+    {
+     "q": "¿Qué permiso se necesita para pagar lo ya asignado?",
+     "o": [
+      "presupuestar",
+      "ejecutar",
+      "lector"
+     ],
+     "ok": 1,
+     "e": "Ejecutar mueve el dinero; presupuestar lo reserva y asigna."
+    },
+    {
+     "q": "¿Por qué conviene separar presupuestar y ejecutar?",
+     "o": [
+      "Para ir más lento",
+      "Para que quien asigna no sea siempre quien paga",
+      "Porque Placeta One lo exige a todos"
+     ],
+     "ok": 1,
+     "e": "Es una medida de control interno."
+    },
+    {
+     "q": "Al editar los permisos de una clave de API en el panel, ¿qué ocurre con la lista?",
+     "o": [
+      "Se añade a la anterior",
+      "Se sustituye entera",
+      "Se mantiene sin cambios"
+     ],
+     "ok": 1,
+     "e": "Hay que dejar escritos también los permisos que ya tenía."
+    },
+    {
+     "q": "Una persona deja un cargo. ¿Qué debe hacerse con sus funciones por cargo?",
+     "o": [
+      "Nada: se conservan",
+      "Retirarlas",
+      "Pasarlas a su cuenta personal"
+     ],
+     "ok": 1,
+     "e": "Las funciones por cargo se pierden con el nombramiento: revisa los permisos."
+    }
+   ]
+  },
+  "Operaciones: confirmar, rechazar y revisar": {
+   "bloques": [
+    {
+     "p": "Toda operación pasa por Placeta One, que comprueba saldo, límites, permisos y reglas del producto. Si algo no encaja, la operación se rechaza y se muestra el motivo."
+    },
+    {
+     "diagrama": {
+      "tipo": "flujo",
+      "titulo": "De la petición al resultado",
+      "alt": "Se pide la operación, se confirma, Placeta One valida saldo, límites y permisos y la acepta o la rechaza.",
+      "nodos": [
+       "Petición",
+       "Confirmación de la persona",
+       "Validación en Placeta One",
+       "Aceptada o rechazada"
+      ]
+     }
+    },
+    {
+     "h": "Qué hacer ante un rechazo"
+    },
+    {
+     "ol": [
+      "Lee el mensaje completo: describe la causa.",
+      "Comprueba saldo, límites y permisos de quien opera.",
+      "Revisa que la cuenta de destino sea la correcta.",
+      "No repitas la operación una y otra vez: puede duplicarse un pago.",
+      "Si no lo resuelves, escala al equipo de Placeta One con el mensaje exacto, sin claves."
+     ]
+    },
+    {
+     "aviso": "Antes de reintentar un pago, consulta los movimientos: un reintento pensado para corregir un fallo puede convertirse en un pago doble."
+    }
+   ]
+  },
+  "Seguridad: sesiones, claves y datos": {
+   "bloques": [
+    {
+     "ul": [
+      "Se entra únicamente con PlacetaID.",
+      "Controla las sesiones abiertas y ciérralas en equipos compartidos.",
+      "No compartas claves de acceso ni las escribas en documentos.",
+      "Cada contrato o autorización firmada se guarda con su huella y no se puede modificar ni borrar.",
+      "Trabaja con la mínima exposición de datos: comparte solo lo imprescindible."
+     ]
+    },
+    {
+     "aviso": "En un equipo compartido, cierra la sesión siempre. La información de otra persona nunca debe quedar visible para quien use el equipo después."
+    }
+   ]
+  },
+  "Auditoría: dejar rastro de lo que se hace": {
+   "bloques": [
+    {
+     "p": "La auditoría registra quién hizo qué y cuándo. Para que sirva, quien opera debe hacerlo siempre con su propia identidad."
+    },
+    {
+     "ul": [
+      "Usa tu cuenta y tu permiso, no los de otra persona.",
+      "Escribe referencias claras en pagos y asignaciones.",
+      "Guarda los justificantes y las autorizaciones firmadas.",
+      "Si una aplicación opera en nombre de varias personas, comprueba que conserve el registro de quién pulsó cada botón."
+     ]
+    }
+   ]
+  },
+  "Test del módulo 3": {
+   "peso": 10,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "Una operación es rechazada. ¿Qué haces primero?",
+     "o": [
+      "Repetirla varias veces",
+      "Leer el motivo que muestra Placeta One",
+      "Pedir la clave a otra persona"
+     ],
+     "ok": 1,
+     "e": "El mensaje describe la causa."
+    },
+    {
+     "q": "¿Por qué no se debe repetir un pago sin comprobar los movimientos?",
+     "o": [
+      "Porque se bloquea la cuenta",
+      "Porque puede duplicarse",
+      "Porque cambia el DIP"
+     ],
+     "ok": 1,
+     "e": "Un reintento sin comprobar puede ser un pago doble."
+    },
+    {
+     "q": "Terminas de trabajar en un equipo compartido. ¿Qué haces?",
+     "o": [
+      "Dejar la sesión abierta",
+      "Cerrar la sesión",
+      "Guardar la clave en el navegador"
+     ],
+     "ok": 1,
+     "e": "Cierra siempre la sesión."
+    },
+    {
+     "q": "¿Qué requisito hace útil la auditoría?",
+     "o": [
+      "Operar siempre con tu propia identidad",
+      "Compartir una cuenta común",
+      "Borrar el historial cada semana"
+     ],
+     "ok": 0,
+     "e": "Si todos operan con la misma cuenta no se sabe quién hizo qué."
+    },
+    {
+     "q": "Al pedir ayuda por un error, ¿qué debes enviar?",
+     "o": [
+      "El mensaje exacto, sin claves",
+      "Tu clave de acceso",
+      "Una captura con todos los datos"
+     ],
+     "ok": 0,
+     "e": "El mensaje exacto ayuda; las claves nunca se comparten."
+    }
+   ]
+  },
+  "Fondos y PostBecas": {
+   "bloques": [
+    {
+     "p": "Una administración puede crear fondos para pagar becas. Un fondo reserva una dotación en la cuenta de la administración y paga a los beneficiarios que se inscriban en él."
+    },
+    {
+     "ol": [
+      "Crear el fondo: la dotación queda reservada en la cuenta de la administración.",
+      "Inscribir a la persona beneficiaria con su DIP y su cuenta.",
+      "Asignar el importe de la beca.",
+      "Pagar: se emite lo asignado, según la forma de pago del fondo."
+     ]
+    },
+    {
+     "h": "Forma de pago del fondo"
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Forma",
+       "Qué ocurre"
+      ],
+      "filas": [
+       [
+        "manual",
+        "Hay que emitir a mano."
+       ],
+       [
+        "al asignar",
+        "Placeta One paga en cuanto se asigna la beca y, al activarla, paga también lo pendiente de las personas ya inscritas."
+       ],
+       [
+        "en fecha",
+        "Lo asignado se paga automáticamente el día fijado."
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Caducidad y cierre"
+    },
+    {
+     "p": "La caducidad es opcional y marca el último día de validez. Después no se inscribe, amplía ni emite; el fondo se cierra y se libera lo no emitido. El cierre manual hace lo mismo y no se puede reabrir."
+    },
+    {
+     "aviso": "El pago automático actúa en nombre de quien lo autorizó. Antes de activarlo, comprueba el importe pendiente y que quien lo autoriza tenga permiso de ejecutar."
+    }
+   ]
+  },
+  "Bonos y subvenciones": {
+   "bloques": [
+    {
+     "p": "Un bono es una ayuda que la entidad publica y que la gente solicita desde la web del banco."
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Campo al publicar",
+       "Qué decide"
+      ],
+      "filas": [
+       [
+        "Entidad que paga",
+        "Quién financia el bono."
+       ],
+       [
+        "Importe por persona",
+        "Cuánto cobra cada solicitante."
+       ],
+       [
+        "Presupuesto",
+        "Total reservado: marca cuántas personas pueden cobrar."
+       ],
+       [
+        "Plazo",
+        "Desde cuándo y hasta cuándo se puede solicitar."
+       ],
+       [
+        "Aprobación",
+        "Automática (se cobra al pedirlo) o manual."
+       ],
+       [
+        "Quién puede pedirlo",
+        "Todos, o solo clientes nuevos desde una fecha."
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Reglas que se aplican"
+    },
+    {
+     "ul": [
+      "Un bono por persona (DIP); si se rechaza, no puede volver a pedirlo.",
+      "Solo lo ven los clientes del mismo banco que la entidad que paga.",
+      "Se cobra en una cuenta personal o junior propia; las cuentas Placeta Joven no pueden.",
+      "Al cerrar el bono se libera lo no pagado."
+     ]
+    },
+    {
+     "aviso": "En un bono «de bienvenida», la fecha de cliente nuevo se cuenta desde que la cuenta se creó en este sistema: pon una fecha posterior a cualquier migración de cuentas o se cobrará como cliente nuevo a quien no lo es."
+    },
+    {
+     "p": "Las subvenciones siguen la misma lógica (convocatoria, solicitud, resolución y pago) y se administran desde el mismo panel, con los permisos correspondientes."
+    }
+   ]
+  },
+  "Dotar, ampliar y cerrar con control": {
+   "bloques": [
+    {
+     "h": "Lista de comprobación antes de dotar un fondo o un bono"
+    },
+    {
+     "ol": [
+      "¿Está aprobado el gasto por quien corresponde?",
+      "¿Hay saldo suficiente en la cuenta de la administración?",
+      "¿Tiene fecha de caducidad o de cierre?",
+      "¿Quién presupuesta y quién ejecuta?",
+      "¿Qué pasa con lo que no se use?"
+     ]
+    },
+    {
+     "h": "Informes"
+    },
+    {
+     "p": "La administración dispone de informes mensuales y las personas beneficiarias pueden pedir información de lo asignado, pagado, pendiente y reclamado. Responde dentro del plazo y guarda copia de lo entregado."
+    }
+   ]
+  },
+  "Test del módulo 4": {
+   "peso": 10,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "¿Qué ocurre con la dotación al crear un fondo?",
+     "o": [
+      "Se gasta al instante",
+      "Queda reservada en la cuenta de la administración",
+      "Se transfiere al beneficiario"
+     ],
+     "ok": 1,
+     "e": "La dotación queda reservada."
+    },
+    {
+     "q": "Un fondo con pago «al asignar» paga…",
+     "o": [
+      "Cuando se emite a mano",
+      "En cuanto se asigna la beca",
+      "Al cerrar el fondo"
+     ],
+     "ok": 1,
+     "e": "Placeta One paga al asignar."
+    },
+    {
+     "q": "¿Qué ocurre al cerrar un fondo?",
+     "o": [
+      "Se reabre mañana",
+      "Se libera lo no emitido",
+      "Se duplica la dotación"
+     ],
+     "ok": 1,
+     "e": "El cierre libera lo no emitido y no se reabre."
+    },
+    {
+     "q": "¿Cuántos bonos puede cobrar una misma persona (DIP)?",
+     "o": [
+      "Uno",
+      "Todos los que quiera",
+      "Dos"
+     ],
+     "ok": 0,
+     "e": "Un bono por persona."
+    },
+    {
+     "q": "¿Qué cuentas no pueden cobrar un bono según las reglas del curso?",
+     "o": [
+      "Personal",
+      "Junior",
+      "Placeta Joven"
+     ],
+     "ok": 2,
+     "e": "Las cuentas Placeta Joven no pueden cobrarlo."
+    },
+    {
+     "q": "En un bono «de bienvenida», ¿qué fecha hay que vigilar?",
+     "o": [
+      "La del plazo de solicitud",
+      "La de creación de la cuenta en el sistema",
+      "La del cierre del bono"
+     ],
+     "ok": 1,
+     "e": "Las cuentas migradas cuentan con la fecha en que se crearon en el sistema."
+    }
+   ]
+  },
+  "Nóminas, presupuestos y organigrama": {
+   "bloques": [
+    {
+     "p": "Las entidades con cuenta de empresa o institucional pueden organizar desde Placeta One sus nóminas, sus presupuestos y su organigrama."
+    },
+    {
+     "ul": [
+      "Nóminas: se pagan a partir de lo configurado para cada puesto; revisa importes y cuentas antes de ejecutar.",
+      "Presupuestos: se planifican por partidas y se contrastan con lo gastado.",
+      "Organigrama: los puestos y los nombramientos vigentes dan las funciones «por cargo»."
+     ]
+    },
+    {
+     "aviso": "Cada impuesto, comisión o retención aplicable es el que fija Placeta One: no los calcules por tu cuenta ni pongas cifras de memoria."
+    }
+   ]
+  },
+  "Contratos, documentos y privacidad": {
+   "bloques": [
+    {
+     "ul": [
+      "Los contratos y autorizaciones se leen y firman desde la banca.",
+      "Se guarda una copia con su huella, que impide modificarlos.",
+      "Cada persona puede descargar una copia de sus datos.",
+      "Comparte solo lo necesario y solo con quien corresponda."
+     ]
+    },
+    {
+     "p": "Los textos de las cláusulas de contratos y los textos legales de las aplicaciones son plantillas pendientes de revisión jurídica: no los presentes como definitivos."
+    }
+   ]
+  },
+  "Casos prácticos de la administración": {
+   "bloques": [
+    {
+     "p": "Casos ficticios para pensar cómo se aplicarían las reglas del curso. Los nombres, importes y fechas son inventados."
+    },
+    {
+     "h": "Caso 1 · La beca que no llega"
+    },
+    {
+     "p": "Una persona beneficiaria completó el curso y no ha cobrado. ¿Qué compruebas? Que el fondo esté activo y no haya caducado, que tenga DIP y cuenta elegida, que haya saldo en el fondo y que quien autoriza tenga permiso de ejecutar. Si todo está bien, mira el mensaje de Placeta One."
+    },
+    {
+     "h": "Caso 2 · El bono duplicado"
+    },
+    {
+     "p": "Dos personas piden el mismo bono con el mismo DIP. Un bono por persona: la segunda solicitud se rechaza."
+    },
+    {
+     "h": "Caso 3 · La clave que deja de funcionar"
+    },
+    {
+     "p": "Tras editar los permisos de una clave en el panel, una web de banca deja de dejar entrar a sus clientes. Se sustituyó la lista entera y faltan permisos: vuelve a añadirlos todos."
+    }
+   ]
+  },
+  "Test del módulo 5": {
+   "peso": 10,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "¿Quién fija impuestos y comisiones aplicables?",
+     "o": [
+      "Cada persona usuaria",
+      "Placeta One",
+      "La web de banca"
+     ],
+     "ok": 1,
+     "e": "Son los de Placeta One."
+    },
+    {
+     "q": "¿Qué impide modificar un contrato firmado?",
+     "o": [
+      "Su huella guardada",
+      "Que esté en papel",
+      "Un permiso del lector"
+     ],
+     "ok": 0,
+     "e": "Se guarda con su huella."
+    },
+    {
+     "q": "Una beca no llega a la persona. ¿Qué compruebas primero?",
+     "o": [
+      "Su edad",
+      "El fondo, el DIP, la cuenta y el permiso",
+      "El color de la web"
+     ],
+     "ok": 1,
+     "e": "Fondo activo, DIP, cuenta elegida y permiso de ejecutar."
+    },
+    {
+     "q": "¿Qué son los textos de cláusulas de contratos de las aplicaciones?",
+     "o": [
+      "Definitivos",
+      "Plantillas pendientes de revisión jurídica",
+      "Obligatorios para toda entidad"
+     ],
+     "ok": 1,
+     "e": "Se indican como plantillas en revisión."
+    },
+    {
+     "q": "Una clave de API deja de funcionar tras editar sus permisos. ¿Qué haces?",
+     "o": [
+      "Reinstalar la aplicación",
+      "Volver a añadir todos los permisos necesarios",
+      "Cambiar el DIP"
+     ],
+     "ok": 1,
+     "e": "Al guardar se sustituye la lista entera."
+    }
+   ]
+  },
+  "Fuentes, créditos y avisos": {
+   "bloques": [
+    {
+     "h": "Autoría y estado"
+    },
+    {
+     "p": "Contenido elaborado por el Departamento de Educación de Grupo de La Placeta (PlacetaEDU) a partir de la documentación interna de Placeta One y del Código Normativo Interno. Es un borrador didáctico: antes de publicarse lo revisa quien responda de Placeta One."
+    },
+    {
+     "p": "Los casos, personas, importes y fechas de los ejercicios son ficticios. Las reglas pueden cambiar: ante cualquier duda, prevalece lo que Placeta One decida y publique."
+    },
+    {
+     "aviso": "Este curso es solo para formación interna de la administración. No contiene claves, DIP reales ni datos de personas."
+    }
+   ]
+  }
+ },
+ "examen": {
+  "titulo": "Examen final",
+  "minutos": 30,
+  "cuantas": 20,
+  "intentos": 2,
+  "peso": 50,
+  "minimo": 50,
+  "preguntas": [
+   {
+    "q": "¿Quién decide las reglas de las cuentas, los saldos y los permisos?",
+    "o": [
+     "La web de banca",
+     "Placeta One",
+     "La persona usuaria"
+    ],
+    "ok": 1,
+    "e": "La banca muestra y ejecuta lo que decide Placeta One."
+   },
+   {
+    "q": "Si el texto de una banca y el de Placeta One discrepan, prevalece…",
+    "o": [
+     "El de la banca",
+     "El de Placeta One",
+     "El más corto"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "¿Qué es un CIP?",
+    "o": [
+     "Un código de pago",
+     "El identificador de una entidad",
+     "Una contraseña"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "¿Qué dato identifica a la persona que autoriza una operación?",
+    "o": [
+     "Su DIP",
+     "El CIP",
+     "Su correo"
+    ],
+    "ok": 0,
+    "e": ""
+   },
+   {
+    "q": "¿Qué son los Placetas?",
+    "o": [
+     "Dinero real",
+     "Una unidad de cuenta ficticia",
+     "Una tarjeta"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "¿Qué rol solo puede consultar una cuenta?",
+    "o": [
+     "Autorizado",
+     "Cotitular",
+     "Lector"
+    ],
+    "ok": 2,
+    "e": ""
+   },
+   {
+    "q": "¿Qué permiso reserva y asigna dinero?",
+    "o": [
+     "ejecutar",
+     "presupuestar",
+     "leer"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "¿Qué permiso emite o paga lo asignado?",
+    "o": [
+     "ejecutar",
+     "presupuestar",
+     "lector"
+    ],
+    "ok": 0,
+    "e": ""
+   },
+   {
+    "q": "¿Qué principio se aplica a los permisos de una clave de API?",
+    "o": [
+     "Los máximos posibles",
+     "Los mínimos necesarios",
+     "Todos por defecto"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "Una persona deja un cargo. Sus funciones por cargo…",
+    "o": [
+     "Se conservan siempre",
+     "Dejan de corresponderle",
+     "Pasan a su cuenta personal"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "Una operación es rechazada. Lo primero es…",
+    "o": [
+     "Repetirla varias veces",
+     "Leer el motivo",
+     "Cambiar de cuenta"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "Antes de reintentar un pago conviene…",
+    "o": [
+     "Consultar los movimientos",
+     "Pedir otra clave",
+     "Cerrar la cuenta"
+    ],
+    "ok": 0,
+    "e": ""
+   },
+   {
+    "q": "¿Qué haces al terminar en un equipo compartido?",
+    "o": [
+     "Dejar la sesión abierta",
+     "Cerrar la sesión",
+     "Guardar la clave"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "Para que la auditoría sirva, cada persona debe…",
+    "o": [
+     "Usar su propia identidad",
+     "Compartir una cuenta",
+     "Borrar el historial"
+    ],
+    "ok": 0,
+    "e": ""
+   },
+   {
+    "q": "Al crear un fondo, la dotación…",
+    "o": [
+     "Se paga ya",
+     "Queda reservada",
+     "Se pierde"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "Un fondo con pago «al asignar» paga…",
+    "o": [
+     "Al cerrar",
+     "En cuanto se asigna la beca",
+     "Cuando se pida a mano"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "Al cerrar un fondo…",
+    "o": [
+     "Se reabre",
+     "Se libera lo no emitido",
+     "Se duplica"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "Un bono por persona significa…",
+    "o": [
+     "Uno por DIP",
+     "Uno por cuenta",
+     "Ilimitados"
+    ],
+    "ok": 0,
+    "e": ""
+   },
+   {
+    "q": "¿Qué cuentas no pueden cobrar un bono según el curso?",
+    "o": [
+     "Personal",
+     "Junior",
+     "Placeta Joven"
+    ],
+    "ok": 2,
+    "e": ""
+   },
+   {
+    "q": "En un bono de bienvenida hay que vigilar…",
+    "o": [
+     "La fecha de creación de la cuenta en el sistema",
+     "El color de la tarjeta",
+     "El número de tarjetas"
+    ],
+    "ok": 0,
+    "e": ""
+   },
+   {
+    "q": "Los impuestos aplicables los fija…",
+    "o": [
+     "Quien opera",
+     "Placeta One",
+     "La web de banca"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "Los contratos firmados se guardan…",
+    "o": [
+     "Sin huella",
+     "Con huella y sin poder modificarse",
+     "Solo en papel"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "Los textos de cláusulas de contratos son…",
+    "o": [
+     "Definitivos",
+     "Plantillas pendientes de revisión jurídica",
+     "Opcionales"
+    ],
+    "ok": 1,
+    "e": ""
+   },
+   {
+    "q": "Si tras editar los permisos de una clave nadie entra en la banca…",
+    "o": [
+     "Se añaden de nuevo los permisos necesarios",
+     "Se cambia el DIP",
+     "Se reinstala la aplicación"
+    ],
+    "ok": 0,
+    "e": ""
+   }
+  ]
+ }
+}

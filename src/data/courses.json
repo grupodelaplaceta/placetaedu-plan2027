@@ -261,6 +261,140 @@
   ]
  },
  {
+  "slug": "placeta-one-administracion",
+  "codigo": "ONE-01",
+  "title": "Placeta One para la administración",
+  "modality": "convenio",
+  "tipo": "curso",
+  "hours": 8,
+  "featured": false,
+  "glyph": "briefcase",
+  "tone": "a",
+  "audience": "public",
+  "level": "Básico",
+  "min": 60,
+  "progress": "percent",
+  "exam": true,
+  "interno": true,
+  "summary": "Formación para el personal de la administración: cuentas, permisos, operaciones, fondos, becas y bonos en Placeta One. Solo con código de inscripción.",
+  "description": "Curso interno para el personal de la administración del Grupo de La Placeta que trabaja con Placeta One: quién decide qué, identificadores (PlacetaID, DIP y CIP), cuentas y permisos, operaciones y seguridad, fondos y PostBecas, bonos y subvenciones, nóminas y documentos. Cinco módulos con tests y un examen final de 20 preguntas. La inscripción es solo con el código que te da tu instructor o la administración.",
+  "objectives": [
+   "Explicar qué decide Placeta One y qué muestra cada banca",
+   "Distinguir PlacetaID, DIP y CIP y usarlos bien",
+   "Conceder permisos con criterio y proteger las claves de API",
+   "Operar con seguridad y dejar rastro en la auditoría",
+   "Crear y controlar fondos, becas y bonos"
+  ],
+  "requirements": "Pertenecer a la administración del Grupo de La Placeta y tener el código de inscripción que te dé tu instructor o la administración.",
+  "modules": [
+   {
+    "title": "Placeta One y su entorno",
+    "units": [
+     {
+      "title": "Qué es Placeta One",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Quién es quién: PlacetaID, DIP y CIP",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Test del módulo 1",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Personas, cuentas y permisos",
+    "units": [
+     {
+      "title": "Cuentas y roles",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Permisos y funciones por cargo",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Claves de API y permisos mínimos",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Test del módulo 2",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Operaciones y seguridad",
+    "units": [
+     {
+      "title": "Operaciones: confirmar, rechazar y revisar",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Seguridad: sesiones, claves y datos",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Auditoría: dejar rastro de lo que se hace",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Test del módulo 3",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Fondos, becas, bonos y subvenciones",
+    "units": [
+     {
+      "title": "Fondos y PostBecas",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Bonos y subvenciones",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Dotar, ampliar y cerrar con control",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Test del módulo 4",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Nóminas, documentos y casos",
+    "units": [
+     {
+      "title": "Nóminas, presupuestos y organigrama",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Contratos, documentos y privacidad",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Casos prácticos de la administración",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Test del módulo 5",
+      "kind": "Cuestionario"
+     },
+     {
+      "title": "Fuentes, créditos y avisos",
+      "kind": "Teoría"
+     }
+    ]
+   }
+  ]
+ },
+ {
   "slug": "fundamentos-de-redes",
   "title": "Fundamentos de redes",
   "modality": "cisco",

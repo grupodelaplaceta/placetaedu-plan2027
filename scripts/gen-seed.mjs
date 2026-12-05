@@ -1,5 +1,5 @@
 // Genera supabase/seed.sql a partir de src/data/courses.json (los cursos de la plataforma, sin propietario).
-// Estado al crearlos: retirado -> archivado; con convocatorias -> borrador (es el curso base: se publican sus convocatorias,
+// Estado al crearlos: retirado -> archivado; con convocatorias o interno -> borrador (convocatorias: es el curso base, se publican las convocatorias; interno: lo publica administracion tras revisarlo,
 // ver gen-contenidos.mjs); el resto, publicado. Al volver a aplicar la semilla no se cambia el estado que haya puesto administracion.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const q = (s) => `'${String(s).replace(/'/g, "''")}'`;
 const j = (o) => `${q(JSON.stringify(o))}::jsonb`;
-export const estado = (c) => c.retirado ? 'archived' : c.convocatorias?.length ? 'draft' : 'published';
+export const estado = (c) => c.retirado ? 'archived' : c.convocatorias?.length || c.interno ? 'draft' : 'published';
 export function seedSql(courses) {
   const filas = courses.map((c) => `(${[q(c.slug), q(c.title), q(c.summary), q(c.description), `${q(c.modality)}::public.course_modality`, `${q(estado(c))}::public.publish_status`, c.hours,
     `${q(c.audience)}::public.course_audience`, q(c.tone), q(c.glyph), j(c.objectives), j(c.modules), c.min, q(c.progress), c.tipo ? q(c.tipo) : 'null', c.postbeca ?? 'null'].join(', ')})`);
