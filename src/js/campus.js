@@ -149,6 +149,16 @@ const VISTAS = {
           : boton('Apuntarme', async () => { await client.rpc('enroll_open_course', { cid: c.id }); liquida(); location.hash = `curso/${c.id}`; }, 'btn main sm')));
     }
     caja.append(rejilla);
+    // Cursos por convenio (por ejemplo, formacion de la administracion): se ven aqui, pero solo se entra con codigo de inscripcion.
+    const convenio = cursos.filter((c) => c.modality === 'convenio' && c.convocatoria);
+    if (convenio.length) {
+      const rc = el('div', { class: 'rejilla' });
+      for (const c of convenio) {
+        const datos = [`${c.hours} h orientativas`, c.max_seats ? `${c.max_seats} plazas` : '', c.postbeca_prevista && vinculado ? `PostBeca de hasta ${Number(c.postbeca_prevista)} Pz` : ''].filter(Boolean).join(' · ');
+        rc.append(tarjeta(c, p(c.summary), p(datos, 'mut'), mios.has(c.id) ? enlace('Entrar', `#curso/${c.id}`) : p('Solo con código de inscripción: escríbelo arriba.', 'chip')));
+      }
+      caja.append(el('h2', { class: 'h2c', text: 'Cursos con código de inscripción' }), rc);
+    }
     if (!vinculado && abiertos.some((c) => becas.get(c.id) || c.postbeca_prevista)) caja.append(invitaPlacetas());
     if (!abiertos.length) caja.append(p('Ahora mismo no hay cursos abiertos.'));
   },
