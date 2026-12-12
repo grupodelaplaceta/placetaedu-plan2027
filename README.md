@@ -45,6 +45,8 @@ Solo nombres, en `.env.example`: `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KE
 `src/` sitio (páginas, `legal/`, `partials/`, `css/`, `fonts/`, `img/`, `data/courses.json`) · `scripts/` build y lint · `tests/` · `supabase/migrations/` · `docs/` · `.github/`.
 
 ## Integraciones
+API pública de cursos y componente `<placeta-cursos>`: ver [docs/API.md](docs/API.md).
+
 Google y PlacetaID (acceso), Cisco Networking Academy (matrícula y certificados Cisco), proveedor de pagos por definir. Detalle en `docs/ARCHITECTURE.md`.
 
 ## Documentación

@@ -1,0 +1,12 @@
+[
+  {
+    "id": "placeta-joven",
+    "nombre": "Exclusiva Placeta Joven",
+    "descripcion": "Cursos reservados a los miembros de Placeta Joven."
+  },
+  {
+    "id": "administracion",
+    "nombre": "Formaciones Administración del Grupo de La Placeta",
+    "descripcion": "Formaciones organizadas por la Administración del Grupo de La Placeta."
+  }
+]

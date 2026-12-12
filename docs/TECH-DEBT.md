@@ -18,3 +18,4 @@
 | TECH-012 | Exponer la API que Placeta Joven espera de PlacetaEDU (`GET /pathways`; PlacetaEDU es la fuente de verdad de cursos, actividades, progreso y certificados). | Media | Art. 13 |
 | TECH-013 | Recompensas en Pz y becas sobre la matrícula: dependen de Banco de La Placeta y RSP. Al activarlas, reevaluar a nivel 3 (ADR 0002). | Alta | Art. 6 |
 | TECH-014 | Alinear los textos legales con los vigentes del Grupo (servidos desde el BOLP). Ver `docs/LEGAL-SOURCES.md`. | Alta (bloquea publicar) | Art. 26 |
+| TECH-013 | Asignar cada curso a su modalidad en `src/data/courses.json` (campo `programa`). Hoy todos figuran como `administracion`; Placeta Joven espera confirmación del responsable. | Media | API pública |

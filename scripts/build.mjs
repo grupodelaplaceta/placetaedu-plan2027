@@ -4,6 +4,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { glyph } from './covers.mjs';
 import { certificadoPdf } from './pdf.mjs';
+import { buildApi } from './api.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'src'), DIST = join(ROOT, 'dist');
@@ -87,6 +88,7 @@ export function build() {
     html = html.split('{{root}}').join(root);
     writeFileSync(join(DIST, file), html);
   }
+  buildApi(DIST, courses);
   return pages.map(([f]) => f);
 }
 

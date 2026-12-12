@@ -7,7 +7,8 @@
     "hours": 40,
     "featured": true,
     "glyph": "network",
-    "tone": "c"
+    "tone": "c",
+    "programa": "administracion"
   },
   {
     "slug": "ciberseguridad-esencial",
@@ -17,7 +18,8 @@
     "hours": 30,
     "featured": true,
     "glyph": "shield",
-    "tone": "c"
+    "tone": "c",
+    "programa": "administracion"
   },
   {
     "slug": "python-esencial",
@@ -27,7 +29,8 @@
     "hours": 35,
     "featured": false,
     "glyph": "code",
-    "tone": "c"
+    "tone": "c",
+    "programa": "administracion"
   },
   {
     "slug": "primeros-pasos-con-ia",
@@ -37,7 +40,8 @@
     "hours": 8,
     "featured": true,
     "glyph": "spark",
-    "tone": "a"
+    "tone": "a",
+    "programa": "administracion"
   },
   {
     "slug": "ofimatica-para-el-dia-a-dia",
@@ -47,7 +51,8 @@
     "hours": 12,
     "featured": false,
     "glyph": "doc",
-    "tone": "b"
+    "tone": "b",
+    "programa": "administracion"
   },
   {
     "slug": "seguridad-digital-basica",
@@ -57,7 +62,8 @@
     "hours": 6,
     "featured": false,
     "glyph": "lock",
-    "tone": "d"
+    "tone": "d",
+    "programa": "administracion"
   },
   {
     "slug": "introduccion-a-la-programacion",
@@ -67,7 +73,8 @@
     "hours": 30,
     "featured": false,
     "glyph": "code",
-    "tone": "b"
+    "tone": "b",
+    "programa": "administracion"
   },
   {
     "slug": "competencia-digital-para-el-empleo",
@@ -77,6 +84,7 @@
     "hours": 20,
     "featured": false,
     "glyph": "person",
-    "tone": "a"
+    "tone": "a",
+    "programa": "administracion"
   }
 ]
