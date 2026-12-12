@@ -1,0 +1,897 @@
+{
+ "curso": "verificar-antes-de-compartir",
+ "unidades": {
+  "Desinformación, bulos y errores": {
+   "bloques": [
+    {
+     "p": "No toda información falsa nace igual. A veces alguien se equivoca; otras, alguien la fabrica a propósito para engañar, ganar clics o provocar miedo. Distinguirlo ayuda a decidir qué hacer."
+    },
+    {
+     "h": "Tres ideas que conviene separar"
+    },
+    {
+     "ul": [
+      "Información errónea: es falsa o inexacta, pero quien la comparte cree que es cierta.",
+      "Desinformación: es falsa y se difunde a propósito para engañar o manipular.",
+      "Información real usada para dañar: datos ciertos sacados de contexto o filtrados para perjudicar a alguien."
+     ]
+    },
+    {
+     "h": "Por qué circula tan deprisa"
+    },
+    {
+     "p": "Lo que provoca rabia, miedo o sorpresa se comparte más y más rápido que lo que deja indiferente. Quien fabrica un bulo lo sabe y lo diseña para que lo reenvíes antes de pensar."
+    },
+    {
+     "h": "Formatos habituales"
+    },
+    {
+     "ul": [
+      "Cadenas de mensajes que piden «reenviar a todos tus contactos».",
+      "Titulares exagerados que el texto de la noticia no confirma.",
+      "Imágenes reales con un pie de foto falso.",
+      "Capturas de pantalla inventadas, que son muy fáciles de fabricar.",
+      "Vídeos recortados que cambian el sentido de lo que se dijo.",
+      "Gráficas con ejes manipulados."
+     ]
+    },
+    {
+     "p": "Todos los casos de este curso son ficticios y no se refieren a personas ni entidades reales."
+    }
+   ]
+  },
+  "Sesgos y emociones que nos engañan": {
+   "bloques": [
+    {
+     "p": "Creer un bulo no es cuestión de inteligencia. Nuestro cerebro usa atajos que funcionan casi siempre y que quien engaña aprovecha."
+    },
+    {
+     "h": "Sesgo de confirmación"
+    },
+    {
+     "p": "Tendemos a creer lo que encaja con lo que ya pensamos y a dudar de lo que no. Por eso conviene comprobar con más cuidado justo lo que nos da la razón."
+    },
+    {
+     "h": "Efecto de repetición"
+    },
+    {
+     "p": "Cuantas más veces vemos algo, más cierto nos parece, aunque sea falso. Que lo comparta mucha gente no es una prueba."
+    },
+    {
+     "h": "Urgencia y falsa autoridad"
+    },
+    {
+     "p": "Frases como «reenvía antes de que lo borren» o «un médico de un hospital importante lo ha confirmado», sin nombre ni enlace, buscan que actúes sin comprobar."
+    },
+    {
+     "h": "Tres preguntas para frenar"
+    },
+    {
+     "ul": [
+      "¿Qué sentimiento me provoca? Si es muy fuerte, frena.",
+      "¿Quién gana si lo creo y lo comparto?",
+      "¿Lo comparto porque es verdad o porque me gustaría que lo fuera?"
+     ]
+    },
+    {
+     "p": "Una regla práctica: antes de compartir, haz una pausa de 30 segundos y pregúntate quién lo dice, qué prueba aporta y qué dicen otras fuentes fiables."
+    }
+   ]
+  },
+  "Test del módulo 1": {
+   "peso": 25,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "Una amiga reenvía de buena fe una receta falsa que «cura» una enfermedad. ¿Qué es?",
+     "o": [
+      "Desinformación: se difunde a propósito",
+      "Publicidad",
+      "Una noticia verdadera",
+      "Información errónea: es falsa, pero ella cree que es cierta"
+     ],
+     "ok": 3,
+     "e": "Es información errónea: falsa, pero compartida sin intención de engañar."
+    },
+    {
+     "q": "Alguien inventa un mensaje falso para cobrar por clics. ¿Qué es?",
+     "o": [
+      "Una opinión",
+      "Un error inocente",
+      "Desinformación",
+      "Información errónea"
+     ],
+     "ok": 2,
+     "e": "Se crea a propósito para engañar u obtener un beneficio: desinformación."
+    },
+    {
+     "q": "¿Por qué los bulos se difunden tan rápido?",
+     "o": [
+      "Porque siempre son verdaderos",
+      "Porque solo los ven pocas personas",
+      "Porque provocan emociones fuertes y se reenvían sin pensar",
+      "Porque los revisan antes de publicarlos"
+     ],
+     "ok": 2,
+     "e": "Rabia, miedo o sorpresa empujan a compartir antes de comprobar."
+    },
+    {
+     "q": "El sesgo de confirmación es la tendencia a…",
+     "o": [
+      "Creer lo que encaja con lo que ya pensamos",
+      "Olvidar lo que leemos",
+      "Comprobar siempre dos fuentes",
+      "Dudar de todo"
+     ],
+     "ok": 0,
+     "e": "Aceptamos con facilidad lo que nos da la razón."
+    },
+    {
+     "q": "«Lo han compartido 50.000 personas.» ¿Qué demuestra eso?",
+     "o": [
+      "Nada sobre si es verdad",
+      "Que es verdad",
+      "Que lo ha comprobado un experto",
+      "Que es oficial"
+     ],
+     "ok": 0,
+     "e": "La popularidad no es una prueba: los bulos también se comparten mucho."
+    },
+    {
+     "q": "Recibes un mensaje alarmante. ¿Qué haces primero?",
+     "o": [
+      "Lo publico en mis redes",
+      "Lo borro sin leerlo",
+      "Lo reenvío por si acaso",
+      "Hago una pausa y compruebo quién lo dice y qué prueba aporta"
+     ],
+     "ok": 3,
+     "e": "La pausa y la comprobación son el primer paso."
+    },
+    {
+     "q": "¿Cuál de estas frases es señal típica de una cadena engañosa?",
+     "o": [
+      "«Fuente: nota oficial con enlace»",
+      "«Más datos en el informe adjunto»",
+      "«Publicado el 3 de mayo por el ayuntamiento»",
+      "«Reenvía a todos tus contactos antes de que lo borren»"
+     ],
+     "ok": 3,
+     "e": "La prisa y la orden de reenviar a todos son señales de alarma."
+    },
+    {
+     "q": "Una foto real aparece con un pie de foto que no le corresponde. ¿Qué ocurre?",
+     "o": [
+      "No tiene importancia",
+      "Sigue siendo una información fiable",
+      "Es siempre una fotografía manipulada con IA",
+      "Una imagen real se usa para engañar al cambiarle el contexto"
+     ],
+     "ok": 3,
+     "e": "Las imágenes reales con un pie falso son uno de los engaños más habituales."
+    }
+   ]
+  },
+  "Lectura lateral y fuentes": {
+   "bloques": [
+    {
+     "p": "Los verificadores profesionales no se quedan leyendo la misma página para decidir si es fiable: abren otras pestañas y miran qué dicen de ella otras fuentes. Se llama lectura lateral."
+    },
+    {
+     "h": "Tres preguntas para empezar"
+    },
+    {
+     "ol": [
+      "¿Quién está detrás? Busca el nombre de la persona o la entidad y qué dicen de ella fuentes independientes.",
+      "¿Qué prueba aporta? Busca datos, documentos o testigos que puedas comprobar, no solo opiniones.",
+      "¿Qué dicen otras fuentes fiables? Si algo es importante y cierto, lo habrán contado más medios o instituciones."
+     ]
+    },
+    {
+     "h": "Fuente primaria y fuente secundaria"
+    },
+    {
+     "p": "La fuente primaria es el origen: el documento, el comunicado, la sentencia o los datos. La secundaria cuenta lo que dice la primaria. Cuanto más cerca llegues del origen, menos riesgo de que algo se haya deformado por el camino."
+    },
+    {
+     "h": "Fecha y contexto"
+    },
+    {
+     "p": "Una noticia real de hace años puede circular como si fuera de hoy. Comprueba la fecha de la publicación original y si el contexto coincide."
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Señal",
+       "Qué indica",
+       "Qué hacer"
+      ],
+      "filas": [
+       [
+        "Sin autor ni fecha",
+        "Poca responsabilidad editorial",
+        "Busca la misma noticia en otras fuentes"
+       ],
+       [
+        "Titular que no coincide con el texto",
+        "Se busca el clic",
+        "Lee el texto entero antes de compartir"
+       ],
+       [
+        "Sin enlaces a datos o documentos",
+        "No se puede comprobar",
+        "Busca la fuente original"
+       ],
+       [
+        "Dirección parecida a la de un medio conocido",
+        "Posible imitación",
+        "Escribe tú la dirección oficial del medio"
+       ]
+      ]
+     }
+    },
+    {
+     "p": "Que una web tenga aspecto profesional no la hace fiable: el diseño de un medio se puede copiar en minutos."
+    },
+    {
+     "p": "Existen organizaciones dedicadas a verificar, como Maldita.es o Newtral en España. Antes de compartir algo viral, mira si ya lo han comprobado."
+    }
+   ]
+  },
+  "Imágenes, vídeos, gráficas y contenido de IA": {
+   "bloques": [
+    {
+     "h": "Imágenes"
+    },
+    {
+     "p": "Con una búsqueda inversa de imágenes (por ejemplo, con Google Lens o TinEye) puedes ver dónde apareció antes una foto. Si es de hace años o de otro lugar, el pie de foto es falso."
+    },
+    {
+     "h": "Vídeos"
+    },
+    {
+     "p": "Un recorte puede cambiar el sentido de lo que se dijo. Busca el vídeo completo, quién lo grabó y cuándo."
+    },
+    {
+     "h": "Gráficas"
+    },
+    {
+     "p": "Mira el eje, las unidades, la fuente y el periodo. Ejemplo ficticio: dos barras parecen una el doble que la otra porque el eje empieza en 98 y no en 0, cuando en realidad la diferencia es de un 2 %."
+    },
+    {
+     "h": "Capturas de pantalla"
+    },
+    {
+     "p": "Son muy fáciles de inventar. Busca la publicación original en la cuenta o el medio que se cita."
+    },
+    {
+     "h": "Contenido creado con IA"
+    },
+    {
+     "p": "Hoy se pueden crear imágenes, voces y vídeos falsos muy realistas. Los fallos clásicos, como manos extrañas o texto ilegible, ya no son fiables. Lo que ayuda es comprobar el contexto: quién lo publicó primero, si otras fuentes lo confirman y si la cuenta es de confianza."
+    },
+    {
+     "p": "Ningún detector de contenido generado con IA es totalmente fiable: úsalo como una pista más, nunca como prueba única."
+    }
+   ]
+  },
+  "Actividad: comprueba estos casos": {
+   "peso": 25,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "Te llega: «Han cerrado el parque por un virus». ¿Qué haces primero?",
+     "o": [
+      "Busco si lo confirma la web o el comunicado oficial de quien gestiona el parque",
+      "Lo reenvío al grupo",
+      "Pregunto en un grupo de desconocidos",
+      "Espero a ver si se repite"
+     ],
+     "ok": 0,
+     "e": "Se contrasta con la fuente primaria u oficial."
+    },
+    {
+     "q": "Una foto viral de una inundación «de hoy» aparece en una búsqueda inversa publicada hace seis años en otra ciudad. ¿Qué concluyes?",
+     "o": [
+      "No se puede concluir nada",
+      "Es seguramente de IA",
+      "Es una foto reutilizada fuera de contexto",
+      "Es de hoy, pero la han reeditado"
+     ],
+     "ok": 2,
+     "e": "Una fecha y un lugar anteriores desmienten el pie de foto."
+    },
+    {
+     "q": "En una gráfica ficticia, el eje vertical empieza en 98 en vez de en 0. ¿Qué efecto tiene?",
+     "o": [
+      "Oculta el título",
+      "Hace que los datos sean más exactos",
+      "Hace parecer enormes unas diferencias pequeñas",
+      "No cambia nada"
+     ],
+     "ok": 2,
+     "e": "Un eje truncado exagera visualmente las diferencias."
+    },
+    {
+     "q": "La web «diario-actualidad.example» copia el diseño de un medio conocido y no tiene autor ni fecha. ¿Qué haces?",
+     "o": [
+      "Confío si tiene muchos anuncios",
+      "La comparto para que otros lo comprueben",
+      "La considero fiable por su diseño",
+      "Escribo yo la dirección oficial del medio y compruebo si la noticia aparece allí"
+     ],
+     "ok": 3,
+     "e": "Las imitaciones se detectan yendo a la dirección oficial."
+    },
+    {
+     "q": "La lectura lateral consiste en…",
+     "o": [
+      "Compartir y esperar comentarios",
+      "Leer la página muy despacio",
+      "Abrir otras pestañas para ver qué dicen otras fuentes sobre esa fuente",
+      "Leer solo el titular"
+     ],
+     "ok": 2,
+     "e": "No se juzga una fuente por lo que dice de sí misma."
+    },
+    {
+     "q": "Ves una captura de pantalla en la que un famoso ficticio dice algo grave. ¿Qué haces?",
+     "o": [
+      "La comparto: parece auténtica",
+      "Busco la publicación original en su cuenta o en un medio fiable",
+      "Le pregunto a mis amigos qué opinan",
+      "La guardo"
+     ],
+     "ok": 1,
+     "e": "Una captura no prueba nada hasta encontrar el original."
+    },
+    {
+     "q": "Un detector de IA marca una imagen como «98 % real». ¿Qué significa?",
+     "o": [
+      "Que es falsa",
+      "Que es seguro que es real",
+      "Que es una pista, pero no una prueba definitiva",
+      "Que ya está verificada"
+     ],
+     "ok": 2,
+     "e": "Ningún detector es totalmente fiable: hay que comprobar también el contexto."
+    },
+    {
+     "q": "Un titular alarmista dice una cosa y el texto dice la contraria. ¿Qué haces?",
+     "o": [
+      "Comparto el titular",
+      "Lo borro y no pienso más",
+      "Comparto el texto sin leerlo",
+      "Leo el texto entero y no comparto por el titular"
+     ],
+     "ok": 3,
+     "e": "El titular no confirma lo que dice la noticia: hay que leerla."
+    }
+   ]
+  },
+  "Qué hacer cuando descubres un bulo": {
+   "bloques": [
+    {
+     "p": "Descubrir que algo es falso es solo el principio. Lo que hagas después decide si el bulo se frena o sigue circulando."
+    },
+    {
+     "h": "Qué hacer"
+    },
+    {
+     "ul": [
+      "No lo reenvíes «por si acaso», ni siquiera para avisar sin explicar.",
+      "Si ya lo compartiste, corrígelo en el mismo sitio y añade el enlace a la comprobación.",
+      "Si es dañino, usa el botón de denuncia de la plataforma.",
+      "Si es una estafa que pide dinero o datos, no respondas y consulta a INCIBE en el 017."
+     ]
+    },
+    {
+     "h": "Cómo corregir sin pelear"
+    },
+    {
+     "ol": [
+      "Si puedes, responde en privado a la persona que lo compartió.",
+      "Aporta el enlace a la comprobación, no solo tu opinión.",
+      "Reconoce que es fácil caer: a todo el mundo le ha pasado."
+     ]
+    },
+    {
+     "h": "Cuándo no compartir aunque sea verdad"
+    },
+    {
+     "p": "No compartas datos privados, imágenes de menores ni acusaciones contra una persona sin pruebas, aunque te parezcan ciertos. Verdadero no significa que se pueda difundir."
+    }
+   ]
+  },
+  "Caso práctico: la cadena del grupo": {
+   "peso": 25,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "Lucía recibe en el grupo de la asociación (ficticia) un mensaje: «¡Alerta! Hay un fraude en los pagos del mercado. Reenvíalo a todos». No cita ninguna fuente. ¿Qué hace primero?",
+     "o": [
+      "Lo reenvía a todos sus contactos",
+      "Lo publica en redes",
+      "Lo borra sin decir nada",
+      "Pregunta a quien lo envió de dónde sale y busca un aviso oficial"
+     ],
+     "ok": 3,
+     "e": "Primero se busca el origen y una fuente fiable."
+    },
+    {
+     "q": "Lucía busca y no encuentra ningún aviso oficial. ¿Qué conclusión es razonable?",
+     "o": [
+      "Es cierto porque nadie lo desmiente",
+      "Es falso con total seguridad",
+      "No está confirmado: no lo reenvía y sigue buscando",
+      "Da igual"
+     ],
+     "ok": 2,
+     "e": "Sin confirmación no se difunde; tampoco se afirma que sea falso sin pruebas."
+    },
+    {
+     "q": "Un compañero responde: «Yo lo compartí ayer». ¿Cómo debería corregirlo Lucía?",
+     "o": [
+      "En privado o con tono amable, con el enlace a la comprobación",
+      "En público, burlándose",
+      "No corregirlo nunca",
+      "Bloqueándolo"
+     ],
+     "ok": 0,
+     "e": "Se corrige sin humillar y con pruebas."
+    },
+    {
+     "q": "Lucía descubre que el mensaje ya lo compartió ella misma. ¿Qué hace?",
+     "o": [
+      "Acusa a quien se lo envió",
+      "Nada, ya pasó",
+      "Lo corrige en el grupo con el enlace a la comprobación",
+      "Borra su mensaje sin avisar"
+     ],
+     "ok": 2,
+     "e": "Corregir en el mismo sitio frena la difusión."
+    },
+    {
+     "q": "El mensaje incluye el nombre de una vecina «sospechosa». ¿Qué debe hacer?",
+     "o": [
+      "Preguntar quién es en la calle",
+      "Compartirlo para proteger a la gente",
+      "No difundirlo: acusar a una persona sin pruebas es dañino",
+      "Subir una foto de la vecina"
+     ],
+     "ok": 2,
+     "e": "No se señala a nadie sin pruebas."
+    },
+    {
+     "q": "Alguien sugiere denunciar el mensaje. ¿Cuándo tiene sentido?",
+     "o": [
+      "Solo si lo han visto muchos",
+      "Nunca",
+      "Solo si es verdad",
+      "Si es dañino o es una estafa, usando la denuncia de la plataforma"
+     ],
+     "ok": 3,
+     "e": "Las plataformas tienen mecanismos de denuncia para contenido dañino."
+    },
+    {
+     "q": "El mensaje pide hacer una transferencia para «proteger los fondos». ¿Qué es?",
+     "o": [
+      "Una noticia",
+      "Un aviso legítimo",
+      "Un trámite de la asociación",
+      "Un posible fraude: no se responde y se consulta a INCIBE (017)"
+     ],
+     "ok": 3,
+     "e": "Pedir dinero con urgencia es una señal de estafa."
+    },
+    {
+     "q": "Lucía quiere evitar que le vuelva a pasar. ¿Qué hábito le ayuda más?",
+     "o": [
+      "Fiarse de lo que más circula",
+      "Compartir solo lo que coincide con su opinión",
+      "Dejar de usar mensajería",
+      "Hacer una pausa de 30 segundos y comprobar quién lo dice y qué prueba aporta"
+     ],
+     "ok": 3,
+     "e": "La pausa y la comprobación son el hábito más eficaz."
+    }
+   ]
+  },
+  "Fuentes, créditos y avisos legales": {
+   "bloques": [
+    {
+     "h": "Autoría"
+    },
+    {
+     "p": "Contenido, ejercicios y corrección automática: Departamento de Educación de Grupo de La Placeta (PlacetaEDU). Borrador didáctico pendiente de revisión pedagógica. Los casos, personas, webs y cifras son ficticios."
+    },
+    {
+     "h": "Fuentes y recursos complementarios"
+    },
+    {
+     "p": "Los recursos externos se enlazan, no se copian: pertenecen a sus titulares y se rigen por sus propias condiciones. Son complementarios y no sustituyen a las actividades evaluables."
+    },
+    {
+     "fuentes": [
+      {
+       "titulo": "Alfabetización mediática e informacional",
+       "autor": "UNESCO",
+       "url": "https://www.unesco.org/en/media-information-literacy"
+      },
+      {
+       "titulo": "Código de principios de la Red Internacional de Verificación de Datos (IFCN)",
+       "autor": "Poynter",
+       "url": "https://ifcncodeofprinciples.poynter.org/"
+      },
+      {
+       "titulo": "Maldita.es",
+       "autor": "Maldita.es",
+       "url": "https://maldita.es"
+      },
+      {
+       "titulo": "Newtral",
+       "autor": "Newtral",
+       "url": "https://www.newtral.es"
+      },
+      {
+       "titulo": "Observatorio Europeo de Medios Digitales (EDMO)",
+       "autor": "Unión Europea",
+       "url": "https://edmo.eu"
+      },
+      {
+       "titulo": "Civic Online Reasoning",
+       "autor": "Stanford Graduate School of Education",
+       "url": "https://cor.inquirygroup.org"
+      }
+     ]
+    },
+    {
+     "h": "Aviso"
+    },
+    {
+     "p": "Este curso enseña a comprobar información, no sustituye el consejo profesional de salud, jurídico o financiero. Los Pz son la unidad de cuenta interna de La Placeta y no son dinero real."
+    }
+   ]
+  }
+ },
+ "examen": {
+  "titulo": "Examen final",
+  "minutos": 15,
+  "cuantas": 10,
+  "intentos": 2,
+  "peso": 25,
+  "minimo": 50,
+  "preguntas": [
+   {
+    "q": "¿Qué es la desinformación?",
+    "o": [
+     "Una noticia antigua",
+     "Cualquier opinión distinta de la mía",
+     "Información falsa difundida a propósito para engañar",
+     "Una errata sin importancia"
+    ],
+    "ok": 2,
+    "e": "Se difunde con intención de engañar o manipular."
+   },
+   {
+    "q": "¿Qué es la información errónea?",
+    "o": [
+     "Información siempre fabricada a propósito",
+     "Una noticia verdadera",
+     "Una broma",
+     "Información falsa compartida por quien cree que es cierta"
+    ],
+    "ok": 3,
+    "e": "No hay intención de engañar, pero es falsa."
+   },
+   {
+    "q": "Un contenido que provoca mucha rabia suele…",
+    "o": [
+     "Compartirse deprisa, por lo que conviene frenar y comprobar",
+     "Ser siempre verdadero",
+     "Ser más fiable",
+     "Estar verificado"
+    ],
+    "ok": 0,
+    "e": "Las emociones fuertes empujan a compartir sin pensar."
+   },
+   {
+    "q": "El efecto de repetición hace que…",
+    "o": [
+     "Comprobemos más",
+     "Dudemos de todo",
+     "Lo repetido nos parezca más cierto",
+     "Olvidemos lo que leemos"
+    ],
+    "ok": 2,
+    "e": "Ver algo muchas veces aumenta su apariencia de verdad."
+   },
+   {
+    "q": "Antes de compartir, la pausa recomendada es de…",
+    "o": [
+     "No hace falta",
+     "30 segundos para comprobar quién lo dice y qué prueba aporta",
+     "Un mes",
+     "Solo si es de un desconocido"
+    ],
+    "ok": 1,
+    "e": "Una pausa corta basta para frenar el impulso."
+   },
+   {
+    "q": "La lectura lateral es…",
+    "o": [
+     "Comparar tamaños de letra",
+     "Leer en el móvil",
+     "Abrir otras pestañas para ver qué dicen otras fuentes sobre la fuente",
+     "Leer solo la barra lateral"
+    ],
+    "ok": 2,
+    "e": "Se juzga la fuente por lo que dicen otras fuentes independientes."
+   },
+   {
+    "q": "Una fuente primaria es…",
+    "o": [
+     "Un resumen de un resumen",
+     "Un titular",
+     "Un comentario en redes",
+     "El documento, comunicado o dato original"
+    ],
+    "ok": 3,
+    "e": "Es el origen de la información."
+   },
+   {
+    "q": "Una noticia real de hace años circula como si fuera de hoy. ¿Qué comprobarías?",
+    "o": [
+     "El tamaño de la foto",
+     "La fecha de la publicación original",
+     "El número de comentarios",
+     "El color de la web"
+    ],
+    "ok": 1,
+    "e": "Fecha y contexto son clave."
+   },
+   {
+    "q": "Una web imita el diseño de un medio conocido. ¿Qué haces?",
+    "o": [
+     "La comparto",
+     "Me fío del logo",
+     "Escribo yo la dirección oficial del medio y compruebo allí",
+     "Cuento los anuncios"
+    ],
+    "ok": 2,
+    "e": "El diseño se copia fácilmente: se comprueba en la dirección oficial."
+   },
+   {
+    "q": "¿Para qué sirve una búsqueda inversa de imágenes?",
+    "o": [
+     "Para mejorar su calidad",
+     "Para saber quién la ha visto",
+     "Para borrarla",
+     "Para ver dónde apareció antes una foto"
+    ],
+    "ok": 3,
+    "e": "Ayuda a detectar fotos reutilizadas."
+   },
+   {
+    "q": "Un vídeo recortado puede…",
+    "o": [
+     "Ser más breve y exacto",
+     "Cambiar el sentido de lo que se dijo",
+     "Ser siempre más fiable",
+     "No afectar al contenido"
+    ],
+    "ok": 1,
+    "e": "Conviene buscar el vídeo completo."
+   },
+   {
+    "q": "Una gráfica con el eje vertical empezando en un valor alto…",
+    "o": [
+     "No cambia nada",
+     "Es más clara",
+     "Es más exacta",
+     "Exagera visualmente las diferencias"
+    ],
+    "ok": 3,
+    "e": "Es un truco habitual de las gráficas engañosas."
+   },
+   {
+    "q": "Una captura de pantalla de una publicación…",
+    "o": [
+     "Siempre es un documento oficial",
+     "No se puede falsificar",
+     "Puede inventarse con facilidad; busca la publicación original",
+     "Es una prueba definitiva"
+    ],
+    "ok": 2,
+    "e": "Se verifica con el original."
+   },
+   {
+    "q": "Los detectores de contenido creado con IA…",
+    "o": [
+     "Siempre aciertan",
+     "Detectan el 100 %",
+     "No son totalmente fiables y son solo una pista",
+     "Son obligatorios"
+    ],
+    "ok": 2,
+    "e": "Se usan con cautela junto con el contexto."
+   },
+   {
+    "q": "Un mensaje dice «reenvía a todos antes de que lo borren». ¿Qué señal es?",
+    "o": [
+     "Una garantía",
+     "Un dato verificado",
+     "Una orden oficial",
+     "Urgencia típica de una cadena engañosa"
+    ],
+    "ok": 3,
+    "e": "La prisa busca que no compruebes."
+   },
+   {
+    "q": "Que 50.000 personas compartan algo demuestra…",
+    "o": [
+     "Nada sobre su veracidad",
+     "Que es oficial",
+     "Que es verdad",
+     "Que es nuevo"
+    ],
+    "ok": 0,
+    "e": "La popularidad no es prueba."
+   },
+   {
+    "q": "Si descubres que compartiste un bulo, lo mejor es…",
+    "o": [
+     "Corregirlo en el mismo sitio con un enlace a la comprobación",
+     "Dejarlo",
+     "Borrarlo sin decir nada",
+     "Culpar a otra persona"
+    ],
+    "ok": 0,
+    "e": "Corregir donde lo compartiste frena la difusión."
+   },
+   {
+    "q": "Para corregir a alguien que compartió un bulo…",
+    "o": [
+     "Bloquéalo siempre",
+     "Aporta la comprobación con tono amable, mejor en privado",
+     "Búrlate en público",
+     "Ignóralo"
+    ],
+    "ok": 1,
+    "e": "Se corrige con pruebas y respeto."
+   },
+   {
+    "q": "Una estafa que pide dinero o datos con urgencia…",
+    "o": [
+     "Es oficial",
+     "No se responde y se puede consultar a INCIBE en el 017",
+     "Se comparte",
+     "Se responde enseguida"
+    ],
+    "ok": 1,
+    "e": "INCIBE atiende consultas de ciberseguridad en el 017."
+   },
+   {
+    "q": "¿Debes compartir una acusación contra una persona sin pruebas aunque te parezca cierta?",
+    "o": [
+     "Sí, si es de noche",
+     "Sí, si me parece verdad",
+     "Sí, si la comparte mucha gente",
+     "No: puede dañarla y no está comprobada"
+    ],
+    "ok": 3,
+    "e": "Verdadero o no, acusar sin pruebas es dañino."
+   },
+   {
+    "q": "¿Qué pregunta ayuda a detectar manipulación?",
+    "o": [
+     "¿Quién gana si lo creo y lo comparto?",
+     "¿Es largo?",
+     "¿Cuántos «me gusta» tiene?",
+     "¿Tiene colores?"
+    ],
+    "ok": 0,
+    "e": "Ver el interés detrás ayuda a evaluar."
+   },
+   {
+    "q": "¿Cuál es una buena señal de fiabilidad?",
+    "o": [
+     "No tiene autor",
+     "Cita datos o documentos que puedes comprobar",
+     "Pide reenviar",
+     "Usa mayúsculas"
+    ],
+    "ok": 1,
+    "e": "Lo comprobable es más fiable que lo opinable."
+   },
+   {
+    "q": "Un titular dice una cosa y el texto, otra. ¿Qué haces?",
+    "o": [
+     "Comento el titular",
+     "Comparto el titular",
+     "Comparto sin leer",
+     "Leo el texto y no comparto por el titular"
+    ],
+    "ok": 3,
+    "e": "El titular puede ser un cebo."
+   },
+   {
+    "q": "¿Qué es el sesgo de confirmación?",
+    "o": [
+     "Olvidar noticias",
+     "Creer con facilidad lo que encaja con lo que ya pensamos",
+     "Confiar en desconocidos",
+     "Dudar siempre"
+    ],
+    "ok": 1,
+    "e": "Por eso hay que comprobar más lo que nos da la razón."
+   },
+   {
+    "q": "Los verificadores como Maldita.es o Newtral sirven para…",
+    "o": [
+     "Cobrar a quien comparte",
+     "Comprobar si algo viral ya está verificado",
+     "Crear bulos",
+     "Borrar publicaciones"
+    ],
+    "ok": 1,
+    "e": "Son una consulta útil antes de compartir."
+   },
+   {
+    "q": "En un grupo de la asociación llega una alerta sin fuente. Lo primero es…",
+    "o": [
+     "Publicar una foto",
+     "Reenviarla",
+     "Ignorar a todos",
+     "Preguntar de dónde sale y buscar un aviso oficial"
+    ],
+    "ok": 3,
+    "e": "Se busca el origen."
+   },
+   {
+    "q": "¿Cuándo no se debe compartir algo aunque sea verdad?",
+    "o": [
+     "Si son datos privados o imágenes de menores",
+     "Si es de otro país",
+     "Si es de ayer",
+     "Si es corto"
+    ],
+    "ok": 0,
+    "e": "Verdadero no significa que se pueda difundir."
+   },
+   {
+    "q": "Las voces y vídeos generados con IA…",
+    "o": [
+     "Pueden ser muy realistas: se comprueba el contexto y la fuente",
+     "Se reconocen siempre por las manos",
+     "No existen",
+     "Son siempre legales y fiables"
+    ],
+    "ok": 0,
+    "e": "Los fallos clásicos ya no son fiables."
+   },
+   {
+    "q": "Ante un dato de salud urgente sin fuente, lo mejor es…",
+    "o": [
+     "Aplicarlo ya",
+     "Reenviarlo a familiares",
+     "Publicarlo",
+     "No difundirlo y contrastarlo con fuentes sanitarias oficiales"
+    ],
+    "ok": 3,
+    "e": "En salud, solo fuentes oficiales y fiables."
+   },
+   {
+    "q": "¿Qué hábito reduce más el riesgo de compartir un bulo?",
+    "o": [
+     "Compartir lo que más circula",
+     "Pausar y comprobar antes de compartir",
+     "Seguir solo a quien opina como yo",
+     "Responder rápido"
+    ],
+    "ok": 1,
+    "e": "La pausa y la comprobación son el hábito más eficaz."
+   }
+  ]
+ }
+}

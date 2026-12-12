@@ -1,0 +1,918 @@
+{
+ "curso": "ia-generativa-pedir-bien-revisar-mejor",
+ "unidades": {
+  "Qué es y cómo funciona la IA generativa": {
+   "bloques": [
+    {
+     "p": "Un asistente de IA generativa produce textos, imágenes u otros contenidos a partir de lo que le pides. Para usarlo bien conviene entender, sin tecnicismos, qué hace por dentro."
+    },
+    {
+     "h": "Predice, no consulta"
+    },
+    {
+     "p": "Un modelo de lenguaje se entrena con enormes cantidades de texto y aprende qué palabras suelen seguir a otras. Al responder, construye una respuesta que suena coherente. No es un buscador ni una enciclopedia: no «sabe» si lo que escribe es verdad."
+    },
+    {
+     "h": "Qué hace bien"
+    },
+    {
+     "ul": [
+      "Resumir, reformular y cambiar el tono de un texto.",
+      "Proponer ideas, esquemas y borradores.",
+      "Explicar un tema de varias maneras y con ejemplos.",
+      "Ayudar a ordenar tareas o preparar preguntas."
+     ]
+    },
+    {
+     "h": "Dónde falla"
+    },
+    {
+     "ul": [
+      "Inventa datos, citas, enlaces y referencias con mucha seguridad (las llamadas «alucinaciones»).",
+      "Puede quedarse desfasado: no conoce lo ocurrido después de su entrenamiento, salvo que tenga acceso a búsqueda.",
+      "Puede repetir sesgos de los textos con los que aprendió.",
+      "Puede fallar en cuentas y razonamientos largos."
+     ]
+    },
+    {
+     "aviso": "Que una respuesta suene segura no significa que sea correcta. La responsabilidad de lo que uses es tuya, no de la herramienta."
+    }
+   ]
+  },
+  "Privacidad, límites y uso responsable": {
+   "bloques": [
+    {
+     "p": "Lo que escribes en un asistente puede almacenarse y, según el servicio y sus ajustes, usarse para mejorarlo. Trátalo como si escribieras en un lugar semipúblico."
+    },
+    {
+     "h": "Qué no introducir"
+    },
+    {
+     "ul": [
+      "Datos personales tuyos o de otras personas: DNI, direcciones, teléfonos, salud.",
+      "Contraseñas, claves o códigos.",
+      "Documentos confidenciales de tu trabajo o de tu asociación.",
+      "Imágenes o conversaciones privadas de terceros."
+     ]
+    },
+    {
+     "p": "Si necesitas ayuda con un texto que contiene datos, sustitúyelos antes por datos genéricos: «Persona A», «Entidad X», «cantidad X»."
+    },
+    {
+     "h": "Uso responsable"
+    },
+    {
+     "ul": [
+      "Revisa y asume lo que publicas: eres quien responde.",
+      "Si el uso de IA es relevante (trabajos, normas de una convocatoria), indícalo con honestidad.",
+      "No hagas pasar por tuyo algo que no has revisado ni entendido.",
+      "Respeta los derechos de autor y de imagen: no pidas imitar a personas concretas ni suplantarlas."
+     ]
+    },
+    {
+     "h": "Revisa los ajustes"
+    },
+    {
+     "p": "Muchos servicios permiten desactivar el uso de tus conversaciones para entrenar o borrar el historial. Mira las opciones de privacidad de la herramienta que uses."
+    }
+   ]
+  },
+  "Test del módulo 1": {
+   "peso": 25,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "¿Cómo genera un modelo de lenguaje sus respuestas?",
+     "o": [
+      "Llamando a una persona experta",
+      "Prediciendo qué palabras encajan según lo aprendido",
+      "Consultando una base de datos de hechos verificados",
+      "Copiando una página web concreta"
+     ],
+     "ok": 1,
+     "e": "Construye texto probable, no consulta hechos."
+    },
+    {
+     "q": "Una «alucinación» de la IA es…",
+     "o": [
+      "Un fallo del ordenador",
+      "Una imagen borrosa",
+      "Un dato o cita inventada presentada con seguridad",
+      "Un anuncio"
+     ],
+     "ok": 2,
+     "e": "Son contenidos falsos expresados con aparente seguridad."
+    },
+    {
+     "q": "¿Para qué tarea es más adecuada la IA generativa?",
+     "o": [
+      "Como única fuente para una decisión médica",
+      "Para proponer un borrador que luego revisarás",
+      "Para certificar datos legales",
+      "Para sustituir una fuente oficial"
+     ],
+     "ok": 1,
+     "e": "Es útil como apoyo, no como fuente final."
+    },
+    {
+     "q": "Una respuesta suena muy segura. ¿Qué implica?",
+     "o": [
+      "Que está verificada",
+      "Que es oficial",
+      "Que es correcta",
+      "Nada sobre su exactitud"
+     ],
+     "ok": 3,
+     "e": "El tono seguro no es prueba de acierto."
+    },
+    {
+     "q": "¿Qué NO deberías escribir en un asistente de IA?",
+     "o": [
+      "Tu DNI y datos de salud",
+      "Una petición de resumen de un texto público",
+      "Una pregunta general sobre un tema",
+      "Una idea para un cartel genérico"
+     ],
+     "ok": 0,
+     "e": "Los datos personales y sensibles no deben introducirse."
+    },
+    {
+     "q": "Necesitas ayuda con un correo que contiene nombres reales. ¿Qué haces?",
+     "o": [
+      "Lo envío primero por redes",
+      "Lo pego tal cual",
+      "Sustituyo los nombres y datos por marcadores genéricos",
+      "Añado más datos"
+     ],
+     "ok": 2,
+     "e": "Se anonimiza antes de introducir el texto."
+    },
+    {
+     "q": "¿Por qué una IA puede desconocer algo reciente?",
+     "o": [
+      "Porque se entrena hasta una fecha y luego no aprende sola",
+      "Porque ignora lo nuevo a propósito",
+      "Porque está estropeada",
+      "Porque no tiene memoria"
+     ],
+     "ok": 0,
+     "e": "Tiene una fecha de corte, salvo que busque en la web."
+    },
+    {
+     "q": "Si publicas un texto con ayuda de IA y contiene un error, ¿quién responde?",
+     "o": [
+      "El fabricante siempre",
+      "Quien lo publica",
+      "Nadie",
+      "La herramienta"
+     ],
+     "ok": 1,
+     "e": "La responsabilidad de lo que usas es tuya."
+    }
+   ]
+  },
+  "Pedir bien: instrucción, contexto y formato": {
+   "bloques": [
+    {
+     "p": "La calidad de la respuesta depende mucho de lo que pides. Una petición vaga recibe una respuesta genérica; una petición clara recibe una respuesta útil."
+    },
+    {
+     "h": "Cinco ingredientes"
+    },
+    {
+     "ol": [
+      "Objetivo: qué quieres conseguir y para qué.",
+      "Contexto: a quién va dirigido y qué situación hay.",
+      "Condiciones: extensión, tono, qué incluir o evitar.",
+      "Formato: lista, tabla, correo, esquema.",
+      "Material: el texto o los datos con los que debe trabajar (sin datos personales)."
+     ]
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Petición vaga",
+       "Petición clara"
+      ],
+      "filas": [
+       [
+        "Escribe un cartel",
+        "Redacta el texto de un cartel de 40 palabras para un taller gratuito de cocina en una asociación vecinal ficticia; tono cercano; incluye fecha y lugar como marcadores"
+       ],
+       [
+        "Resume esto",
+        "Resume en cinco puntos para personas que no conocen el tema, con un lenguaje sencillo"
+       ],
+       [
+        "Dame ideas",
+        "Dame diez ideas de actividades para una tarde de domingo con personas mayores; para cada una indica material necesario y duración"
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Conversa y mejora"
+    },
+    {
+     "p": "No hace falta acertar a la primera. Pide cambios concretos: «hazlo más corto», «usa frases más sencillas», «añade un ejemplo», «cámbialo a una lista». Es más eficaz corregir en pasos que repetir la petición entera."
+    },
+    {
+     "h": "Pide que se explique"
+    },
+    {
+     "p": "Puedes pedir que indique qué supuestos ha hecho, qué datos le faltan o qué partes no está seguro. Una buena herramienta debe admitir sus límites; si no lo hace, desconfía."
+    }
+   ]
+  },
+  "Plantillas y errores frecuentes al pedir": {
+   "bloques": [
+    {
+     "h": "Una plantilla básica"
+    },
+    {
+     "p": "Actúa como [rol]. Necesito [objetivo] para [público]. Contexto: [situación]. Condiciones: [extensión, tono, qué evitar]. Formato: [lista, tabla…]. Si te falta información, pregúntamela antes de responder."
+    },
+    {
+     "h": "Errores frecuentes"
+    },
+    {
+     "ul": [
+      "Pedir demasiado a la vez: mejor dividir en pasos.",
+      "No dar contexto: la respuesta será genérica.",
+      "Pegar datos personales o confidenciales.",
+      "Fiarse de la primera respuesta sin comprobarla.",
+      "Pedir citas o enlaces sin comprobar después que existen."
+     ]
+    },
+    {
+     "h": "Cuando no responde bien"
+    },
+    {
+     "ul": [
+      "Reformula con más contexto y un ejemplo del resultado que esperas.",
+      "Divide la tarea en partes más pequeñas.",
+      "Pídele que te haga preguntas antes de responder.",
+      "Si sigue fallando, quizá la herramienta no sirva para esa tarea."
+     ]
+    },
+    {
+     "aviso": "En los ejercicios usa solo textos ficticios o públicos. No pegues documentos reales con datos de personas."
+    }
+   ]
+  },
+  "Test del módulo 2": {
+   "peso": 25,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "¿Qué petición es más clara?",
+     "o": [
+      "Cartel",
+      "Redacta un cartel de 40 palabras para un taller gratuito de cocina, tono cercano, con fecha y lugar como marcadores",
+      "Haz lo que sea",
+      "Escribe algo sobre cocina"
+     ],
+     "ok": 1,
+     "e": "Incluye objetivo, público, condiciones y formato."
+    },
+    {
+     "q": "¿Cuál NO es un ingrediente de una buena petición?",
+     "o": [
+      "Contexto",
+      "Formato",
+      "Un dato personal de otra persona",
+      "Objetivo"
+     ],
+     "ok": 2,
+     "e": "Los datos personales no deben incluirse."
+    },
+    {
+     "q": "La respuesta es demasiado larga. ¿Qué haces?",
+     "o": [
+      "Empiezo otra conversación",
+      "Pido que la acorte a cinco líneas manteniendo lo esencial",
+      "La uso tal cual",
+      "Cambio de tema"
+     ],
+     "ok": 1,
+     "e": "Se corrige con instrucciones concretas."
+    },
+    {
+     "q": "Para que la IA pregunte lo que le falta, puedes añadir…",
+     "o": [
+      "«Sé breve»",
+      "«Responde rápido»",
+      "«No hagas preguntas»",
+      "«Si te falta información, pregúntamela antes de responder»"
+     ],
+     "ok": 3,
+     "e": "Ayuda a evitar suposiciones."
+    },
+    {
+     "q": "¿Qué es mejor ante una tarea muy grande?",
+     "o": [
+      "Evitarla",
+      "Dividirla en pasos",
+      "Pedirlo todo en un mensaje",
+      "Repetirla igual"
+     ],
+     "ok": 1,
+     "e": "En pasos suele salir mejor."
+    },
+    {
+     "q": "Una petición dice «Resume esto». ¿Qué le falta?",
+     "o": [
+      "Nada",
+      "Público, extensión y formato",
+      "Un color",
+      "Un título"
+     ],
+     "ok": 1,
+     "e": "Faltan condiciones que orienten la respuesta."
+    },
+    {
+     "q": "¿Por qué pedir que indique sus supuestos?",
+     "o": [
+      "No sirve",
+      "Para que parezca más inteligente",
+      "Para detectar qué ha dado por hecho sin saberlo",
+      "Para alargar la respuesta"
+     ],
+     "ok": 2,
+     "e": "Ayuda a detectar errores o vacíos."
+    },
+    {
+     "q": "Pides a la IA enlaces a fuentes. ¿Qué haces con ellos?",
+     "o": [
+      "Los doy por buenos",
+      "Compruebo que existen y dicen lo que afirma",
+      "Los publico sin abrir",
+      "Los borro"
+     ],
+     "ok": 1,
+     "e": "Pueden estar inventados."
+    }
+   ]
+  },
+  "Comprobar hechos, datos y citas": {
+   "bloques": [
+    {
+     "p": "Revisar es la mitad del trabajo. Una respuesta de IA es un borrador: hasta que la compruebas, no sabes si es correcta."
+    },
+    {
+     "h": "Qué comprobar siempre"
+    },
+    {
+     "ul": [
+      "Nombres, fechas, cifras y leyes.",
+      "Citas textuales y enlaces: pueden estar inventados.",
+      "Cuentas: repítelas tú o con una hoja de cálculo.",
+      "Afirmaciones sobre salud, dinero o derechos: contrástalas con fuentes oficiales."
+     ]
+    },
+    {
+     "h": "Cómo comprobar"
+    },
+    {
+     "ol": [
+      "Elige las afirmaciones importantes.",
+      "Búscalas en una fuente fiable e independiente.",
+      "Compara: ¿coincide? Si no encuentras la fuente, trátalo como no confirmado.",
+      "Corrige el texto antes de usarlo."
+     ]
+    },
+    {
+     "h": "Señales de alerta"
+    },
+    {
+     "ul": [
+      "Citas con autor, título y año demasiado perfectos que no encuentras.",
+      "Cifras exactas sin fuente.",
+      "Respuestas distintas si repites la pregunta.",
+      "Un tono tajante sobre un tema discutido."
+     ]
+    },
+    {
+     "p": "Cuanto mayor sea el riesgo de equivocarse (salud, dinero, derechos), mayor debe ser la comprobación."
+    }
+   ]
+  },
+  "Sesgos, estilo propio y decisión final": {
+   "bloques": [
+    {
+     "h": "Sesgos"
+    },
+    {
+     "p": "Los modelos aprenden de textos humanos y pueden reproducir estereotipos. Si un resultado generaliza sobre un grupo de personas, replantéalo y pide una versión neutra."
+    },
+    {
+     "h": "Tu voz"
+    },
+    {
+     "p": "Un texto de IA suele sonar genérico. Revísalo: quita lo que sobra, añade ejemplos tuyos y ajusta el tono a quien lo va a leer."
+    },
+    {
+     "h": "Decisión final"
+    },
+    {
+     "ul": [
+      "Para temas de salud, legales o económicos, la IA no sustituye a un profesional.",
+      "Si no entiendes algo de lo que has recibido, no lo uses.",
+      "Guarda la fuente original de lo que compruebes."
+     ]
+    },
+    {
+     "h": "Lista final de revisión"
+    },
+    {
+     "ol": [
+      "¿He quitado los datos personales antes de pedir?",
+      "¿He comprobado las cifras, citas y enlaces importantes?",
+      "¿Suena a mí y es adecuado para quien lo lee?",
+      "¿Puedo explicar y defender lo que publico?"
+     ]
+    }
+   ]
+  },
+  "Caso práctico: el texto con errores": {
+   "peso": 25,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "Pides un resumen de un tema y la IA incluye «según el estudio de López y Pérez, 2021». ¿Qué haces?",
+     "o": [
+      "Cambio el año",
+      "Lo cito sin más",
+      "Busco el estudio para comprobar que existe y dice eso",
+      "Lo borro y lo invento yo"
+     ],
+     "ok": 2,
+     "e": "Las citas pueden estar inventadas."
+    },
+    {
+     "q": "La IA afirma que una ayuda tiene un plazo concreto. ¿Qué haces?",
+     "o": [
+      "Lo reenvío",
+      "Espero",
+      "Lo compruebo en la web oficial de la entidad que la convoca",
+      "Lo comparto"
+     ],
+     "ok": 2,
+     "e": "Las fechas y plazos se contrastan en la fuente oficial."
+    },
+    {
+     "q": "La IA suma mal una tabla. ¿Qué haces?",
+     "o": [
+      "Aprovecho el resultado",
+      "Repito la cuenta con una hoja de cálculo",
+      "Le pregunto en otra conversación",
+      "Nada"
+     ],
+     "ok": 1,
+     "e": "Las cuentas se verifican."
+    },
+    {
+     "q": "Un texto de IA generaliza sobre «las personas de cierto origen». ¿Qué haces?",
+     "o": [
+      "Lo guardo",
+      "Lo reescribo sin estereotipos",
+      "Lo reenvío",
+      "Lo publico"
+     ],
+     "ok": 1,
+     "e": "Hay que detectar y corregir los sesgos."
+    },
+    {
+     "q": "Repites la misma pregunta y recibes dos cifras distintas. ¿Qué indica?",
+     "o": [
+      "Que no es una fuente fiable para ese dato y hay que comprobarlo",
+      "Que ambas son correctas",
+      "Nada",
+      "Que la herramienta es nueva"
+     ],
+     "ok": 0,
+     "e": "La inconsistencia es señal de alerta."
+    },
+    {
+     "q": "El texto es correcto pero suena genérico. ¿Qué haces?",
+     "o": [
+      "Lo borro",
+      "Pido otro igual",
+      "Lo publico",
+      "Lo adapto con ejemplos propios y mi tono"
+     ],
+     "ok": 3,
+     "e": "Se personaliza y se asume."
+    },
+    {
+     "q": "Un amigo te pasa un diagnóstico generado por IA. ¿Qué le aconsejas?",
+     "o": [
+      "Ignorar sus síntomas",
+      "Compartirlo",
+      "Seguirlo",
+      "Consultar con un profesional sanitario"
+     ],
+     "ok": 3,
+     "e": "La salud requiere atención profesional."
+    },
+    {
+     "q": "¿Qué dato puedes incluir en una petición a la IA?",
+     "o": [
+      "Un texto con nombres sustituidos por «Persona A»",
+      "Tu contraseña",
+      "El DNI de un vecino",
+      "Un informe confidencial"
+     ],
+     "ok": 0,
+     "e": "Se anonimiza antes de pegar el texto."
+    }
+   ]
+  },
+  "Fuentes, créditos y avisos legales": {
+   "bloques": [
+    {
+     "h": "Autoría"
+    },
+    {
+     "p": "Contenido, ejercicios y corrección automática: Departamento de Educación de Grupo de La Placeta (PlacetaEDU). Borrador didáctico pendiente de revisión pedagógica. No se utiliza ninguna herramienta ni cuenta real: los casos y textos son ficticios."
+    },
+    {
+     "h": "Fuentes y recursos complementarios"
+    },
+    {
+     "p": "Los recursos externos se enlazan, no se copian: pertenecen a sus titulares y se rigen por sus propias condiciones. Son complementarios y no sustituyen a las actividades evaluables."
+    },
+    {
+     "fuentes": [
+      {
+       "titulo": "Reglamento (UE) 2024/1689 de Inteligencia Artificial",
+       "autor": "Unión Europea",
+       "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+      },
+      {
+       "titulo": "Guía sobre IA y protección de datos",
+       "autor": "Agencia Española de Protección de Datos",
+       "url": "https://www.aepd.es"
+      },
+      {
+       "titulo": "Marco de gestión de riesgos de la IA (AI RMF 1.0)",
+       "autor": "NIST",
+       "url": "https://www.nist.gov/itl/ai-risk-management-framework"
+      },
+      {
+       "titulo": "Recomendación sobre la ética de la inteligencia artificial",
+       "autor": "UNESCO",
+       "url": "https://www.unesco.org/en/artificial-intelligence/recommendation-ethics"
+      }
+     ]
+    },
+    {
+     "h": "Aviso"
+    },
+    {
+     "p": "Este curso no recomienda ningún producto. No sustituye el consejo profesional de salud, jurídico o financiero. Los Pz son la unidad de cuenta interna de La Placeta y no son dinero real."
+    }
+   ]
+  }
+ },
+ "examen": {
+  "titulo": "Examen final",
+  "minutos": 15,
+  "cuantas": 10,
+  "intentos": 2,
+  "peso": 25,
+  "minimo": 50,
+  "preguntas": [
+   {
+    "q": "Un modelo de lenguaje…",
+    "o": [
+     "Predice texto probable a partir de lo aprendido",
+     "Verifica cada dato",
+     "Solo busca en internet",
+     "Es un humano"
+    ],
+    "ok": 0,
+    "e": "No consulta hechos: construye texto."
+   },
+   {
+    "q": "Una alucinación es…",
+    "o": [
+     "Un virus",
+     "Un error de pantalla",
+     "Un contenido inventado dicho con seguridad",
+     "Un anuncio"
+    ],
+    "ok": 2,
+    "e": "Es información falsa con apariencia fiable."
+   },
+   {
+    "q": "¿Qué haces con una cita que da la IA?",
+    "o": [
+     "La subo",
+     "La traduzco",
+     "La publico",
+     "Compruebo que existe"
+    ],
+    "ok": 3,
+    "e": "Puede estar inventada."
+   },
+   {
+    "q": "El tono seguro de una respuesta…",
+    "o": [
+     "No prueba que sea correcta",
+     "Es oficial",
+     "La hace correcta",
+     "La verifica"
+    ],
+    "ok": 0,
+    "e": "La seguridad es estilo, no verdad."
+   },
+   {
+    "q": "¿Qué no debes escribir?",
+    "o": [
+     "Un texto público",
+     "Una idea de cartel",
+     "Datos personales o contraseñas",
+     "Un tema general"
+    ],
+    "ok": 2,
+    "e": "Datos sensibles fuera."
+   },
+   {
+    "q": "Para usar un texto con datos reales…",
+    "o": [
+     "Lo pego igual",
+     "Añado más datos",
+     "Sustituyo los datos por marcadores genéricos",
+     "Lo mando por redes"
+    ],
+    "ok": 2,
+    "e": "Se anonimiza."
+   },
+   {
+    "q": "La IA puede desconocer lo reciente porque…",
+    "o": [
+     "Odia lo nuevo",
+     "Tiene una fecha de corte de su entrenamiento",
+     "Se apaga",
+     "Le falta batería"
+    ],
+    "ok": 1,
+    "e": "A menos que busque en la web."
+   },
+   {
+    "q": "Si publicas algo con un error de la IA, responde…",
+    "o": [
+     "El navegador",
+     "Quien lo publica",
+     "La herramienta",
+     "Nadie"
+    ],
+    "ok": 1,
+    "e": "La responsabilidad es tuya."
+   },
+   {
+    "q": "Una petición clara incluye…",
+    "o": [
+     "Un emoji",
+     "Objetivo, contexto, condiciones y formato",
+     "Solo una palabra",
+     "Una amenaza"
+    ],
+    "ok": 1,
+    "e": "Es la base de un buen resultado."
+   },
+   {
+    "q": "¿Qué mejora más el resultado?",
+    "o": [
+     "Escribir más rápido",
+     "Dar contexto y público",
+     "Repetir lo mismo",
+     "Usar mayúsculas"
+    ],
+    "ok": 1,
+    "e": "El contexto orienta la respuesta."
+   },
+   {
+    "q": "Si la respuesta es larga…",
+    "o": [
+     "Cierro",
+     "Empiezo otra",
+     "Pido que la acorte con una condición concreta",
+     "La uso igual"
+    ],
+    "ok": 2,
+    "e": "Se corrige en pasos."
+   },
+   {
+    "q": "Para evitar suposiciones puedes pedir…",
+    "o": [
+     "Que adivine",
+     "Que pregunte lo que le falta antes de responder",
+     "Que responda rápido",
+     "Que no explique"
+    ],
+    "ok": 1,
+    "e": "Reduce errores."
+   },
+   {
+    "q": "Ante una tarea muy grande…",
+    "o": [
+     "Me rindo",
+     "La pido entera",
+     "La repito",
+     "La divido en pasos"
+    ],
+    "ok": 3,
+    "e": "En pasos suele salir mejor."
+   },
+   {
+    "q": "Pedir enlaces a fuentes obliga a…",
+    "o": [
+     "Ignorarlos",
+     "Comprobar que existen y dicen eso",
+     "Traducirlos",
+     "Publicarlos"
+    ],
+    "ok": 1,
+    "e": "Pueden estar inventados."
+   },
+   {
+    "q": "Una plantilla de petición suele empezar por…",
+    "o": [
+     "Nada",
+     "El rol, el objetivo y el público",
+     "Un saludo",
+     "Un número"
+    ],
+    "ok": 1,
+    "e": "Orienta la respuesta."
+   },
+   {
+    "q": "Un error frecuente es…",
+    "o": [
+     "Revisar",
+     "Dar contexto",
+     "Fiarse de la primera respuesta sin comprobar",
+     "Pedir formato"
+    ],
+    "ok": 2,
+    "e": "La primera respuesta es un borrador."
+   },
+   {
+    "q": "¿Qué debes comprobar siempre?",
+    "o": [
+     "El número de líneas",
+     "El color del texto",
+     "Cifras, fechas, nombres, leyes y citas",
+     "Las comas"
+    ],
+    "ok": 2,
+    "e": "Los datos importantes se verifican."
+   },
+   {
+    "q": "Si no encuentras la fuente de un dato…",
+    "o": [
+     "Lo trato como no confirmado",
+     "Lo traduzco",
+     "Lo uso",
+     "Lo comparto"
+    ],
+    "ok": 0,
+    "e": "Sin fuente no hay confirmación."
+   },
+   {
+    "q": "Una cifra exacta sin fuente es…",
+    "o": [
+     "Oficial",
+     "Correcta",
+     "Una garantía",
+     "Una señal de alerta"
+    ],
+    "ok": 3,
+    "e": "Hay que comprobarla."
+   },
+   {
+    "q": "Si repites una pregunta y las respuestas difieren…",
+    "o": [
+     "Nada",
+     "Elijo la que me gusta",
+     "Compruebo en una fuente fiable",
+     "Hago la media"
+    ],
+    "ok": 2,
+    "e": "La inconsistencia es una alerta."
+   },
+   {
+    "q": "La comprobación debe ser mayor cuando…",
+    "o": [
+     "El texto es corto",
+     "Hay riesgo (salud, dinero, derechos)",
+     "Es gratis",
+     "Es de noche"
+    ],
+    "ok": 1,
+    "e": "El riesgo marca la intensidad."
+   },
+   {
+    "q": "Un resultado generaliza sobre un grupo de personas. ¿Qué haces?",
+    "o": [
+     "Lo ignoro",
+     "Lo envío",
+     "Lo reescribo sin estereotipos",
+     "Lo publico"
+    ],
+    "ok": 2,
+    "e": "Los sesgos se corrigen."
+   },
+   {
+    "q": "Un texto de IA suena genérico. ¿Qué haces?",
+    "o": [
+     "Lo publico",
+     "Lo adapto con mi estilo y ejemplos",
+     "Pido el mismo",
+     "Lo borro"
+    ],
+    "ok": 1,
+    "e": "Se personaliza."
+   },
+   {
+    "q": "Para decisiones de salud, legales o económicas…",
+    "o": [
+     "Lo echo a suertes",
+     "Consulto a un profesional",
+     "Confío en la IA",
+     "Pregunto a un amigo"
+    ],
+    "ok": 1,
+    "e": "La IA no sustituye a profesionales."
+   },
+   {
+    "q": "Si no entiendes algo de lo recibido…",
+    "o": [
+     "Lo publico",
+     "No lo uso",
+     "Lo uso",
+     "Lo reenvío"
+    ],
+    "ok": 1,
+    "e": "Hay que poder explicar lo que se usa."
+   },
+   {
+    "q": "Puedes indicar que usaste IA…",
+    "o": [
+     "Siempre en rojo",
+     "Cuando sea relevante o se pida",
+     "Nunca",
+     "Solo si se enfada alguien"
+    ],
+    "ok": 1,
+    "e": "La honestidad es parte del uso responsable."
+   },
+   {
+    "q": "¿Puedes pedir que suplante a una persona concreta?",
+    "o": [
+     "No: respeto derechos y evito suplantaciones",
+     "Si es amiga",
+     "Sí",
+     "Si es famosa"
+    ],
+    "ok": 0,
+    "e": "Es un uso inadecuado."
+   },
+   {
+    "q": "Los ajustes de privacidad sirven para…",
+    "o": [
+     "Cambiar el color",
+     "Limitar el uso de tus conversaciones o borrarlas",
+     "Nada",
+     "Aumentar el volumen"
+    ],
+    "ok": 1,
+    "e": "Conviene revisarlos."
+   },
+   {
+    "q": "Para cuentas importantes…",
+    "o": [
+     "Redondeo",
+     "Lo dejo",
+     "Confío en la IA",
+     "Repito el cálculo con una hoja de cálculo"
+    ],
+    "ok": 3,
+    "e": "Las cuentas se verifican."
+   },
+   {
+    "q": "Antes de publicar, la mejor pregunta es…",
+    "o": [
+     "¿Es largo?",
+     "¿Puedo explicar y defender esto?",
+     "¿Es bonito?",
+     "¿Tiene emojis?"
+    ],
+    "ok": 1,
+    "e": "Asumir lo que publicas es la meta."
+   }
+  ]
+ }
+}

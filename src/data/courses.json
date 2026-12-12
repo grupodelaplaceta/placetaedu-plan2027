@@ -1137,5 +1137,270 @@
    }
   ],
   "retirado": true
+ },
+ {
+  "slug": "verificar-antes-de-compartir",
+  "codigo": "VER-01",
+  "title": "Verificar antes de compartir",
+  "modality": "open",
+  "tipo": "microcurso",
+  "hours": 4,
+  "featured": false,
+  "glyph": "shield",
+  "tone": "a",
+  "audience": "public",
+  "level": "Básico",
+  "min": 60,
+  "progress": "percent",
+  "exam": true,
+  "postbeca": 100,
+  "convocatorias": [
+   {
+    "codigo": "1",
+    "plazas": 15,
+    "hasta": "2026-12-14T23:59:00+01:00"
+   }
+  ],
+  "summary": "Microcurso para detectar bulos, comprobar fuentes e imágenes y actuar con criterio antes de reenviar. Todo se corrige automáticamente.",
+  "description": "Aprende a distinguir error y desinformación, a frenar los sesgos que nos hacen creer y compartir, a contrastar fuentes con lectura lateral, a revisar imágenes, vídeos, gráficas y contenido creado con IA, y a corregir sin pelear. Cada módulo termina con un test o caso práctico de corrección automática y un examen final. Los casos son ficticios.",
+  "objectives": [
+   "Distinguir información errónea, desinformación y contenido sacado de contexto",
+   "Reconocer los sesgos y las emociones que favorecen compartir sin comprobar",
+   "Contrastar una fuente con lectura lateral",
+   "Comprobar imágenes, vídeos, gráficas y contenido creado con IA",
+   "Actuar y corregir de forma responsable ante un bulo"
+  ],
+  "requirements": "Manejo básico del móvil o del ordenador y de aplicaciones de mensajería. No hace falta experiencia previa.",
+  "modules": [
+   {
+    "title": "Desinformación y sesgos",
+    "units": [
+     {
+      "title": "Desinformación, bulos y errores",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Sesgos y emociones que nos engañan",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Test del módulo 1",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Comprobar fuentes y contenidos",
+    "units": [
+     {
+      "title": "Lectura lateral y fuentes",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Imágenes, vídeos, gráficas y contenido de IA",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Actividad: comprueba estos casos",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Actuar con criterio",
+    "units": [
+     {
+      "title": "Qué hacer cuando descubres un bulo",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Caso práctico: la cadena del grupo",
+      "kind": "Cuestionario"
+     },
+     {
+      "title": "Fuentes, créditos y avisos legales",
+      "kind": "Teoría"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "contrasenas-y-doble-verificacion",
+  "codigo": "CTR-01",
+  "title": "Contraseñas, doble verificación y gestores",
+  "modality": "open",
+  "tipo": "microcurso",
+  "hours": 4,
+  "featured": false,
+  "glyph": "lock",
+  "tone": "c",
+  "audience": "public",
+  "level": "Básico",
+  "min": 60,
+  "progress": "percent",
+  "exam": true,
+  "postbeca": 100,
+  "convocatorias": [
+   {
+    "codigo": "1",
+    "plazas": 15,
+    "hasta": "2026-12-14T23:59:00+01:00"
+   }
+  ],
+  "summary": "Microcurso práctico: crea contraseñas fuertes, usa un gestor, activa la doble verificación y configura un móvil de prueba con corrección automática.",
+  "description": "Aprende qué hace fuerte a una contraseña, cómo usar un gestor, qué hacer ante una filtración, qué tipos de doble verificación existen y cómo recuperar el acceso. Terminas con el laboratorio LAB-CIB-02 sobre una cuenta y un móvil ficticios, corregido al instante. No se usa ninguna cuenta real.",
+  "objectives": [
+   "Crear y gestionar contraseñas largas y únicas",
+   "Usar un gestor de contraseñas y reaccionar ante una filtración",
+   "Elegir y activar la doble verificación adecuada",
+   "Preparar la recuperación del acceso",
+   "Configurar bloqueo, copias y permisos de un móvil"
+  ],
+  "requirements": "Manejo básico del móvil y del correo electrónico. No hace falta experiencia previa.",
+  "modules": [
+   {
+    "title": "Contraseñas y gestores",
+    "units": [
+     {
+      "title": "Qué hace fuerte a una contraseña",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Gestores de contraseñas y filtraciones",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Test del módulo 1",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Doble verificación y recuperación",
+    "units": [
+     {
+      "title": "Segundo factor: tipos y límites",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Recuperar y proteger el acceso",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Test del módulo 2",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Laboratorio de configuración",
+    "units": [
+     {
+      "title": "Antes del laboratorio: qué vas a configurar",
+      "kind": "Teoría"
+     },
+     {
+      "title": "LAB-CIB-02: configuración segura",
+      "kind": "Laboratorio"
+     },
+     {
+      "title": "Fuentes, créditos y avisos legales",
+      "kind": "Teoría"
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "slug": "ia-generativa-pedir-bien-revisar-mejor",
+  "codigo": "IAG-01",
+  "title": "IA generativa: pedir bien y revisar mejor",
+  "modality": "open",
+  "tipo": "microcurso",
+  "hours": 4,
+  "featured": false,
+  "glyph": "spark",
+  "tone": "d",
+  "audience": "public",
+  "level": "Básico",
+  "min": 60,
+  "progress": "percent",
+  "exam": true,
+  "postbeca": 100,
+  "convocatorias": [
+   {
+    "codigo": "1",
+    "plazas": 15,
+    "hasta": "2026-12-14T23:59:00+01:00"
+   }
+  ],
+  "summary": "Microcurso para usar asistentes de IA con criterio: pedir con claridad, proteger tus datos y comprobar lo que responde. Corrección automática.",
+  "description": "Entiende qué hace y qué no hace la IA generativa, cómo pedir con objetivo, contexto, condiciones y formato, qué datos no introducir y cómo comprobar hechos, citas y cuentas antes de usar un resultado. No requiere cuenta en ninguna herramienta: los casos y textos son ficticios.",
+  "objectives": [
+   "Explicar con sencillez cómo funciona un asistente de IA y sus límites",
+   "Proteger los datos personales y confidenciales al usarlo",
+   "Redactar peticiones claras y mejorarlas paso a paso",
+   "Comprobar datos, citas, enlaces y cuentas",
+   "Decidir qué usar, qué corregir y qué descartar"
+  ],
+  "requirements": "Manejo básico del ordenador o del móvil. No hace falta experiencia previa ni cuenta en ninguna herramienta.",
+  "modules": [
+   {
+    "title": "Qué es la IA generativa",
+    "units": [
+     {
+      "title": "Qué es y cómo funciona la IA generativa",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Privacidad, límites y uso responsable",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Test del módulo 1",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Pedir bien",
+    "units": [
+     {
+      "title": "Pedir bien: instrucción, contexto y formato",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Plantillas y errores frecuentes al pedir",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Test del módulo 2",
+      "kind": "Cuestionario"
+     }
+    ]
+   },
+   {
+    "title": "Revisar mejor",
+    "units": [
+     {
+      "title": "Comprobar hechos, datos y citas",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Sesgos, estilo propio y decisión final",
+      "kind": "Teoría"
+     },
+     {
+      "title": "Caso práctico: el texto con errores",
+      "kind": "Cuestionario"
+     },
+     {
+      "title": "Fuentes, créditos y avisos legales",
+      "kind": "Teoría"
+     }
+    ]
+   }
+  ]
  }
 ]

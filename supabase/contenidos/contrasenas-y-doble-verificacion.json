@@ -1,0 +1,795 @@
+{
+ "curso": "contrasenas-y-doble-verificacion",
+ "unidades": {
+  "Qué hace fuerte a una contraseña": {
+   "bloques": [
+    {
+     "p": "Tu contraseña es la llave de tu cuenta. Si usas la misma en varios sitios y uno de ellos sufre una filtración, quien la consiga puede probarla en todos los demás."
+    },
+    {
+     "h": "Lo que importa"
+    },
+    {
+     "ul": [
+      "Que sea larga: una frase de varias palabras al azar, de 16 caracteres o más, es fácil de recordar y muy difícil de adivinar.",
+      "Que sea única: una distinta para cada cuenta.",
+      "Que no contenga datos tuyos: nombres, fechas, el nombre de tu mascota o tu equipo.",
+      "Que solo la cambies cuando haya motivo (sospecha o filtración), no cada pocas semanas por costumbre."
+     ]
+    },
+    {
+     "h": "Larga mejor que «rara»"
+    },
+    {
+     "p": "Sustituir letras por números o símbolos («P4ssw0rd!») apenas ayuda: los programas de adivinación ya prueban esos trucos. Cuatro o cinco palabras sin relación entre sí, separadas por guiones, resisten mucho más. Un ejemplo ficticio: pinguino-reloj-nube-tren-52. No lo uses: los ejemplos publicados ya no son secretos."
+    },
+    {
+     "h": "Contraseñas que no debes usar"
+    },
+    {
+     "ul": [
+      "Secuencias como 123456 o qwerty.",
+      "La palabra «contraseña» o el nombre del servicio.",
+      "Tu nombre o tu fecha de nacimiento.",
+      "La misma que ya usas en otra cuenta."
+     ]
+    },
+    {
+     "aviso": "No escribas ninguna contraseña real en PlacetaEDU ni se la digas a nadie. En los ejercicios solo se usan cuentas y contraseñas ficticias."
+    }
+   ]
+  },
+  "Gestores de contraseñas y filtraciones": {
+   "bloques": [
+    {
+     "p": "Recordar decenas de contraseñas largas y distintas es imposible. Para eso existen los gestores de contraseñas."
+    },
+    {
+     "h": "Qué hace un gestor"
+    },
+    {
+     "ul": [
+      "Genera contraseñas largas y aleatorias para cada servicio.",
+      "Las guarda cifradas y las rellena por ti.",
+      "Solo necesitas recordar una contraseña principal: larga, única y que no uses en ningún otro sitio."
+     ]
+    },
+    {
+     "p": "Hay gestores integrados en los navegadores y en el móvil, y aplicaciones independientes, algunas gratuitas. Elige uno de un proveedor conocido, activa la doble verificación en él y guarda aparte su clave de recuperación."
+    },
+    {
+     "h": "Filtraciones"
+    },
+    {
+     "p": "A veces una empresa sufre un ataque y se publican datos de sus usuarias y usuarios. No es culpa tuya, pero sí puedes reaccionar rápido."
+    },
+    {
+     "ol": [
+      "Comprueba en un servicio fiable de filtraciones (por ejemplo, Have I Been Pwned) si tu correo aparece. Solo escribe el correo, nunca tu contraseña.",
+      "Si aparece, cambia la contraseña de ese servicio y de cualquier otro donde la repitieras.",
+      "Activa la doble verificación en esas cuentas."
+     ]
+    }
+   ]
+  },
+  "Test del módulo 1": {
+   "peso": 25,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "¿Qué contraseña es más resistente?",
+     "o": [
+      "P4ssw0rd!",
+      "luna-bicicleta-queso-nube-48",
+      "12345678",
+      "Marta1990"
+     ],
+     "ok": 1,
+     "e": "Larga, de palabras sin relación: resiste más que los trucos de sustitución."
+    },
+    {
+     "q": "Reutilizar la misma contraseña en varias cuentas es peligroso porque…",
+     "o": [
+      "Si se filtra en un sitio, pueden probarla en todos los demás",
+      "Los gestores no la aceptan",
+      "Se olvida más rápido",
+      "Caduca antes"
+     ],
+     "ok": 0,
+     "e": "Una filtración en un servicio compromete todos los que comparten la contraseña."
+    },
+    {
+     "q": "¿Cuándo conviene cambiar una contraseña?",
+     "o": [
+      "Nunca",
+      "Cuando hay sospecha de acceso o filtración",
+      "Cada semana por costumbre",
+      "Solo en vacaciones"
+     ],
+     "ok": 1,
+     "e": "El cambio tiene sentido cuando hay un motivo."
+    },
+    {
+     "q": "¿Qué ventaja tiene un gestor de contraseñas?",
+     "o": [
+      "Que las publica para recuperarlas",
+      "Que te permite usar una sola contraseña para todo",
+      "Que genera y guarda contraseñas distintas y solo recuerdas una principal",
+      "Que evita tener que usar la doble verificación"
+     ],
+     "ok": 2,
+     "e": "Resuelve el problema de recordar muchas contraseñas largas."
+    },
+    {
+     "q": "La contraseña principal del gestor debe ser…",
+     "o": [
+      "Larga, única y no usada en otro sitio",
+      "Tu fecha de nacimiento",
+      "Corta para no olvidarla",
+      "Igual que la del correo"
+     ],
+     "ok": 0,
+     "e": "Es la llave de todas las demás."
+    },
+    {
+     "q": "¿Qué debes escribir en un servicio de comprobación de filtraciones?",
+     "o": [
+      "Solo tu correo",
+      "Tu contraseña",
+      "Tu DNI y tu contraseña",
+      "Tu número de tarjeta"
+     ],
+     "ok": 0,
+     "e": "Nunca se introduce una contraseña en estos servicios: solo el correo."
+    },
+    {
+     "q": "Tu correo aparece en una filtración de un servicio donde repetías contraseña. ¿Qué haces?",
+     "o": [
+      "Nada",
+      "Borro el correo",
+      "Cambio esa contraseña y las de otras cuentas donde la repetía, y activo la doble verificación",
+      "Espero a que me avisen"
+     ],
+     "ok": 2,
+     "e": "Se corrige la reutilización y se refuerza el acceso."
+    },
+    {
+     "q": "¿Cuál de estas contraseñas contiene datos personales y debe evitarse?",
+     "o": [
+      "tren-nube-reloj-silla-83",
+      "pinguino-faro-tinta-sol-61",
+      "arbol-viento-lapiz-mar-27",
+      "lucia2008"
+     ],
+     "ok": 3,
+     "e": "Un nombre con un año es fácil de adivinar."
+    }
+   ]
+  },
+  "Segundo factor: tipos y límites": {
+   "bloques": [
+    {
+     "p": "La doble verificación (o autenticación en dos pasos) pide una segunda prueba además de la contraseña. Aunque alguien averigüe tu contraseña, le falta esa segunda prueba."
+    },
+    {
+     "h": "Tres clases de prueba"
+    },
+    {
+     "ul": [
+      "Algo que sabes: la contraseña.",
+      "Algo que tienes: tu móvil o una llave de seguridad.",
+      "Algo que eres: tu huella o tu cara en el dispositivo."
+     ]
+    },
+    {
+     "tabla": {
+      "cabecera": [
+       "Método",
+       "Protección",
+       "Observaciones"
+      ],
+      "filas": [
+       [
+        "Código por SMS",
+        "Básica",
+        "Mejor que nada, pero se puede interceptar o desviar al cambiar la tarjeta SIM."
+       ],
+       [
+        "Aplicación autenticadora",
+        "Buena",
+        "Genera códigos temporales en tu móvil; no depende de la red."
+       ],
+       [
+        "Llave de seguridad o clave de acceso (passkey)",
+        "Muy buena",
+        "Resiste mejor el phishing porque solo funciona en el sitio real."
+       ],
+       [
+        "Códigos de recuperación",
+        "Emergencia",
+        "Se guardan fuera del móvil y sirven si lo pierdes."
+       ]
+      ]
+     }
+    },
+    {
+     "h": "Cuidado"
+    },
+    {
+     "ul": [
+      "Nadie legítimo te pedirá que le dictes un código de verificación. Si te lo piden por teléfono o mensaje, es un fraude.",
+      "Si te llegan avisos de aprobación que no has pedido, recházalos y cambia la contraseña: alguien la tiene."
+     ]
+    }
+   ]
+  },
+  "Recuperar y proteger el acceso": {
+   "bloques": [
+    {
+     "p": "La doble verificación protege, pero también puede dejarte fuera si pierdes el móvil. Prepara la recuperación antes de necesitarla."
+    },
+    {
+     "h": "Qué guardar y dónde"
+    },
+    {
+     "ul": [
+      "Los códigos de recuperación, en el gestor de contraseñas o impresos en un lugar seguro, no en un correo que te envías.",
+      "Un correo de recuperación protegido con su propia doble verificación.",
+      "Un segundo método (por ejemplo, otra llave o una app en otro dispositivo) si el servicio lo permite."
+     ]
+    },
+    {
+     "h": "Revisa tus sesiones"
+    },
+    {
+     "p": "Muchos servicios muestran los dispositivos con sesión abierta. Cierra los que no reconozcas y revisa de vez en cuando los avisos de acceso."
+    },
+    {
+     "h": "Si crees que han entrado en tu cuenta"
+    },
+    {
+     "ol": [
+      "Cambia la contraseña desde un dispositivo de confianza y cierra todas las sesiones.",
+      "Activa o revisa la doble verificación.",
+      "Revisa el correo y el teléfono de recuperación y las reglas de reenvío.",
+      "Avisa a tus contactos por si han recibido mensajes raros.",
+      "Si hay dinero o datos en riesgo, pide ayuda a INCIBE en el 017."
+     ]
+    },
+    {
+     "aviso": "No pruebes estos pasos en cuentas de otras personas ni en cuentas reales dentro de los ejercicios: usa siempre la cuenta de prueba."
+    }
+   ]
+  },
+  "Test del módulo 2": {
+   "peso": 25,
+   "minimo": 50,
+   "preguntas": [
+    {
+     "q": "¿Qué método de doble verificación es el más resistente al phishing?",
+     "o": [
+      "Llave de seguridad o clave de acceso",
+      "Código por SMS",
+      "Pregunta secreta",
+      "Ninguno"
+     ],
+     "ok": 0,
+     "e": "Solo funciona en el sitio real, por lo que resiste mejor el engaño."
+    },
+    {
+     "q": "Alguien te llama y te pide que le dictes el código que acabas de recibir. ¿Qué haces?",
+     "o": [
+      "Se lo digo si es del banco",
+      "Se lo digo si parece amable",
+      "Cuelgo: nadie legítimo pide ese código",
+      "Se lo envío por mensaje"
+     ],
+     "ok": 2,
+     "e": "Pedir el código es una señal de fraude."
+    },
+    {
+     "q": "¿Dónde conviene guardar los códigos de recuperación?",
+     "o": [
+      "En una red social",
+      "En una nota del móvil sin proteger",
+      "En un correo que me envío a mí misma",
+      "En el gestor de contraseñas o impresos en un lugar seguro"
+     ],
+     "ok": 3,
+     "e": "Deben seguir accesibles si pierdes el móvil, pero no estar al alcance de cualquiera."
+    },
+    {
+     "q": "Te llegan avisos de aprobación de inicio de sesión que no has pedido. ¿Qué haces?",
+     "o": [
+      "Reinicio el móvil",
+      "Los ignoro",
+      "Los apruebo para que paren",
+      "Los rechazo y cambio la contraseña"
+     ],
+     "ok": 3,
+     "e": "Alguien conoce tu contraseña y está intentando entrar."
+    },
+    {
+     "q": "¿Qué ventaja tiene una aplicación autenticadora sobre el SMS?",
+     "o": [
+      "No depende de la red móvil y resiste mejor el desvío de la SIM",
+      "Es más lenta",
+      "Es siempre gratuita",
+      "No necesita móvil"
+     ],
+     "ok": 0,
+     "e": "Evita riesgos de interceptación del SMS."
+    },
+    {
+     "q": "Sospechas que han entrado en tu cuenta. ¿Qué haces primero?",
+     "o": [
+      "Esperar a ver",
+      "Avisar solo en redes",
+      "Cambiar la contraseña desde un dispositivo de confianza y cerrar las sesiones abiertas",
+      "Borrar la cuenta"
+     ],
+     "ok": 2,
+     "e": "Se recupera el control antes de nada."
+    },
+    {
+     "q": "¿Por qué es importante proteger también el correo de recuperación?",
+     "o": [
+      "Porque guarda fotos",
+      "No es importante",
+      "Porque sirve para restablecer otras cuentas",
+      "Porque es gratuito"
+     ],
+     "ok": 2,
+     "e": "Quien controle el correo puede restablecer otras cuentas."
+    },
+    {
+     "q": "Ves una sesión abierta desde un navegador desconocido en otro país. ¿Qué haces?",
+     "o": [
+      "La dejo por si acaso",
+      "La cierro y cambio la contraseña",
+      "Espero a mañana",
+      "Nada"
+     ],
+     "ok": 1,
+     "e": "Una sesión desconocida es una señal de acceso no autorizado."
+    }
+   ]
+  },
+  "Antes del laboratorio: qué vas a configurar": {
+   "bloques": [
+    {
+     "p": "En el laboratorio configurarás una cuenta de prueba («Placeta Demo») y un móvil ficticio. Nada de esto toca tus cuentas reales. Estos son los criterios que debes aplicar."
+    },
+    {
+     "h": "Cuenta"
+    },
+    {
+     "ul": [
+      "Contraseña larga y única, mejor una frase de varias palabras al azar.",
+      "Doble verificación con aplicación autenticadora o llave física; el SMS es mejor que nada.",
+      "Códigos de recuperación en el gestor o en papel bien guardado.",
+      "Revisa las sesiones abiertas y cierra las que no reconozcas."
+     ]
+    },
+    {
+     "h": "Móvil"
+    },
+    {
+     "ul": [
+      "Bloqueo de pantalla con un PIN de varias cifras (con huella o cara), no con un patrón corto ni «deslizar».",
+      "Bloqueo automático tras poco tiempo de inactividad: cuanto menos tiempo quede abierto sin ti, mejor.",
+      "Actualizaciones automáticas: corrigen fallos que ya se están aprovechando.",
+      "Copias de seguridad automáticas, en la nube y en otro lugar, no solo en el propio móvil.",
+      "Cifrado del dispositivo activado."
+     ]
+    },
+    {
+     "h": "Permisos de las apps"
+    },
+    {
+     "p": "Una app debe tener solo los permisos que necesita para su función. Si una linterna pide tus contactos o un teclado de otra empresa pide acceso completo, algo no cuadra. Cuando un permiso se necesita solo al usar la app, elige «solo mientras se usa»."
+    },
+    {
+     "p": "Cada ajuste vale una parte de la nota. Si fallas alguno, el laboratorio te da una pista y puedes volver a intentarlo."
+    }
+   ]
+  },
+  "LAB-CIB-02: configuración segura": {
+   "interactivo": "LAB-CIB-02",
+   "peso": 25,
+   "minimo": 50,
+   "bloques": [
+    {
+     "p": "Laboratorio interactivo corregido al momento. Configura la cuenta y el móvil de prueba y comprueba tu resultado. Puedes repetirlo; cuenta tu mejor intento."
+    }
+   ]
+  },
+  "Fuentes, créditos y avisos legales": {
+   "bloques": [
+    {
+     "h": "Autoría"
+    },
+    {
+     "p": "Contenido, ejercicios y corrección automática: Departamento de Educación de Grupo de La Placeta (PlacetaEDU). Borrador didáctico pendiente de revisión pedagógica. Las cuentas, los dominios y los casos son ficticios; en el laboratorio no se usa ninguna cuenta real."
+    },
+    {
+     "h": "Fuentes y recursos complementarios"
+    },
+    {
+     "p": "Los recursos externos se enlazan, no se copian: pertenecen a sus titulares y se rigen por sus propias condiciones. Son complementarios y no sustituyen a las actividades evaluables."
+    },
+    {
+     "fuentes": [
+      {
+       "titulo": "Oficina de Seguridad del Internauta",
+       "autor": "INCIBE",
+       "url": "https://www.osi.es"
+      },
+      {
+       "titulo": "Digital Identity Guidelines: Authentication and Lifecycle Management (SP 800-63B)",
+       "autor": "NIST",
+       "url": "https://pages.nist.gov/800-63-3/sp800-63b.html"
+      },
+      {
+       "titulo": "Have I Been Pwned",
+       "autor": "Troy Hunt",
+       "url": "https://haveibeenpwned.com",
+       "nota": "Escribe solo tu correo, nunca una contraseña."
+      },
+      {
+       "titulo": "Más que una contraseña",
+       "autor": "CISA",
+       "url": "https://www.cisa.gov/MFA"
+      }
+     ]
+    },
+    {
+     "h": "Aviso"
+    },
+    {
+     "p": "Este curso ofrece hábitos básicos de seguridad y no sustituye el asesoramiento profesional. Los Pz son la unidad de cuenta interna de La Placeta y no son dinero real."
+    }
+   ]
+  }
+ },
+ "examen": {
+  "titulo": "Examen final",
+  "minutos": 15,
+  "cuantas": 10,
+  "intentos": 2,
+  "peso": 25,
+  "minimo": 50,
+  "preguntas": [
+   {
+    "q": "¿Qué es lo más importante en una contraseña?",
+    "o": [
+     "Que sea larga y única",
+     "Que incluya tu nombre",
+     "Que tenga muchos símbolos raros",
+     "Que sea corta"
+    ],
+    "ok": 0,
+    "e": "La longitud y la unicidad pesan más que los trucos de sustitución."
+   },
+   {
+    "q": "¿Qué es una frase de contraseña?",
+    "o": [
+     "Un refrán",
+     "Una frase famosa",
+     "Varias palabras al azar, largas y fáciles de recordar",
+     "Tu lema"
+    ],
+    "ok": 2,
+    "e": "Las palabras al azar resisten mejor que las frases conocidas."
+   },
+   {
+    "q": "¿Cuándo se cambia una contraseña?",
+    "o": [
+     "Cada día",
+     "Nunca",
+     "Cada vez que se enciende el ordenador",
+     "Cuando hay sospecha de acceso o filtración"
+    ],
+    "ok": 3,
+    "e": "El cambio tiene sentido cuando hay motivo."
+   },
+   {
+    "q": "Reutilizar contraseñas…",
+    "o": [
+     "Facilita que una filtración afecte a varias cuentas",
+     "Es más seguro",
+     "Es obligatorio",
+     "No tiene riesgos"
+    ],
+    "ok": 0,
+    "e": "Una filtración en un sitio abre los demás."
+   },
+   {
+    "q": "Un gestor de contraseñas…",
+    "o": [
+     "Genera y guarda contraseñas distintas",
+     "Publica tus claves",
+     "Sustituye a la doble verificación",
+     "Las envía por correo"
+    ],
+    "ok": 0,
+    "e": "Es la herramienta para gestionar muchas contraseñas."
+   },
+   {
+    "q": "La contraseña principal de un gestor debe ser…",
+    "o": [
+     "La de tu correo",
+     "Tu fecha de nacimiento",
+     "Larga y única",
+     "Muy corta"
+    ],
+    "ok": 2,
+    "e": "Protege todas las demás."
+   },
+   {
+    "q": "En un servicio de filtraciones escribes…",
+    "o": [
+     "Tu dirección",
+     "Tu tarjeta",
+     "Solo tu correo",
+     "Tu contraseña"
+    ],
+    "ok": 2,
+    "e": "Nunca se introduce una contraseña."
+   },
+   {
+    "q": "Si tu correo aparece en una filtración, lo primero es…",
+    "o": [
+     "Cerrar el correo",
+     "Cambiar la contraseña y activar la doble verificación",
+     "Cambiar de móvil",
+     "Esperar"
+    ],
+    "ok": 1,
+    "e": "Se refuerzan las cuentas afectadas."
+   },
+   {
+    "q": "La doble verificación consiste en…",
+    "o": [
+     "Cambiar la contraseña dos veces",
+     "Usar dos correos",
+     "Escribir la contraseña dos veces",
+     "Pedir una segunda prueba además de la contraseña"
+    ],
+    "ok": 3,
+    "e": "Añade otra barrera a la contraseña."
+   },
+   {
+    "q": "¿Qué es «algo que tienes»?",
+    "o": [
+     "Tu correo",
+     "Tu contraseña",
+     "Tu nombre",
+     "Tu móvil o una llave de seguridad"
+    ],
+    "ok": 3,
+    "e": "El segundo factor puede ser un objeto."
+   },
+   {
+    "q": "El SMS como segundo factor…",
+    "o": [
+     "Es mejor que nada, pero protege menos que otras opciones",
+     "Es obligatorio",
+     "No funciona nunca",
+     "Es el más seguro"
+    ],
+    "ok": 0,
+    "e": "Puede interceptarse o desviarse."
+   },
+   {
+    "q": "Una llave de seguridad o clave de acceso…",
+    "o": [
+     "Se comparte con amistades",
+     "Pide el código a quien llama",
+     "Resiste mejor el phishing",
+     "Es menos segura que el SMS"
+    ],
+    "ok": 2,
+    "e": "Solo funciona en el sitio real."
+   },
+   {
+    "q": "Alguien te pide el código de verificación por teléfono. ¿Qué haces?",
+    "o": [
+     "Se lo doy",
+     "Cuelgo: es un fraude",
+     "Se lo envío por mensaje",
+     "Se lo digo si es amable"
+    ],
+    "ok": 1,
+    "e": "Nadie legítimo lo pide."
+   },
+   {
+    "q": "Los códigos de recuperación sirven para…",
+    "o": [
+     "Cobrar premios",
+     "Cambiar de operador",
+     "Entrar si pierdes el segundo factor",
+     "Ver tus contraseñas"
+    ],
+    "ok": 2,
+    "e": "Son el plan B."
+   },
+   {
+    "q": "¿Dónde se guardan los códigos de recuperación?",
+    "o": [
+     "En un correo a ti misma",
+     "En el gestor o en papel bien guardado",
+     "En el escritorio",
+     "En una red social"
+    ],
+    "ok": 1,
+    "e": "Fuera del móvil y a salvo."
+   },
+   {
+    "q": "¿Qué haces con una sesión abierta que no reconoces?",
+    "o": [
+     "La ignoro",
+     "La comparto",
+     "La cierro y cambio la contraseña",
+     "La guardo"
+    ],
+    "ok": 2,
+    "e": "Es una señal de acceso no autorizado."
+   },
+   {
+    "q": "Alguien ha entrado en tu cuenta. ¿Qué haces primero?",
+    "o": [
+     "Borro mis datos",
+     "Culpo a un amigo",
+     "Recupero el control: nueva contraseña y cerrar sesiones",
+     "Espero"
+    ],
+    "ok": 2,
+    "e": "Primero se corta el acceso."
+   },
+   {
+    "q": "El correo de recuperación debe…",
+    "o": [
+     "Ser compartido",
+     "No usarse nunca",
+     "Estar abierto en todos los dispositivos",
+     "Estar protegido con su propia doble verificación"
+    ],
+    "ok": 3,
+    "e": "Quien controle el correo puede restablecer otras cuentas."
+   },
+   {
+    "q": "¿Qué bloqueo de pantalla es más seguro?",
+    "o": [
+     "Deslizar",
+     "Ninguno",
+     "PIN de seis o más cifras con huella o cara",
+     "Patrón de cuatro puntos"
+    ],
+    "ok": 2,
+    "e": "Un PIN largo con biometría protege más."
+   },
+   {
+    "q": "El bloqueo automático conviene…",
+    "o": [
+     "Con poco tiempo de inactividad",
+     "Nunca",
+     "Solo de noche",
+     "A los 30 minutos"
+    ],
+    "ok": 0,
+    "e": "Menos tiempo accesible sin ti, mejor."
+   },
+   {
+    "q": "Las actualizaciones automáticas…",
+    "o": [
+     "Borran las copias",
+     "Corrigen fallos de seguridad sin depender de tu memoria",
+     "Gastan batería sin utilidad",
+     "Son peligrosas"
+    ],
+    "ok": 1,
+    "e": "Los parches llegan solos."
+   },
+   {
+    "q": "Una buena copia de seguridad es…",
+    "o": [
+     "Manual una vez al año",
+     "Solo en el propio móvil",
+     "Automática, fuera del dispositivo y con otra copia",
+     "Ninguna"
+    ],
+    "ok": 2,
+    "e": "Una copia en el mismo aparato se pierde con él."
+   },
+   {
+    "q": "El cifrado del dispositivo…",
+    "o": [
+     "Acelera el móvil",
+     "No hace falta",
+     "Protege tus datos si lo pierdes",
+     "Borra los datos"
+    ],
+    "ok": 2,
+    "e": "Sin la clave, los datos no se pueden leer."
+   },
+   {
+    "q": "Una linterna pide acceso a tus contactos. ¿Qué haces?",
+    "o": [
+     "Lo ignoro",
+     "Lo permito",
+     "Lo deniego: no lo necesita",
+     "Lo permito siempre"
+    ],
+    "ok": 2,
+    "e": "Los permisos deben ser los mínimos."
+   },
+   {
+    "q": "Un permiso que solo se necesita al usar la app se concede…",
+    "o": [
+     "Nunca",
+     "Solo mientras se usa",
+     "Siempre",
+     "A todas las apps"
+    ],
+    "ok": 1,
+    "e": "Reduce la exposición."
+   },
+   {
+    "q": "Un teclado de otra empresa pide acceso completo. ¿Qué implica?",
+    "o": [
+     "Que puede leer lo que escribes",
+     "Que es gratuito",
+     "Que mejora la batería",
+     "Nada"
+    ],
+    "ok": 0,
+    "e": "Es un permiso muy sensible."
+   },
+   {
+    "q": "Si te llegan avisos de aprobación de acceso que no has pedido…",
+    "o": [
+     "Los reenvío",
+     "Los apruebo",
+     "Los ignoro",
+     "Los rechazo y cambio la contraseña"
+    ],
+    "ok": 3,
+    "e": "Alguien conoce tu contraseña."
+   },
+   {
+    "q": "Una contraseña como «Lucia2008» es…",
+    "o": [
+     "Muy segura",
+     "Única",
+     "Larga",
+     "Fácil de adivinar por contener datos personales"
+    ],
+    "ok": 3,
+    "e": "Nombre y año son datos previsibles."
+   },
+   {
+    "q": "¿Es obligatorio cambiar las contraseñas cada pocas semanas?",
+    "o": [
+     "No: se cambian cuando hay motivo",
+     "Sí, cada día",
+     "Sí, cada semana",
+     "Siempre"
+    ],
+    "ok": 0,
+    "e": "El cambio periódico sin motivo no mejora la seguridad."
+   },
+   {
+    "q": "¿Qué haces con las contraseñas reales en un ejercicio de PlacetaEDU?",
+    "o": [
+     "Las comparto",
+     "Las publico",
+     "No las escribo: uso solo cuentas ficticias",
+     "Las escribo para comprobar"
+    ],
+    "ok": 2,
+    "e": "Los ejercicios usan solo cuentas ficticias."
+   }
+  ]
+ }
+}
