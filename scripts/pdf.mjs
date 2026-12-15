@@ -140,13 +140,14 @@ export function dotacionOfficePdf({ nombre, curso, upn, password, fecha, finCurs
   texto('Contraseña inicial', X + 16, y - 54, 9, GRIS); texto(password, X + 170, y - 54, 13, INK, true);
   y -= 100;
   parrafo('Al entrar por primera vez tendrás que cambiar la contraseña. No la compartas con nadie y guarda este documento en un lugar seguro o bórralo cuando ya no lo necesites.');
+  parrafo('Si Microsoft te pide configurar la verificación en dos pasos (aplicación Microsoft Authenticator o tu teléfono), puedes posponerla 14 días con «Omitir por ahora» o configurarla en ese momento.');
   texto('La cuenta es temporal: descarga tu trabajo', X, y, 13, [0.75, 0.1, 0.1], true); y -= 22;
   parrafo('La cuenta y todo su contenido se eliminan automáticamente cuando terminas el curso o se emite tu certificado' + (finCurso ? `, y como muy tarde al cierre del curso (${fechaLarga(finCurso)})` : '') + '. Después no se pueden recuperar los archivos.', 10.5, INK, true);
   parrafo('Antes de esa fecha, descarga en tu equipo (Archivo > Guardar como > Descargar una copia) todos los trabajos que quieras conservar.');
   texto('Condiciones de uso', X, y, 13, INK, true); y -= 22;
   for (const l of [
     'Solo para las actividades del curso. Una cuenta por estudiante.',
-    'Sin correo electrónico ni acceso a recursos internos de Grupo de La Placeta.',
+    'Sin correo electrónico ni Teams, y sin acceso a recursos internos de Grupo de La Placeta.',
     'OneDrive de 100 MB y solo personal: no se pueden compartir archivos.',
     'La cuenta pertenece a PlacetaEDU y puede desactivarse si se usa para otros fines.',
     'Si tienes problemas para entrar, escríbenos desde el centro de ayuda de PlacetaEDU.'
