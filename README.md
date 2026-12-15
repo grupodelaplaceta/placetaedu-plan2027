@@ -44,6 +44,9 @@ Para verlo en local: sirve `dist/` con cualquier servidor estático.
 ## Correo (Gmail API)
 Cola con prioridades y tope de 2.000 al día, recordatorios por inactividad, certificado, alta Cisco y notas de módulo. Detalle en `docs/EMAIL.md`.
 
+## Cuentas temporales de Office
+En los cursos de Office, cuenta `@edu.laplaceta.org` de Microsoft 365 (Office web, sin correo ni Teams) mientras dura el curso, con alta y borrado automáticos. Detalle en `docs/OFFICE-TEMP.md`.
+
 ## Panel de administración
 Gestión de usuarios, cursos, convenios, matrículas, altas Cisco, exámenes, certificados, avisos, auditoría y ajustes, con MFA y registro inmutable. Detalle en `docs/ADMIN.md`.
 
@@ -51,16 +54,16 @@ Gestión de usuarios, cursos, convenios, matrículas, altas Cisco, exámenes, ce
 Vercel (`vercel.json`): preview desde `devai`, producción desde `main`. Pasos y condiciones en `docs/DEPLOYMENT.md`.
 
 ## Variables de entorno
-Solo nombres, en `.env.example`: `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (solo servidor), `PAYMENT_PROVIDER_WEBHOOK_SECRET`. La fase 1 no las usa.
+Solo nombres, en `.env.example`: `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (solo servidor), `PAYMENT_PROVIDER_WEBHOOK_SECRET` y las de Office temporal (`MS_*`, `OFFICE_TEMP_*`, solo servidor). La fase 1 no las usa.
 
 ## Estructura
 `src/` sitio (páginas, `legal/`, `partials/`, `css/`, `img/`, `data/courses.json`) · `scripts/` build y lint · `tests/` · `supabase/migrations/` · `docs/` · `.github/`.
 
 ## Integraciones
-Google y PlacetaID (acceso), Cisco Networking Academy (matrícula y certificados Cisco), proveedor de pagos por definir. Detalle en `docs/ARCHITECTURE.md`.
+Google y PlacetaID (acceso), Cisco Networking Academy (matrícula y certificados Cisco), Microsoft 365 (cuentas temporales de Office), proveedor de pagos por definir. Detalle en `docs/ARCHITECTURE.md`.
 
 ## Documentación
-`docs/ARCHITECTURE.md` · `docs/DATABASE.md` · `docs/SECURITY-MODEL.md` · `docs/DEPLOYMENT.md` · `docs/TECH-DEBT.md` · `docs/decisions/` · `docs/releases/` · `docs/audits/` · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)
+`docs/ARCHITECTURE.md` · `docs/DATABASE.md` · `docs/OFFICE-TEMP.md` · `docs/SECURITY-MODEL.md` · `docs/DEPLOYMENT.md` · `docs/TECH-DEBT.md` · `docs/decisions/` · `docs/releases/` · `docs/audits/` · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)
 
 ## Responsables técnicos y de seguridad
 | Técnico | Identificación DIP | Rol |

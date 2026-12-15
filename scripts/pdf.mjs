@@ -162,13 +162,8 @@ function ajusta(font, texto, max, maxSize, minSize, maxLineas) {
   return { size: minSize, lineas: lineas(font, texto, minSize, max).slice(0, maxLineas) };
 }
 
-export function certificadoPdf({ nombre, curso, horas, fecha, codigo, nota, minimo, modalidad, cisco = false, muestra = false, firma = true, entidad = null, fontDir = process.env.PLACETAEDU_FONT_DIR || join(ROOT, 'assets/fonts') }) {
-  const F = cargaFuentes(fontDir);
-  const firmaFile = join(ROOT, 'assets/pdf/firma.png');
-  const logoEnt = entidad && entidad.logo ? cargaImagen(aBuffer(entidad.logo)) : null;
-  const imgs = [['Im1', png('logo.png')], ['Im2', png('seal.png')], ...(cisco ? [['Im3', png('cisco.png')]] : []),
-    ...(firma && existsSync(firmaFile) ? [['Im4', png('firma.png')]] : []), ...(logoEnt ? [['Im5', logoEnt]] : [])];
-  const fontsUsed = [['F1', F.reg], ['F2', F.bold], ['F3', F.disp]];
+// Operaciones de dibujo de una pagina: rectangulos, lineas, texto (fuente estandar o TTF incrustada) e imagenes.
+function lienzo(fontsUsed) {
   const nombresF = new Map(fontsUsed.map(([n, f]) => [f, n]));
   const o = [];
   const rect = (x, y, w, h, c, mode = 'f', lw = 1) => o.push(`q ${c.join(' ')} ${mode === 'f' ? 'rg' : 'RG'} ${lw} w ${x} ${y} ${w} ${h} re ${mode} Q`);
@@ -186,6 +181,17 @@ export function certificadoPdf({ nombre, curso, horas, fecha, codigo, nota, mini
     return w;
   };
   const img = (n, w, h, x, y) => o.push(`q ${w} 0 0 ${h} ${x} ${y} cm /${n} Do Q`);
+  return { o, rect, linea, texto, img };
+}
+
+export function certificadoPdf({ nombre, curso, horas, fecha, codigo, nota, minimo, modalidad, cisco = false, muestra = false, firma = true, entidad = null, fontDir = process.env.PLACETAEDU_FONT_DIR || join(ROOT, 'assets/fonts') }) {
+  const F = cargaFuentes(fontDir);
+  const firmaFile = join(ROOT, 'assets/pdf/firma.png');
+  const logoEnt = entidad && entidad.logo ? cargaImagen(aBuffer(entidad.logo)) : null;
+  const imgs = [['Im1', png('logo.png')], ['Im2', png('seal.png')], ...(cisco ? [['Im3', png('cisco.png')]] : []),
+    ...(firma && existsSync(firmaFile) ? [['Im4', png('firma.png')]] : []), ...(logoEnt ? [['Im5', logoEnt]] : [])];
+  const fontsUsed = [['F1', F.reg], ['F2', F.bold], ['F3', F.disp]];
+  const { o, rect, linea, texto, img } = lienzo(fontsUsed);
   const MX = 56, MAXW = W - 2 * MX;
 
   rect(5, 5, W - 10, H - 10, INK, 'S', 10);
@@ -225,6 +231,11 @@ export function certificadoPdf({ nombre, curso, horas, fecha, codigo, nota, mini
   texto('Puedes comprobar la autenticidad de este certificado en PlacetaEDU con su código de verificación.', W / 2, 42, 8, GRIS, F.reg, true);
   if (muestra) texto('MUESTRA SIN VALIDEZ · datos ficticios', W / 2, 54, 9, ROJO, F.bold, true);
 
+  return ensamblaPdf({ o, imgs, fontsUsed, w: W, h: H, titulo: 'Certificado · ' + curso });
+}
+
+// Une contenido, fuentes (subconjuntos TTF o Helvetica) e imagenes en un PDF 1.4 de una pagina con su tabla xref.
+function ensamblaPdf({ o, imgs, fontsUsed, w, h, titulo }) {
   const content = Buffer.from(o.join('\n'), 'latin1');
   const objs = [];
   const add = (b) => { objs.push(Buffer.isBuffer(b) ? b : Buffer.from(b, 'latin1')); return objs.length; };
@@ -253,8 +264,8 @@ export function certificadoPdf({ nombre, curso, horas, fecha, codigo, nota, mini
     seen.set(f, ref); fontRefs.push(`/${name} ${ref} 0 R`);
   }
   const xo = imgs.map(([nm, im]) => `/${nm} ${add(stream(`/Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} ${im.dict}`, im.data))} 0 R`).join(' ');
-  objs[pageIdx - 1] = Buffer.from(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << ${fontRefs.join(' ')} >> /XObject << ${xo} >> >> /Contents ${contentIdx} 0 R >>`, 'latin1');
-  const info = add(`<< /Title (${esc('Certificado · ' + curso)}) /Author (PlacetaEDU · Grupo de La Placeta) /Producer (PlacetaEDU) >>`);
+  objs[pageIdx - 1] = Buffer.from(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /Font << ${fontRefs.join(' ')} >> /XObject << ${xo} >> >> /Contents ${contentIdx} 0 R >>`, 'latin1');
+  const info = add(`<< /Title (${esc(titulo)}) /Author (PlacetaEDU · Grupo de La Placeta) /Producer (PlacetaEDU) >>`);
 
   const parts = [Buffer.from('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n', 'latin1')], offs = [];
   let pos = parts[0].length;
@@ -263,4 +274,44 @@ export function certificadoPdf({ nombre, curso, horas, fecha, codigo, nota, mini
   xref += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${pos}\n%%EOF\n`;
   parts.push(Buffer.from(xref));
   return Buffer.concat(parts);
+}
+
+// Documento de alta de la cuenta temporal de Office (A4 vertical). Lleva la contrasena inicial: se envia y no se guarda.
+export function dotacionOfficePdf({ nombre, curso, upn, password, fecha, finCurso = null, urlOffice = 'https://www.office.com', muestra = false, fontDir = process.env.PLACETAEDU_FONT_DIR || join(ROOT, 'assets/fonts') }) {
+  const F = cargaFuentes(fontDir), PW = 595, PH = 842, X = 56, MAX = PW - 2 * X;
+  const imgs = [['Im1', png('logo.png')]], fontsUsed = [['F1', F.reg], ['F2', F.bold], ['F3', F.disp]];
+  const { o, rect, texto, img } = lienzo(fontsUsed);
+  let y;
+  const parrafo = (s, { size = 10.5, c = GRIS, font = F.reg, gap = 6, sangria = 0 } = {}) => {
+    for (const l of lineas(font, s, size, MAX - sangria)) { texto(l, X + sangria, y, size, c, font); y -= size * 1.45; }
+    y -= gap;
+  };
+
+  rect(0, PH - 8, PW, 8, INK);
+  img('Im1', 160, 48, X, PH - 96);
+  y = PH - 140;
+  texto('Cuenta temporal de Microsoft 365', X, y, 20, INK, F.disp); y -= 22;
+  texto('Aplicaciones web de Office para las prácticas del curso', X, y, 11, GRIS, F.reg); y -= 32;
+  parrafo(`Hola, ${nombre}. Para el curso «${curso}» se te ha creado una cuenta temporal con acceso a las aplicaciones web de Office (Word, Excel, PowerPoint y otras).`);
+  y -= 4;
+  rect(X, y - 78, MAX, 92, [0.93, 0.94, 1]);
+  const dato = (etq, valor, dy, size = 11) => { texto(etq, X + 16, y - dy, 9, GRIS, F.reg); texto(valor, X + 150, y - dy, size, INK, F.bold); };
+  dato('Dirección de acceso', urlOffice, 6); dato('Usuario', upn, 30); dato('Contraseña inicial', password, 54, 13);
+  y -= 100;
+  parrafo('Al entrar por primera vez tendrás que cambiar la contraseña. No la compartas con nadie y guarda este documento en un lugar seguro o bórralo cuando ya no lo necesites.');
+  parrafo('Si Microsoft te pide configurar la verificación en dos pasos (aplicación Microsoft Authenticator o tu teléfono), puedes posponerla 14 días con «Omitir por ahora» o configurarla en ese momento.');
+  texto('La cuenta es temporal: descarga tu trabajo', X, y, 13, ROJO, F.bold); y -= 22;
+  parrafo('La cuenta y todo su contenido se eliminan automáticamente cuando terminas el curso o se emite tu certificado' + (finCurso ? `, y como muy tarde al cierre del curso (${fechaLarga(finCurso)})` : '') + '. Después no se pueden recuperar los archivos.', { c: INK, font: F.bold });
+  parrafo('Antes de esa fecha, descarga en tu equipo (Archivo > Guardar como > Descargar una copia) todos los trabajos que quieras conservar.');
+  texto('Condiciones de uso', X, y, 13, INK, F.bold); y -= 22;
+  for (const l of [
+    'Solo para las actividades del curso. Una cuenta por estudiante.',
+    'Sin correo electrónico ni Teams, y sin acceso a recursos internos de Grupo de La Placeta.',
+    'OneDrive de 100 MB y solo personal: no se pueden compartir archivos.',
+    'La cuenta pertenece a PlacetaEDU y puede desactivarse si se usa para otros fines.',
+    'Si tienes problemas para entrar, escríbenos desde el centro de ayuda de PlacetaEDU.'
+  ]) { texto('·', X + 2, y, 10.5, GRIS, F.bold); parrafo(l, { gap: 2, sangria: 14 }); }
+  texto(`Emitido el ${fechaLarga(fecha)} · PlacetaEDU · Departamento de Educación · Grupo de La Placeta`, X, 50, 8, GRIS, F.reg);
+  if (muestra) texto('MUESTRA SIN VALIDEZ · datos ficticios', X, 66, 9, ROJO, F.bold);
+  return ensamblaPdf({ o, imgs, fontsUsed, w: PW, h: PH, titulo: 'Cuenta temporal de Office · ' + curso });
 }

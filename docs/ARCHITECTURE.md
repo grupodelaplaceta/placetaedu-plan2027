@@ -7,3 +7,5 @@ Flujo previsto: navegador -> Supabase Auth (Google / PlacetaID) -> API con RLS -
 Versiones y soporte: Node 22 (LTS). PostgreSQL gestionado por Supabase. Revisar fin de soporte cada trimestre (Art. 39).
 Integraciones: Google OAuth, PlacetaID (protocolo por confirmar, se asume OIDC), Cisco Networking Academy (proceso de matrícula por definir), proveedor de pagos (ADR pendiente).
 Modalidades: `open` (gratis), `convenio` (código de grupo; la aportación donativa de la entidad se acuerda aparte y es interna) y `cisco` (matrícula Cisco incluida por convenio).
+
+Cuentas temporales de Office (`api/_lib/office/`, sin dependencias): una aplicación de Entra ID crea y borra cuentas `@edu.laplaceta.org` con Microsoft Graph. El cron `/api/cron/office-temp` (diario en Vercel, horario opcional con GitHub Actions) da las altas de las matrículas nuevas, reintenta las fallidas y borra las que han terminado; usa solo las funciones `office_temp_*` de la base y envía el correo de alta directamente por Gmail. Ver `docs/OFFICE-TEMP.md`.

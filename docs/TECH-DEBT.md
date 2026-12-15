@@ -31,6 +31,9 @@
 | TECH-031 | Certificados: solo emisión manual desde administración; sin emisión automática. | Media | Art. 13 |
 | TECH-032 | Segundo factor propio (`0012`, propuesta): falta probarlo en real, códigos de recuperación y revisión de seguridad. | Alta | Art. 23 |
 | TECH-033 | Registro: revisión legal de la fecha de nacimiento y la edad mínima, consentimiento para menores de 14, registrar la versión de condiciones aceptada y borrado de cuenta. | Alta (bloquea publicar) | Art. 21 |
+| TECH-035 | Cuentas temporales de Office: aplicar `0033`, completar la configuración del tenant (ocultar cuentas en la libreta de direcciones, OneDrive de 100 MB sin compartir con `scripts/onedrive-cuota.ps1`, sitios de SharePoint del Grupo) y prueba de humo real con una persona de prueba. Ver `docs/OFFICE-TEMP-TRASPASO.md`. | Alta (bloquea Office temporal) | Art. 57, 58 |
+| TECH-036 | Microsoft como encargado del tratamiento en la política de privacidad (garantías de transferencia) y consentimiento de menores para cuentas de Office. Uso de licencias de la concesión para ONG con estudiantes, asumido por el responsable el 2026-12-15. | Alta (bloquea Office temporal) | Art. 26 |
+| TECH-037 | La aplicación de Office tiene `User.ReadWrite.All` en todo el tenant (sin Entra ID P1 no hay unidad administrativa restringida). Mitigado en el código (solo borra `@edu.laplaceta.org` con id y UPN coincidentes). Con P1, limitarla a una unidad administrativa. | Media | Art. 21, 23 |
 | TECH-034 | Base compartida: la clave de firma JWT en el servidor permite suplantar cualquier rol de todas las aplicaciones. Migrar a conexión restringida o a un proyecto propio. | Alta (bloquea publicar) | Art. 21 |
 
 - PostBecas: las funciones de asignar y pagar de `0014`–`0020` quedan sin uso (retirarlas en una migración). Sin reclamación de lo pagado hasta que Placeta One tenga ruta. Antes de pagos reales: reevaluar nivel DEVAI y probar contra Placeta One real.

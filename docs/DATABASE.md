@@ -9,3 +9,4 @@ Tablas: `profiles`, `user_roles`, `courses`, `activities`, `groups`, `enrollment
 - Altas de matrícula, pagos y certificados: sin política de escritura para clientes; escribe el servidor o funciones `SECURITY DEFINER` con `search_path` fijado.
 - Verificación pública de certificados: `verify_certificate(code)` devuelve solo curso, titular y fecha.
 Reversión: `0001_init.down.sql` (destructiva; copia previa y aprobación humana).
+- Cuentas temporales de Office (`0033_office_temp.sql`, **propuesta sin aplicar**): `courses.requiere_office_temp`, `courses.ends_at` (cada convocatoria copia los del curso base: ajustar `ends_at` en cada una) y `dotaciones_office_temp`. Una sola dotación vigente por persona (índice único parcial); la persona y administración leen, solo escriben las funciones del servidor `office_temp_*`. La contraseña no se guarda. Detalle en `docs/OFFICE-TEMP.md`.

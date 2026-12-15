@@ -1,0 +1,21 @@
+# Cuentas temporales de Office: altas nuevas, reintentos y bajas cada hora (el Vercel Cron gratuito solo va una vez al dia).
+# Activar creando la variable de repositorio OFFICE_TEMP_WORKER_ENABLED=true; usa los secretos SITE_URL y CRON_SECRET del correo.
+name: office-temp
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  run:
+    if: ${{ vars.OFFICE_TEMP_WORKER_ENABLED == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Barrido de cuentas temporales de Office
+        env:
+          SITE_URL: ${{ secrets.SITE_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          curl --fail --silent --show-error --max-time 120 \
+            -H "Authorization: Bearer ${CRON_SECRET}" "${SITE_URL%/}/api/cron/office-temp"
