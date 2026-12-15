@@ -6,4 +6,5 @@ Flujo previsto: navegador -> Supabase Auth (Google / PlacetaID) -> API con RLS -
 
 Versiones y soporte: Node 22 (LTS). PostgreSQL gestionado por Supabase. Revisar fin de soporte cada trimestre (Art. 39).
 Integraciones: Google OAuth, PlacetaID (protocolo por confirmar, se asume OIDC), Cisco Networking Academy (proceso de matrícula por definir), proveedor de pagos (ADR pendiente).
+Dotaciones temporales de Microsoft 365 (`server/office-temp/`, sin dependencias): Microsoft Graph con una aplicación de Entra ID crea y borra cuentas `@edu.laplaceta.org` para los cursos de Office. Código de servidor; dónde se ejecuta (funciones o trabajo programado) depende de TECH-017 y TECH-019. Ver `docs/OFFICE-TEMP.md`.
 Modalidades: `open` (gratis), `convenio` (código de grupo + matrícula simbólica) y `cisco` (matrícula Cisco incluida por convenio).

@@ -11,6 +11,7 @@ Campus online del Departamento de Educación de Grupo de La Placeta: formación 
 - Textos legales para España y la UE (`src/legal/`) y centro de ayuda multipágina (`src/ayuda/`).
 - Certificados PDF: `scripts/pdf.mjs` genera el PDF y `npm run build` crea una muestra en `dist/ejemplo/`.
 - Campus virtual de demostración (`src/demo/`): carrusel de cursos con «+» y código de inscripción, calendario, notificaciones (incluido el alta en Cisco), calificaciones, certificados y entorno de curso con examen protegido. Diseño en `docs/CAMPUS.md`.
+- Cuentas temporales de Office (`server/office-temp/`): cuenta `@edu.laplaceta.org` sin correo ni OneDrive mientras dura un curso de Office y borrado automático al terminar. Guía y estado en `docs/OFFICE-TEMP.md` (no verificado contra Microsoft todavía).
 - Diseño: solo colores planos y las imágenes originales de marca (roseta, sello y logo de Cisco) sin modificar.
 
 **Hecho en v0.1.0:** sitio público (inicio, catálogo, textos legales), portadas de curso, cabeceras de seguridad, esquema SQL con RLS (propuesto) y CI.
@@ -39,16 +40,16 @@ Para verlo en local: sirve `dist/` con cualquier servidor estático.
 Vercel (`vercel.json`): preview desde `devai`, producción desde `main`. Pasos y condiciones en `docs/DEPLOYMENT.md`.
 
 ## Variables de entorno
-Solo nombres, en `.env.example`: `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (solo servidor), `PAYMENT_PROVIDER_WEBHOOK_SECRET`. La fase 1 no las usa.
+Solo nombres, en `.env.example`: `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (solo servidor), `PAYMENT_PROVIDER_WEBHOOK_SECRET` y las de Office temporal (`MS_*`, `OFFICE_TEMP_*`, solo servidor). La fase 1 no las usa.
 
 ## Estructura
-`src/` sitio (páginas, `legal/`, `partials/`, `css/`, `fonts/`, `img/`, `data/courses.json`) · `scripts/` build y lint · `tests/` · `supabase/migrations/` · `docs/` · `.github/`.
+`src/` sitio (páginas, `legal/`, `partials/`, `css/`, `fonts/`, `img/`, `data/courses.json`) · `scripts/` build, lint y PDF · `server/` código de servidor (`office-temp/`) · `tests/` · `supabase/migrations/` · `docs/` · `.github/`.
 
 ## Integraciones
 Google y PlacetaID (acceso), Cisco Networking Academy (matrícula y certificados Cisco), proveedor de pagos por definir. Detalle en `docs/ARCHITECTURE.md`.
 
 ## Documentación
-`docs/ARCHITECTURE.md` · `docs/DATABASE.md` · `docs/SECURITY-MODEL.md` · `docs/DEPLOYMENT.md` · `docs/TECH-DEBT.md` · `docs/decisions/` · `docs/releases/` · `docs/audits/` · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)
+`docs/ARCHITECTURE.md` · `docs/DATABASE.md` · `docs/OFFICE-TEMP.md` · `docs/SECURITY-MODEL.md` · `docs/DEPLOYMENT.md` · `docs/TECH-DEBT.md` · `docs/decisions/` · `docs/releases/` · `docs/audits/` · [SECURITY.md](SECURITY.md) · [CHANGELOG.md](CHANGELOG.md)
 
 ## Responsables técnicos y de seguridad
 | Técnico | Identificación DIP | Rol |

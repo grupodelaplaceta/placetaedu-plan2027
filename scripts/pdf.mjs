@@ -90,18 +90,23 @@ export function certificadoPdf({ nombre, curso, horas, fecha, codigo, cisco = fa
   texto('Comprueba la autenticidad de este certificado en PlacetaEDU con su código de verificación.', W / 2, 40, 8, GRIS, false, true);
   if (muestra) texto('MUESTRA SIN VALIDEZ · datos ficticios', W / 2, 52, 9, [0.75, 0.1, 0.1], true, true);
 
-  const content = Buffer.from(o.join('\n'), 'latin1');
+  return ensamblar({ ops: o, imgs, w: W, h: H, titulo: 'Certificado · ' + curso });
+}
+
+// Une contenido, fuentes Helvetica e imagenes en un PDF 1.4 de una pagina con su tabla xref.
+function ensamblar({ ops, imgs, w, h, titulo }) {
+  const content = Buffer.from(ops.join('\n'), 'latin1');
   const objs = [];
   const add = (b) => { objs.push(Buffer.isBuffer(b) ? b : Buffer.from(b, 'latin1')); return objs.length; };
   add('<< /Type /Catalog /Pages 2 0 R >>');
   add('<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
   const xo = imgs.map(([n], i) => `/${n} ${7 + i} 0 R`).join(' ');
-  add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> /XObject << ${xo} >> >> /Contents 4 0 R >>`);
+  add(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /Font << /F1 5 0 R /F2 6 0 R >> /XObject << ${xo} >> >> /Contents 4 0 R >>`);
   add(Buffer.concat([Buffer.from(`<< /Length ${content.length} >>\nstream\n`), content, Buffer.from('\nendstream')]));
   add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
   add('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
   for (const [, im] of imgs) add(Buffer.concat([Buffer.from(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /DecodeParms << /Predictor 15 /Colors 3 /BitsPerComponent 8 /Columns ${im.w} >> /Length ${im.data.length} >>\nstream\n`), im.data, Buffer.from('\nendstream')]));
-  const info = add(`<< /Title (${esc('Certificado · ' + curso)}) /Author (PlacetaEDU · Grupo de La Placeta) /Producer (PlacetaEDU) >>`);
+  const info = add(`<< /Title (${esc(titulo)}) /Author (PlacetaEDU · Grupo de La Placeta) /Producer (PlacetaEDU) >>`);
 
   const parts = [Buffer.from('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n', 'latin1')], offs = [];
   let pos = parts[0].length;
@@ -110,4 +115,43 @@ export function certificadoPdf({ nombre, curso, horas, fecha, codigo, cisco = fa
   xref += `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R /Info ${info} 0 R >>\nstartxref\n${pos}\n%%EOF\n`;
   parts.push(Buffer.from(xref));
   return Buffer.concat(parts);
+}
+
+// Documento de alta de la cuenta temporal de Office (A4 vertical). Lleva la contrasena inicial: no se guarda en disco.
+export function dotacionOfficePdf({ nombre, curso, upn, password, fecha, finCurso = null, urlOffice = 'https://www.office.com', muestra = false }) {
+  const PW = 595, PH = 842, X = 60, MAX = PW - 2 * X;
+  const imgs = [['Im1', png('logo.png')]];
+  const o = [];
+  const texto = (s, x, y, size, c, bold = false) => o.push(`BT ${col(c)} rg /${bold ? 'F2' : 'F1'} ${size} Tf ${x} ${y} Td (${esc(s)}) Tj ET`);
+  const rect = (x, y, w, h, c) => o.push(`q ${col(c)} rg ${x} ${y} ${w} ${h} re f Q`);
+  let y = PH - 70;
+  const parrafo = (s, size = 10.5, c = GRIS, bold = false, gap = 6) => { for (const l of ajustar(s, size, MAX, bold)) { texto(l, X, y, size, c, bold); y -= size * 1.45; } y -= gap; };
+
+  rect(0, PH - 8, PW, 8, INK);
+  o.push(`q 160 0 0 48 ${X} ${PH - 100} cm /Im1 Do Q`);
+  y = PH - 140;
+  texto('Cuenta temporal de Microsoft 365', X, y, 20, INK, true); y -= 22;
+  texto('Aplicaciones web de Office para las prácticas del curso', X, y, 11, GRIS); y -= 34;
+  parrafo(`Hola, ${nombre}. Para el curso «${curso}» se te ha creado una cuenta temporal con acceso a las aplicaciones web de Office (Word, Excel, PowerPoint y otras).`);
+  y -= 4;
+  rect(X, y - 78, MAX, 92, [0.93, 0.94, 1]);
+  texto('Dirección de acceso', X + 16, y - 6, 9, GRIS); texto(urlOffice, X + 170, y - 6, 11, INK, true);
+  texto('Usuario', X + 16, y - 30, 9, GRIS); texto(upn, X + 170, y - 30, 11, INK, true);
+  texto('Contraseña inicial', X + 16, y - 54, 9, GRIS); texto(password, X + 170, y - 54, 13, INK, true);
+  y -= 100;
+  parrafo('Al entrar por primera vez tendrás que cambiar la contraseña. No la compartas con nadie y guarda este documento en un lugar seguro o bórralo cuando ya no lo necesites.');
+  texto('La cuenta es temporal: descarga tu trabajo', X, y, 13, [0.75, 0.1, 0.1], true); y -= 22;
+  parrafo('La cuenta y todo su contenido se eliminan automáticamente cuando terminas el curso o se emite tu certificado' + (finCurso ? `, y como muy tarde al cierre del curso (${fechaLarga(finCurso)})` : '') + '. Después no se pueden recuperar los archivos.', 10.5, INK, true);
+  parrafo('Antes de esa fecha, descarga en tu equipo (Archivo > Guardar como > Descargar una copia) todos los trabajos que quieras conservar.');
+  texto('Condiciones de uso', X, y, 13, INK, true); y -= 22;
+  for (const l of [
+    'Solo para las actividades del curso. Una cuenta por estudiante.',
+    'Sin correo electrónico ni acceso a recursos internos de Grupo de La Placeta.',
+    'La cuenta pertenece a PlacetaEDU y puede desactivarse si se usa para otros fines.',
+    'Si tienes problemas para entrar, escríbenos desde el centro de ayuda de PlacetaEDU.'
+  ]) parrafo('·  ' + l, 10.5, GRIS, false, 2);
+  y -= 10;
+  texto(`Emitido el ${fechaLarga(fecha)} · PlacetaEDU · Departamento de Educación · Grupo de La Placeta`, X, 50, 8, GRIS);
+  if (muestra) texto('MUESTRA SIN VALIDEZ · datos ficticios', X, 70, 9, [0.75, 0.1, 0.1], true);
+  return ensamblar({ ops: o, imgs, w: PW, h: PH, titulo: 'Cuenta temporal de Office · ' + curso });
 }

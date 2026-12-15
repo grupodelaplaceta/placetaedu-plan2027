@@ -21,7 +21,7 @@ function* walk(d) {
   }
 }
 let fallos = 0;
-for (const f of walk(join(ROOT, 'src'))) {
+for (const f of [...walk(join(ROOT, 'src')), ...walk(join(ROOT, 'server'))]) {
   if (!EXT.has(extname(f))) continue;
   readFileSync(f, 'utf8').split('\n').forEach((l, i) => {
     for (const [re, msg] of REGLAS) if (re.test(l)) { console.log(`FALLA ${f.replace(ROOT + '/', '')}:${i + 1} ${msg}`); fallos++; }

@@ -10,7 +10,7 @@ Mikel Alegre Marcos (DIP-23749931M), responsable técnico y de seguridad.
 Node.js 22, HTML/CSS estáticos con generador propio sin dependencias, PostgreSQL con Supabase (RLS), despliegue estático por definir (`docs/DEPLOYMENT.md`).
 
 ## Estructura
-src/ (páginas, legal/, partials/, css/, img/, data/), scripts/ (build, lint, covers), tests/, supabase/migrations/, docs/.
+src/ (páginas, legal/, partials/, css/, img/, data/), server/ (código de servidor), scripts/ (build, lint, covers), tests/, supabase/migrations/, docs/.
 
 ## Comandos
 Instalar: no hay dependencias | Lint: npm run lint | Build: npm run build | Pruebas: npm test | Todo: npm run check

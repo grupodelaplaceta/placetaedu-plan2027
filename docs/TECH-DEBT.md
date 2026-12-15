@@ -18,3 +18,7 @@
 | TECH-012 | Exponer la API que Placeta Joven espera de PlacetaEDU (`GET /pathways`; PlacetaEDU es la fuente de verdad de cursos, actividades, progreso y certificados). | Media | Art. 13 |
 | TECH-013 | Recompensas en Pz y becas sobre la matrícula: dependen de Banco de La Placeta y RSP. Al activarlas, reevaluar a nivel 3 (ADR 0002). | Alta | Art. 6 |
 | TECH-014 | Alinear los textos legales con los vigentes del Grupo (servidos desde el BOLP). Ver `docs/LEGAL-SOURCES.md`. | Alta (bloquea publicar) | Art. 26 |
+| TECH-018 | Envío de correo transaccional: no existe todavía. Elegir proveedor (ADR: UE, RGPD, dominio remitente con SPF/DKIM/DMARC) y conectarlo a `server/office-temp/cli.mjs`. Hasta entonces las altas de Office quedan sin correo. | Alta (bloquea Office temporal) | Art. 13, 26 |
+| TECH-019 | Ejecutar `alta`/`baja` de Office al activar matrícula y al emitir certificado, y el `barrido` diario (cron de Vercel, pg_cron o similar). Depende de TECH-017. | Alta | Art. 13 |
+| TECH-020 | Configurar el tenant (dominio, aplicación, permisos, unidad administrativa) y prueba de humo real de Office temporal, incluido si Office en la web funciona sin OneDrive. Ver `docs/OFFICE-TEMP.md`. | Alta (bloquea Office temporal) | Art. 57, 58 |
+| TECH-021 | Microsoft como encargado del tratamiento en la política de privacidad (garantías de transferencia) y consentimiento de menores para cuentas de Office. | Alta (bloquea Office temporal) | Art. 26 |

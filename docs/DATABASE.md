@@ -7,4 +7,5 @@ Tablas: `profiles`, `user_roles`, `courses`, `activities`, `groups`, `enrollment
 - Matrícula simbólica: se fija en el convenio y se guarda por grupo (`groups.enrollment_fee_cents`): 0, o de 100 a 500 céntimos (1 € a 5 € por estudiante). La matrícula Cisco depende del tipo de curso (`courses.cisco_matricula`).
 - Altas de matrícula, pagos y certificados: sin política de escritura para clientes; escribe el servidor o funciones `SECURITY DEFINER` con `search_path` fijado.
 - Verificación pública de certificados: `verify_certificate(code)` devuelve solo curso, titular y fecha.
+- Dotaciones temporales de Office (`0003_office_temp.sql`, **propuesta sin ejecutar**): `courses.requiere_office_temp`, `courses.ends_at` y `dotaciones_office_temp`. Una sola dotación vigente por estudiante (índice único parcial); el estudiante solo lee las suyas y escribe el servidor. La contraseña no se guarda. Detalle en `docs/OFFICE-TEMP.md`.
 Reversión: `0001_init.down.sql` (destructiva; copia previa y aprobación humana).
