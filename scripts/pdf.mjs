@@ -147,7 +147,7 @@ export function dotacionOfficePdf({ nombre, curso, upn, password, fecha, finCurs
   for (const l of [
     'Solo para las actividades del curso. Una cuenta por estudiante.',
     'Sin correo electrónico ni acceso a recursos internos de Grupo de La Placeta.',
-    'Espacio de OneDrive reducido y solo personal: no se pueden compartir archivos.',
+    'OneDrive de 100 MB y solo personal: no se pueden compartir archivos.',
     'La cuenta pertenece a PlacetaEDU y puede desactivarse si se usa para otros fines.',
     'Si tienes problemas para entrar, escríbenos desde el centro de ayuda de PlacetaEDU.'
   ]) parrafo('·  ' + l, 10.5, GRIS, false, 2);

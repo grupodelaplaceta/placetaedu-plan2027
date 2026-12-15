@@ -49,8 +49,8 @@ Nadie con herramientas automáticas tiene acceso al tenant. Pasos, por este orde
 Word, Excel y PowerPoint en la web guardan los documentos en OneDrive; sin él no se pueden crear ni guardar archivos. **Decisión del responsable (2026-12-15): OneDrive activo con cuota mínima**, sin compartir, y borrado con la cuenta al terminar el curso. Por eso `OFFICE_TEMP_DISABLED_PLANS` solo desactiva `EXCHANGE_S_STANDARD`.
 
 Lo que hay que configurar a mano (el código no lo hace: Graph no gestiona cuotas de OneDrive):
-- **Cuota por cuenta, no por tenant.** El límite de almacenamiento predeterminado del centro de administración de SharePoint se aplica a **todo** el Grupo, personal incluido: no bajarlo. Fijar la cuota en cada OneDrive de estudiante con PowerShell de SharePoint Online (`Set-SPOSite -Identity <url del OneDrive> -StorageQuota <MB>`), por ejemplo en una tarea programada del administrador sobre los usuarios de la unidad administrativa. El OneDrive se crea al primer acceso del estudiante. El tamaño (en MB) lo decide el responsable.
-- **Sin compartir:** desactivar el uso compartido externo en esos OneDrive (`Set-SPOSite -SharingCapability Disabled`), sin cambiar la opción de todo el tenant.
+- **Cuota por cuenta, no por tenant.** El límite de almacenamiento predeterminado del centro de administración de SharePoint se aplica a **todo** el Grupo, personal incluido: no bajarlo. Fijar la cuota en cada OneDrive de estudiante con **100 MB** (decidido el 2026-12-15) mediante `scripts/onedrive-cuota.ps1`, que solo toca los OneDrive cuya URL termina en `_edu_laplaceta_org`, aplica la cuota (aviso al 80 %) y desactiva el uso compartido. Lo ejecuta una persona con rol de administración de SharePoint, a mano o como tarea programada diaria, porque el OneDrive se crea al primer acceso del estudiante. Probar primero con `-WhatIf`.
+- **Sin compartir:** lo hace el mismo script en esos OneDrive, sin cambiar la opción de todo el tenant.
 - **Borrado:** al borrar el usuario, su OneDrive pasa a la retención de OneDrive del tenant (30 días por defecto) y después se elimina. Revisar que ninguna directiva de retención lo conserve más.
 - Si se prefiere no tener OneDrive, basta con añadir `SHAREPOINTSTANDARD` a `OFFICE_TEMP_DISABLED_PLANS`, sabiendo que no se podrá guardar.
 
@@ -60,4 +60,4 @@ Lo que hay que configurar a mano (el código no lo hace: Graph no gestiona cuota
 - Las claves (`MS_CLIENT_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`) solo en el servidor.
 
 ## Prueba de humo (antes de producción)
-1 estudiante de prueba: alta → PDF y correo recibidos → entrar en office.com y cambiar la contraseña → crear, guardar y descargar un documento de Word y uno de Excel → comprobar que no hay Outlook, que OneDrive tiene la cuota mínima y no permite compartir fuera → emitir certificado → comprobar que la cuenta ya no existe y que la licencia vuelve a estar libre → `barrido` sin errores.
+1 estudiante de prueba: alta → PDF y correo recibidos → entrar en office.com y cambiar la contraseña → crear, guardar y descargar un documento de Word y uno de Excel → comprobar que no hay Outlook, que, tras ejecutar `scripts/onedrive-cuota.ps1`, OneDrive tiene 100 MB y no permite compartir fuera → emitir certificado → comprobar que la cuenta ya no existe y que la licencia vuelve a estar libre → `barrido` sin errores.

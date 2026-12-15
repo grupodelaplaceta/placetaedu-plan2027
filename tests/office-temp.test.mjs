@@ -193,6 +193,7 @@ test('office: PDF de alta valido con aviso de borrado', () => {
   assert.ok(s.startsWith('%PDF-1.4') && s.trimEnd().endsWith('%%EOF'));
   assert.ok(s.includes('La cuenta es temporal: descarga tu trabajo'));
   assert.ok(s.includes('marta.serra@edu.laplaceta.org'));
+  assert.ok(s.includes('OneDrive de 100 MB'));
   const start = Number(s.match(/startxref\n(\d+)/)[1]);
   assert.equal(s.slice(start, start + 4), 'xref');
 });
