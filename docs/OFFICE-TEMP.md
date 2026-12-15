@@ -1,4 +1,5 @@
 # Dotaciones temporales de Microsoft 365 (edu.laplaceta.org)
+Pasos pendientes, en orden: `docs/OFFICE-TEMP-TRASPASO.md`.
 **Estado:** código y pruebas listos (`server/office-temp/`, `tests/office-temp.test.mjs`). **No verificado contra Microsoft ni contra Supabase:** la migración `0003_office_temp.sql` no se ha aplicado, no hay tenant configurado, no existe todavía envío de correo (TECH-018) y la prueba de humo con una cuenta real está pendiente (TECH-020).
 
 ## Qué hace
