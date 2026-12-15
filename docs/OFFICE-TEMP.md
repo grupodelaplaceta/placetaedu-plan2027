@@ -2,7 +2,7 @@
 **Estado:** código y pruebas listos (`server/office-temp/`, `tests/office-temp.test.mjs`). **No verificado contra Microsoft ni contra Supabase:** la migración `0003_office_temp.sql` no se ha aplicado, no hay tenant configurado, no existe todavía envío de correo (TECH-018) y la prueba de humo con una cuenta real está pendiente (TECH-020).
 
 ## Qué hace
-Un estudiante con matrícula activa en un curso con `courses.requiere_office_temp = true` recibe una cuenta `nombre.apellido@edu.laplaceta.org` con las aplicaciones web de Office, sin correo (Exchange) ni OneDrive, sin roles de administración. La cuenta se borra, y la licencia queda libre, cuando se emite su certificado, termina su matrícula o cierra el curso.
+Un estudiante con matrícula activa en un curso con `courses.requiere_office_temp = true` recibe una cuenta `nombre.apellido@edu.laplaceta.org` con las aplicaciones web de Office y OneDrive con cuota mínima (solo para poder guardar), sin correo (Exchange) y sin roles de administración. La cuenta se borra, y la licencia queda libre, cuando se emite su certificado, termina su matrícula o cierra el curso.
 
 ## Piezas
 | Archivo | Función |
@@ -21,7 +21,7 @@ Un estudiante con matrícula activa en un curso con `courses.requiere_office_tem
 2. Si ya tiene una dotación vigente (`pendiente`, `activa` o `error`) para **otro** curso, no crea nada (`ya_tiene_dotacion`). La base de datos lo garantiza con el índice único parcial `dotaciones_office_temp_una_vigente`, también si llegan dos altas a la vez.
 3. Comprueba licencias libres del SKU configurado (`sin_licencias` si no quedan).
 4. Reserva un UPN libre (en la BD y en Microsoft) y guarda la fila en `pendiente` **antes** de llamar a Microsoft.
-5. `POST /users` con `usageLocation` y cambio de contraseña obligatorio, y `POST /users/{id}/assignLicense` con `disabledPlans` (Exchange y SharePoint/OneDrive por defecto). Estado `activa`.
+5. `POST /users` con `usageLocation` y cambio de contraseña obligatorio, y `POST /users/{id}/assignLicense` con `disabledPlans` (Exchange por defecto). Estado `activa`.
 6. Genera el PDF, envía el correo al correo personal y marca `pdf_generado` y `correo_enviado`.
 
 Es **idempotente**: si algo falla, la fila queda en `error` (o `activa` sin correo) con `ultimo_error` e `intentos`, y al repetir se reanuda donde se quedó sin crear otra cuenta ni mandar dos correos. Como la contraseña no se guarda en ningún sitio, si hay que reenviar el correo se genera una nueva.
@@ -45,10 +45,14 @@ Nadie con herramientas automáticas tiene acceso al tenant. Pasos, por este orde
 7. **Restricciones** para las cuentas de la unidad administrativa: sin roles, sin acceso a Teams ni a sitios de SharePoint del Grupo, uso compartido externo desactivado, y que no aparezcan en la libreta de direcciones.
 8. **Planes de servicio:** con `node server/office-temp/cli.mjs licencias` (ya con las variables cargadas) se comprueba que los nombres de `OFFICE_TEMP_DISABLED_PLANS` existen en el SKU. Si no existen, el alta falla con un error claro en vez de dar una licencia completa.
 
-## Riesgo conocido: Office en la web sin OneDrive (bloquea producción)
-Word, Excel y PowerPoint en la web **guardan los documentos en OneDrive**. Si se desactiva el plan de SharePoint/OneDrive (`SHAREPOINTSTANDARD`), es probable que el estudiante no pueda crear ni guardar archivos, solo abrir algunos. Por eso la prueba de humo con una cuenta real es obligatoria antes de usarlo (TECH-020). Si se confirma, hay dos opciones, a decidir por la persona responsable:
-- **A.** Mantener OneDrive activo con cuota mínima (SharePoint admin → OneDrive → límite de almacenamiento), uso compartido desactivado y borrado al final del curso (ya lo hace la baja). Se configura quitando `SHAREPOINTSTANDARD` de `OFFICE_TEMP_DISABLED_PLANS`.
-- **B.** Mantenerlo desactivado y trabajar solo con descargas, si la prueba demuestra que es viable.
+## OneDrive con cuota mínima (decidido)
+Word, Excel y PowerPoint en la web guardan los documentos en OneDrive; sin él no se pueden crear ni guardar archivos. **Decisión del responsable (2026-12-15): OneDrive activo con cuota mínima**, sin compartir, y borrado con la cuenta al terminar el curso. Por eso `OFFICE_TEMP_DISABLED_PLANS` solo desactiva `EXCHANGE_S_STANDARD`.
+
+Lo que hay que configurar a mano (el código no lo hace: Graph no gestiona cuotas de OneDrive):
+- **Cuota por cuenta, no por tenant.** El límite de almacenamiento predeterminado del centro de administración de SharePoint se aplica a **todo** el Grupo, personal incluido: no bajarlo. Fijar la cuota en cada OneDrive de estudiante con PowerShell de SharePoint Online (`Set-SPOSite -Identity <url del OneDrive> -StorageQuota <MB>`), por ejemplo en una tarea programada del administrador sobre los usuarios de la unidad administrativa. El OneDrive se crea al primer acceso del estudiante. El tamaño (en MB) lo decide el responsable.
+- **Sin compartir:** desactivar el uso compartido externo en esos OneDrive (`Set-SPOSite -SharingCapability Disabled`), sin cambiar la opción de todo el tenant.
+- **Borrado:** al borrar el usuario, su OneDrive pasa a la retención de OneDrive del tenant (30 días por defecto) y después se elimina. Revisar que ninguna directiva de retención lo conserve más.
+- Si se prefiere no tener OneDrive, basta con añadir `SHAREPOINTSTANDARD` a `OFFICE_TEMP_DISABLED_PLANS`, sabiendo que no se podrá guardar.
 
 ## Seguridad y datos personales
 - La contraseña inicial viaja en el correo y en el PDF, como se pidió. No se guarda en la BD ni en registros. Alternativa más segura a valorar: mostrarla solo dentro del campus autenticado.
@@ -56,4 +60,4 @@ Word, Excel y PowerPoint en la web **guardan los documentos en OneDrive**. Si se
 - Las claves (`MS_CLIENT_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`) solo en el servidor.
 
 ## Prueba de humo (antes de producción)
-1 estudiante de prueba: alta → PDF y correo recibidos → entrar en office.com y cambiar la contraseña → crear, guardar y descargar un documento de Word y uno de Excel → comprobar que no hay Outlook ni OneDrive (o que OneDrive tiene la cuota mínima, si se elige la opción A) → emitir certificado → comprobar que la cuenta ya no existe y que la licencia vuelve a estar libre → `barrido` sin errores.
+1 estudiante de prueba: alta → PDF y correo recibidos → entrar en office.com y cambiar la contraseña → crear, guardar y descargar un documento de Word y uno de Excel → comprobar que no hay Outlook, que OneDrive tiene la cuota mínima y no permite compartir fuera → emitir certificado → comprobar que la cuenta ya no existe y que la licencia vuelve a estar libre → `barrido` sin errores.

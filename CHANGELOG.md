@@ -11,7 +11,7 @@ Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y versionado
 - El sitio y el campus se muestran siempre en modo claro, con independencia del tema del dispositivo.
 
 ### Añadido
-- Dotaciones temporales de Microsoft 365 para cursos de Office (`server/office-temp/`): alta y baja con Microsoft Graph sin correo ni OneDrive, una dotación vigente por estudiante, reintentos idempotentes, barrido diario, PDF de alta (`dotacionOfficePdf`), migración `0003_office_temp.sql` (sin ejecutar), 16 pruebas y guía `docs/OFFICE-TEMP.md`. Pendiente de correo (TECH-018), ejecución (TECH-019), tenant y prueba real (TECH-020) y texto legal (TECH-021).
+- Dotaciones temporales de Microsoft 365 para cursos de Office (`server/office-temp/`): alta y baja con Microsoft Graph sin correo y con OneDrive en cuota mínima, una dotación vigente por estudiante, reintentos idempotentes, barrido diario, PDF de alta (`dotacionOfficePdf`), migración `0003_office_temp.sql` (sin ejecutar), 16 pruebas y guía `docs/OFFICE-TEMP.md`. Pendiente de correo (TECH-018), ejecución (TECH-019), tenant y prueba real (TECH-020) y texto legal (TECH-021).
 - Fila de Microsoft en la política de privacidad, con garantías PENDIENTE.
 - Fuentes Sora y Plus Jakarta Sans autoalojadas en formato WOFF2, con licencias OFL y prueba de publicación en el build.
 - Campus virtual de demostración: carrusel de cursos, calendario, notificaciones, calificaciones y entorno de curso con pantalla de carga, todos los tipos de contenido y examen final protegido.

@@ -11,7 +11,7 @@ Campus online del Departamento de Educación de Grupo de La Placeta: formación 
 - Textos legales para España y la UE (`src/legal/`) y centro de ayuda multipágina (`src/ayuda/`).
 - Certificados PDF: `scripts/pdf.mjs` genera el PDF y `npm run build` crea una muestra en `dist/ejemplo/`.
 - Campus virtual de demostración (`src/demo/`): carrusel de cursos con «+» y código de inscripción, calendario, notificaciones (incluido el alta en Cisco), calificaciones, certificados y entorno de curso con examen protegido. Diseño en `docs/CAMPUS.md`.
-- Cuentas temporales de Office (`server/office-temp/`): cuenta `@edu.laplaceta.org` sin correo ni OneDrive mientras dura un curso de Office y borrado automático al terminar. Guía y estado en `docs/OFFICE-TEMP.md` (no verificado contra Microsoft todavía).
+- Cuentas temporales de Office (`server/office-temp/`): cuenta `@edu.laplaceta.org` sin correo y con OneDrive en cuota mínima mientras dura un curso de Office y borrado automático al terminar. Guía y estado en `docs/OFFICE-TEMP.md` (no verificado contra Microsoft todavía).
 - Diseño: solo colores planos y las imágenes originales de marca (roseta, sello y logo de Cisco) sin modificar.
 
 **Hecho en v0.1.0:** sitio público (inicio, catálogo, textos legales), portadas de curso, cabeceras de seguridad, esquema SQL con RLS (propuesto) y CI.

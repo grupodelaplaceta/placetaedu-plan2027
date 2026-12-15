@@ -11,7 +11,7 @@ import { dotacionOfficePdf } from '../scripts/pdf.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SKU = { skuId: 'sku-1', skuPartNumber: 'O365_BUSINESS_ESSENTIALS', servicePlans: [
   { servicePlanId: 'p-exo', servicePlanName: 'EXCHANGE_S_STANDARD' }, { servicePlanId: 'p-spo', servicePlanName: 'SHAREPOINTSTANDARD' }, { servicePlanId: 'p-wac', servicePlanName: 'SHAREPOINTWAC' }] };
-const CONFIG = { dominio: 'edu.laplaceta.org', sku: 'O365_BUSINESS_ESSENTIALS', planesDeshabilitados: ['EXCHANGE_S_STANDARD', 'SHAREPOINTSTANDARD'], usageLocation: 'ES' };
+const CONFIG = { dominio: 'edu.laplaceta.org', sku: 'O365_BUSINESS_ESSENTIALS', planesDeshabilitados: ['EXCHANGE_S_STANDARD'], usageLocation: 'ES' };
 
 // Dobles en memoria de la base de datos y de Microsoft Graph
 function escenario({ libres = 5, curso = {}, alumno = {}, matricula = {}, fallos = {} } = {}) {
@@ -63,14 +63,14 @@ test('office: contrasena temporal larga y con los cuatro tipos de caracter', () 
   assert.equal(vistas.size, 50);
 });
 
-test('office: alta completa crea usuario, asigna licencia sin correo ni OneDrive, genera PDF y envia correo', async () => {
+test('office: alta completa crea usuario, asigna licencia sin correo, genera PDF y envia correo', async () => {
   const { svc, filas, llamadas, correos } = escenario();
   const r = await svc.alta('e1');
   assert.equal(r.resultado, 'activa');
   assert.equal(r.upn, 'marta.serra@edu.laplaceta.org');
   const crear = llamadas.find((l) => l[0] === 'crear')[1];
   assert.equal(crear.usageLocation, 'ES');
-  assert.deepEqual(llamadas.find((l) => l[0] === 'licencia').slice(2), ['sku-1', ['p-exo', 'p-spo']]);
+  assert.deepEqual(llamadas.find((l) => l[0] === 'licencia').slice(2), ['sku-1', ['p-exo']]);
   assert.equal(correos.length, 1);
   assert.equal(correos[0].para, 'marta@example.org');
   assert.ok(correos[0].texto.includes(crear.password));
@@ -179,11 +179,11 @@ test('office: Graph reintenta 429 respetando Retry-After y no reintenta 400', as
   assert.match(urls[0], /login\.microsoftonline\.com\/ten\/oauth2\/v2\.0\/token/);
 });
 
-test('office: configuracion exige variables y desactiva correo y OneDrive por defecto', () => {
+test('office: configuracion exige variables y desactiva solo el correo por defecto (OneDrive con cuota minima)', () => {
   assert.throws(() => leerConfig({}), /MS_TENANT_ID/);
   const c = leerConfig({ MS_TENANT_ID: 't', MS_CLIENT_ID: 'c', MS_CLIENT_SECRET: 's', OFFICE_TEMP_SKU: 'X', SUPABASE_URL: 'u', SUPABASE_SERVICE_ROLE_KEY: 'k' });
   assert.equal(c.servicio.dominio, 'edu.laplaceta.org');
-  assert.deepEqual(c.servicio.planesDeshabilitados, ['EXCHANGE_S_STANDARD', 'SHAREPOINTSTANDARD']);
+  assert.deepEqual(c.servicio.planesDeshabilitados, ['EXCHANGE_S_STANDARD']);
   assert.equal(c.servicio.purgar, true);
 });
 
