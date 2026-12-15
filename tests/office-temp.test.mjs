@@ -10,8 +10,8 @@ import { dotacionOfficePdf } from '../scripts/pdf.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SKU = { skuId: 'sku-1', skuPartNumber: 'O365_BUSINESS_ESSENTIALS', servicePlans: [
-  { servicePlanId: 'p-exo', servicePlanName: 'EXCHANGE_S_STANDARD' }, { servicePlanId: 'p-spo', servicePlanName: 'SHAREPOINTSTANDARD' }, { servicePlanId: 'p-wac', servicePlanName: 'SHAREPOINTWAC' }] };
-const CONFIG = { dominio: 'edu.laplaceta.org', sku: 'O365_BUSINESS_ESSENTIALS', planesDeshabilitados: ['EXCHANGE_S_STANDARD'], usageLocation: 'ES' };
+  { servicePlanId: 'p-exo', servicePlanName: 'EXCHANGE_S_STANDARD' }, { servicePlanId: 'p-spo', servicePlanName: 'SHAREPOINTSTANDARD' }, { servicePlanId: 'p-wac', servicePlanName: 'SHAREPOINTWAC' }, { servicePlanId: 'p-teams', servicePlanName: 'TEAMS1' }] };
+const CONFIG = { dominio: 'edu.laplaceta.org', sku: 'O365_BUSINESS_ESSENTIALS', planesDeshabilitados: ['EXCHANGE_S_STANDARD', 'TEAMS1'], usageLocation: 'ES' };
 
 // Dobles en memoria de la base de datos y de Microsoft Graph
 function escenario({ libres = 5, curso = {}, alumno = {}, matricula = {}, fallos = {} } = {}) {
@@ -70,7 +70,7 @@ test('office: alta completa crea usuario, asigna licencia sin correo, genera PDF
   assert.equal(r.upn, 'marta.serra@edu.laplaceta.org');
   const crear = llamadas.find((l) => l[0] === 'crear')[1];
   assert.equal(crear.usageLocation, 'ES');
-  assert.deepEqual(llamadas.find((l) => l[0] === 'licencia').slice(2), ['sku-1', ['p-exo']]);
+  assert.deepEqual(llamadas.find((l) => l[0] === 'licencia').slice(2), ['sku-1', ['p-exo', 'p-teams']]);
   assert.equal(correos.length, 1);
   assert.equal(correos[0].para, 'marta@example.org');
   assert.ok(correos[0].texto.includes(crear.password));
@@ -179,11 +179,21 @@ test('office: Graph reintenta 429 respetando Retry-After y no reintenta 400', as
   assert.match(urls[0], /login\.microsoftonline\.com\/ten\/oauth2\/v2\.0\/token/);
 });
 
-test('office: configuracion exige variables y desactiva solo el correo por defecto (OneDrive con cuota minima)', () => {
+test('office: credencial rechazada al pedir el token falla al momento como invalid_client, sin reintentos', async () => {
+  let llamadas = 0;
+  const esperas = [];
+  const g = crearGraph({ tenantId: 'ten', clientId: 'id', clientSecret: 'malo', dormir: async (ms) => esperas.push(ms),
+    fetch: async () => { llamadas++; return new Response(JSON.stringify({ error: 'invalid_client' }), { status: 401 }); } });
+  await assert.rejects(g.licencias(), (e) => e instanceof GraphError && e.status === 401 && e.code === 'invalid_client');
+  assert.equal(llamadas, 1);
+  assert.deepEqual(esperas, []);
+});
+
+test('office: configuracion exige variables y desactiva correo y Teams por defecto (OneDrive con cuota minima)', () => {
   assert.throws(() => leerConfig({}), /MS_TENANT_ID/);
   const c = leerConfig({ MS_TENANT_ID: 't', MS_CLIENT_ID: 'c', MS_CLIENT_SECRET: 's', OFFICE_TEMP_SKU: 'X', SUPABASE_URL: 'u', SUPABASE_SERVICE_ROLE_KEY: 'k' });
   assert.equal(c.servicio.dominio, 'edu.laplaceta.org');
-  assert.deepEqual(c.servicio.planesDeshabilitados, ['EXCHANGE_S_STANDARD']);
+  assert.deepEqual(c.servicio.planesDeshabilitados, ['EXCHANGE_S_STANDARD', 'TEAMS1']);
   assert.equal(c.servicio.purgar, true);
 });
 

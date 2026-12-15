@@ -37,6 +37,7 @@ export function crearGraph({ tenantId, clientId, clientSecret, fetch: f = global
           body: cuerpo ? JSON.stringify(cuerpo) : undefined
         });
       } catch (e) {
+        if (e instanceof GraphError) throw e; // p. ej. credencial rechazada al pedir el token: no es un fallo de red
         if (intento >= maxIntentos) throw new GraphError(0, 'red', e.message);
         await dormir(baseMs * 2 ** (intento - 1));
         continue;
